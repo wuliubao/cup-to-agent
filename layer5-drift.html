@@ -166,7 +166,7 @@ const start=(m,o={})=>{E.m=m;E.t0=NV.clock()+(o.wait||0);E.i=0;E.res='';E.done=f
 function runOnce(o={}){const act=(u,v)=>policy(M.D,u,v),r=NV.rng(cfg.seed),b=cfg.b*(r()<.5?1:-1),[Q,ok]=roll(o.human?human:act,cfg.seed+1000,b);start('run',{P:Q,ok,b,man:!!o.human,wait:o.wait||0});P.push.b=b}
 function ending(P0,ok,t){                                                      // 走到头以后：合爪、抬起；没对准就碰倒杯子
   const [u,v]=P0[P0.length-1],k=AV.smooth(t/.5),up=AV.smooth((t-.6)/.8);
-  if(ok){if(t<.55)C.put(CX+u*k,v*k,0);else if(!A.held)A.hold(C);pose(u,v,4.6+7*up,55-15*k)}
+  if(ok){if(t<.55)C.put(CX+u*k,v*k,0);else if(!A.held){pose(u,v,4.6,40);C.put(CX+u,v,0);A.hold(C)}pose(u,v,4.6+7*up,55-15*k)}
   else{const hit=Math.abs(v)<4.6;if(hit)C.lay(74*AV.smooth((t-.1)/.6),v>0?-Math.PI/2:Math.PI/2);pose(u,v,4.6+5*up,55-50*k)}
   puck(u,v,E.man,4.31-(ok?1.2:4)*k*(ok?1:.9));
 }
