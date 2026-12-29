@@ -1,5 +1,5 @@
-/* armviz.js v0.2 — 「从一只杯子到具身 Agent」的主角和道具
- * 手臂（SO-101 的真尺寸：官方 URDF，Apache-2.0，TheRobotStudio/SO-ARM100）、杯子、水壶、盒子、相机、石板桌面、桌上的刻度圈、一站接一站的石桥、正着算和倒着算的运动学。
+/* armviz.js v0.3 — 「从一只杯子到具身 Agent」的主角和道具
+ * 手臂（SO-101 的真尺寸：官方 URDF，Apache-2.0，TheRobotStudio/SO-ARM100）、杯子、水壶、盒子、相机、现拍画面的两台相机、石板桌面、桌上的刻度圈、一站接一站的石桥、正着算和倒着算的运动学。
  * 依赖：three.js r128、nnviz.js、mvworld.js、armviz/lesson.js；影子手臂用 wireframe.js，动画画法用 pleintoon.js，没加载也能用。
  *
  * 坐标：算的时候用厘米，手臂底座是原点，x 向前，y 向左，z 向上，和 LeRobot、URDF 一样。
@@ -146,6 +146,19 @@ AV.cam=(S,o)=>{
   S.add(o.group,g);const C={g,at:at.clone(),to:to.clone()};
   C.aim=(a,b,hw=o.hw||1.6,hd=o.hd||1.2)=>{C.at.copy(a);C.to.copy(b);g.position.copy(a);g.lookAt(b);const cs=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>V3(b.x+i*hw,b.y,b.z+j*hd));cs.forEach((p,i)=>{ln.set(i,a,p);ln.set(4+i,p,cs[(i+1)%4])});ln.end(8);return C};
   return C.aim(at,to);
+};
+
+/* ---------- 两台真相机：桌上什么样，当场拍下来。一台在上面朝下看，像张地图；一台装在手腕上，跟着手走 ---------- */
+// o：arm（手腕那台装在它手上）、group（只拍这一组里的东西，别的一概看不见；先把东西都放进这一组，再装相机）、x（上面那台对着哪儿，画面坐标）
+// E.rt(宽, 高) 新建一张底片（底片.texture 能当贴图）；E.shoot(E.up 或 E.wrist, 底片, [x, y, 宽, 高]) 拍一张，最后一项是只拍进底片的哪一格；E.read(底片, 宽, 高) 每个点的红绿蓝
+AV.eyes=(S,o)=>{
+  const objs=S.group(o.group).objs.slice(),R=S.renderer,x=o.x===undefined?1.25:o.x,up=new THREE.PerspectiveCamera(2*Math.atan(1.85/7.5)/D2R,4/3,.1,60),wrist=new THREE.PerspectiveCamera(72,4/3,.03,30),hand=o.arm.node.hand,p=V3(.93,.05,.72),eye=new THREE.Group();
+  objs.forEach(v=>v.traverse(m=>m.layers.enable(1)));S.scene.traverse(v=>{if(v.isLight)v.layers.enable(1)});up.layers.set(1);wrist.layers.set(1);      // 相机只看得见 1 号图层
+  up.position.set(x,7.5,0);up.up.set(0,0,-1);up.lookAt(x,0,0);wrist.position.copy(p);wrist.quaternion.setFromRotationMatrix(new THREE.Matrix4().lookAt(p,V3(1.6,.06,0),V3(0,0,1)));hand.add(wrist);
+  eye.add(new THREE.Mesh(box(.15,.17,.15),mat(S,0x33415E)),new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.06,18).rotateX(Math.PI/2).translate(0,0,-.1),mat(S,AV.C.see)));eye.position.set(.86,.05,.8);eye.quaternion.copy(wrist.quaternion);hand.add(eye,new THREE.Mesh(box(.06,.06,.5,.8,.05,.5),mat(S,0x33415E)));
+  return {up,wrist,rt:(w,h)=>R.capabilities.isWebGL2?new THREE.WebGLMultisampleRenderTarget(w,h):new THREE.WebGLRenderTarget(w,h),
+    shoot(c,rt,cell){objs.forEach(v=>v.visible=true);if(cell){rt.viewport.set(...cell);rt.scissor.set(...cell);rt.scissorTest=true}R.setRenderTarget(rt);R.render(S.scene,c);R.setRenderTarget(null)},
+    read(rt,w,h){const a=new Uint8Array(w*h*4);R.readRenderTargetPixels(rt,0,0,w,h,a);return a}};      // 从最下面一排往上数
 };
 
 /* ---------- 六个数：一块小石板上六根石柱，高低看大小，冰蓝是正、琥珀橙是负 ---------- */

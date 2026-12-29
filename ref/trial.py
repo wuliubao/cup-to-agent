@@ -1,21 +1,9 @@
 """还没做的几层，先把要讲的现象试算一遍，方案里写的数都从这里来。做到哪一层，就把那一层搬成 layerN.py，再逐个核对。
-python3 trial.py 3 4 6 …  只算某几层；不写就全算。"""
+python3 trial.py 4 6 8 …  只算某几层；不写就全算。"""
 import math, sys
 import numpy as np
 from common import rng, gauss
 import layer0, layer1, layer5, layer7
-
-
-def t3():
-    print('行号', 1800 + 83, '秒 %.3f，忘了加 60 是 %.3f' % (60 + 83 / 30, 83 / 30), '；最后一行', 1800 + 150 - 1, '，从 1947 取 8 步，越界', 1947 + 8 - 1950, '步')
-    print('一帧两路画面 640×480：', 2 * 640 * 480 * 3, '个数；姿态加动作 12 个；一分钟', 60 * 30, '帧，不压缩 %.1f GB' % (2 * 640 * 480 * 3 * 1800 / 2 ** 30))
-    print('10 秒只录到 200 帧，按 30 帧放：%.2f 秒，快 %.0f%%' % (200 / 30, 100 * (300 / 200 - 1)))
-    D = [layer5.demo(100 + k) for k in range(10)]                             # 画面比动作早 d 帧：看见的是老地方，记的是新动作
-    for d in (0, 1, 2, 3, 5):
-        E = [(*ep[t - d][:2], *ep[t][2:]) for ep in D for t in range(d, len(ep))]; pol = lambda u, v: layer5.policy(E, u, v); n = 200; ok = 0; ends = []
-        for k in range(n):
-            P, good = layer5.roll(pol, 6000 + k); ok += good; ends.append(P[-1][0])
-        print('画面和动作错 %d 帧：200 回成 %d 回，合爪的时候离杯子 %.1f 厘米' % (d, ok, -sum(ends) / n))
 
 
 # ---------- 一张小网络，几层共用 ----------
@@ -167,6 +155,6 @@ def b4():
     H = 100; near = lambda d: max(0, 1 - d / 10); go = sum(near(14 - .6 * t) for t in range(23)); print('越近分越高、抓到加 10 分：23 步抓完 %.1f 分；停在 1 厘米外耗满 %d 步 %.1f 分' % (go + 10, H, go + (H - 23) * near(1))); print('只给“比刚才近了多少”：抓完 %.1f 分，停着不动 %.1f 分' % (14 / 10 + 10, 13 / 10))
 
 
-T = {'3': t3, '4': t4, '6': t6, '8': t8, '9': t9, '10': t10, '11': t11, '12': t12, '13': t13, 'b2': b2, 'b3': b3, 'b4': b4}
+T = {'4': t4, '6': t6, '8': t8, '9': t9, '10': t10, '11': t11, '12': t12, '13': t13, 'b2': b2, 'b3': b3, 'b4': b4}
 if __name__ == '__main__':
     for k in sys.argv[1:] or T: print('———', k); T[k]()
