@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>具身智能 第2层 −0.2 到 1968</title>
+<meta name="description" content="模型吐出一个 −0.2，要过还原、限幅、标定、换成格好几道手，才变成电机的 1968；读回来，又变回一个小数。哪一站弄坏了，手臂都会去别处，程序一声不吭。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=JetBrains+Mono:wght@400&family=Noto+Sans+SC:wght@400;600;900&family=Sofia+Sans+Condensed:wght@800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wuliubao/skills@nnviz--v1.1.0/plugins/nnviz/skills/nnviz-teaching-style/assets/nnviz.css">
+<link rel="stylesheet" href="armviz/armviz.css">
+<style>.lb.plq{font:800 18px/1 "Sofia Sans Condensed","Noto Sans SC",sans-serif;color:#F0F9FF;text-shadow:none;letter-spacing:.01em}.lb.plq.off{color:#475569}.lb.plq.no{color:#FDA4AF}
+.lb.now{font:700 13px/1 "Instrument Sans","Noto Sans SC",sans-serif;color:#04101F;background:#F0F9FF;border-radius:4px;padding:2px 5px;text-shadow:none}
+.lb.was{color:#FB7185;font-size:11.5px}.lb.op1{color:#94A3B8;font-size:11.5px}.lb.op1 b{color:#CBD5E1;font-weight:600}.lb.op1 b.no{color:#FB7185;font-size:14px}
+.stage.nr .lb.plq{font-size:13.5px}.stage.nr .lb.now{font-size:11px;padding:1px 4px}.stage.nr .lb.was,.stage.nr .lb.op1{font-size:10px}.stage.nr .inset{width:46%;right:8px}
+.inset{left:auto;right:12px}
+.stage .lb.bad,.stage .lb.yes,.stage .lb.man,.stage .lb.see{background:rgba(6,10,20,.66);border-radius:5px;padding:2px 6px}.stage .lb.bad:empty,.stage .lb.yes:empty,.stage .lb.man:empty,.stage .lb.now:empty{display:none}
+.ctrl .row{grid-template-columns:5.2em minmax(0,1fr) 56px}.panel .own .row{grid-template-columns:auto minmax(0,1fr) 3.9em}.row output{white-space:nowrap}</style>
+</head>
+<body>
+<header class="band"><div class="in">
+<h1>第2层：−0.2 到 1968</h1>
+<p>第1层里，六个角度一给，手臂就到了。可模型吐出来的根本不是角度，是 −0.2 这样的小数。这一层跟着其中一个数，从模型嘴边一直走进电机里头，再读回来看看真到了哪。中间六站，每一站都能弄坏。</p>
+</div></header>
+
+<section class="band main"><div class="in">
+<div class="viz">
+  <div class="stage" id="stage"><div class="load" id="load">正在加载 3D 视图…</div><div class="inset" id="inset" hidden><p id="insetT"></p><svg id="insetSvg" viewBox="0 0 280 130" role="img" aria-label="小图"></svg></div></div>
+  <div class="bar">
+    <button type="button" id="prev">← 上一步</button>
+    <button type="button" id="play" class="pri">播放讲解</button>
+    <button type="button" id="next">下一步 →</button>
+    <button type="button" id="ov">总览</button>
+    <div class="dots" id="dots"></div>
+  </div>
+  <p class="key"><i style="background:#00F2A9"></i>里圈是模型的数，<i style="background:#F0F9FF"></i>中圈是度，<i style="background:#8FA3C4"></i>外圈是电机的格。白线是手臂真朝的方向，绿虚线是想去的。<i style="background:#F5B94A"></i>黄的是人录的、人掰的，<i style="background:#A78BFA"></i>紫的是读回来的，<i style="background:#F43F5E"></i>红的是出了错。实心手臂是真的，网格是本来该去的样子。拖空白处转镜头，滚轮缩放。</p>
+  <div class="ctrl">
+    <div class="rd"><div class="big"><span>模型吐的</span><output id="r1">—</output></div><div><span>还原成</span><output id="r2">—</output></div><div><span>剪完</span><output id="r3">—</output></div><div><span>第几格</span><output id="r4">—</output></div></div>
+    <div>
+      <label class="row" for="s_raw"><span>模型吐的数</span><input type="range" id="s_raw" min="-2" max="2" step="0.05" value="-0.2" aria-label="模型吐的数"><output id="v_raw">—</output></label>
+      <label class="row" for="s_cap"><span>一步最多</span><input type="range" id="s_cap" min="1" max="15" step="0.5" value="5" aria-label="一步最多"><output id="v_cap">—</output></label>
+    </div>
+    <div>
+      <label class="row" for="s_sh"><span>右边少掰</span><input type="range" id="s_sh" min="0" max="30" step="1" value="0" aria-label="右边少掰"><output id="v_sh">—</output></label>
+      <div class="btns"><button type="button" class="pri" id="bGo">走一圈</button><button type="button" id="bReset">放回原样</button></div>
+      <p class="status" id="status"></p>
+    </div>
+  </div>
+  <div class="code">
+    <div class="ch"><b>代码</b><span>最上面三行是整门课的底子，亮着的是这一层盯着的。下面的 Python 复制出去就能跑，高亮的是这一步对应的行，绿色注释是现在算出来的数</span><button type="button" id="copy">复制</button></div>
+    <div class="two" id="two"></div>
+    <pre id="code" aria-label="一个小数换成电机刻度的 Python 代码"></pre>
+  </div>
+</div>
+<aside class="panel">
+  <div class="cnt" id="cnt">总览</div>
+  <h2 id="st">全程总览</h2>
+  <p id="sd"></p>
+  <div class="fx" id="sf"></div>
+  <div class="own" id="own" hidden></div>
+  <p class="fw" id="fw"></p>
+</aside>
+</div></section>
+
+<section class="band flow"><div class="in">
+<div class="cols2">
+<div>
+  <h2>三个小实验</h2>
+  <ol class="tries">
+    <li><span><b>拿错一张表</b>模型还是吐 0.6，表换成了另一批示范的。手臂去哪儿了？</span><button type="button" data-try="swap">设好这个场景</button></li>
+    <li><span><b>程序死了，手臂还在走</b>半路上程序崩了，水壶就在前头。有剪刀和没剪刀，差在哪？</span><button type="button" data-try="die">设好这个场景</button></li>
+    <li><span><b>剪刀老在响</b>响几下正常，一直响就不对了。门槛设在几下，才不误伤？</span><button type="button" data-try="alarm">设好这个场景</button></li>
+  </ol>
+  <p class="note">还原、限幅、换成格的算法和 LeRobot 源码一样（2026 年 12 月 28 日的 28f77e9）。五十段示范和那张表是页面里现造的。电机最快一秒 270 度，是厂家给的空载转速。被拽偏的 8 格照课里的例子，每条手臂不一样。</p>
+</div>
+<div>
+  <h2>这些零件后面去哪了</h2>
+  <div class="parts">
+    <div><b>平均和一般差</b><span>第4层学之前，先从示范里数出这张表；第3层打开数据，它就写在说明书里。</span></div>
+    <div><b>现在在哪</b><span>读回来的六个角度，是模型“看见的”一部分。看晚了会怎样，第11层再算账。</span></div>
+    <div><b>一步最多几度</b><span>第12层把仿真里练好的搬到真机，头一回就靠它放慢。</span></div>
+    <div><b>手里攥着的目标</b><span>第11层讲三种停法，治的就是“程序死了它还在走”。</span></div>
+    <div><b>第一块红牌子</b><span>第10层从桥头往桥尾找，一节一节地对。</span></div>
+  </div>
+</div>
+</div>
+<div class="wrong">
+  <h2>容易想错的地方</h2>
+  <div class="g">
+    <div><b>0.6 就是 60%</b>也不是 0.6 度。它只说“比平均差几份”，或者“在最小和最大之间哪儿”。离了那张表，什么也不是。</div>
+    <div><b>表丢了，程序会报错</b>不会。LeRobot 找不到表，就把小数原样放行，六个关节全挤在正中间。</div>
+    <div><b>有剪刀就安全了</b>它拦得住快，拦不住错。方向反了，它一步一步稳稳当当地错到底。一步 5 度，一秒也有 150 度。</div>
+    <div><b>电机说到了，就是到了</b>它拿自己那把尺子量的。标定歪了，它照样说自己到了。</div>
+    <div><b>读得出角度，就转得动</b>USB 只管说话，力气另接电源。没插电源，角度照样读得出来。</div>
+    <div><b>标定得摆得特别正</b>头一下摆到中间，歪一点没事，两头会一起挪。要紧的是后一下：两头都得掰到底。</div>
+  </div>
+</div>
+<div class="route">
+  <h2>整条路线</h2>
+  <p>从一只杯子开始，到一个听得懂话、停得住手的具身 Agent 结束。每一层只回答一个问题，只多一两个零件；支线可以穿插着看。后面写的讲次，指极客时间 Leo 的《具身智能从原理到真机实战》。</p>
+  <div class="crs" id="route"></div>
+</div>
+</div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/wuliubao/skills@nnviz--v1.1.0/plugins/nnviz/skills/nnviz-teaching-style/assets/nnviz.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/wuliubao/skills@mvworld--v2.0.0/plugins/mvworld/skills/mvworld-env-style/assets/mvworld/mvworld.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/wuliubao/skills@pleintoon--v1.1.0/plugins/pleintoon/skills/pleintoon-render-style/assets/pleintoon/pleintoon.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/wuliubao/skills@wireframe--v1.0.0/plugins/wireframe/skills/wireframe-render-style/assets/wireframe/wireframe.js"></script>
+<script src="armviz/lesson.js"></script>
+<script src="armviz/armviz.js"></script>
+<script src="armviz/route.js"></script>
+<script>
+{
+'use strict';
+const $=s=>document.querySelector(s),{V3,clamp,w}=AV,F1=v=>NV.fmt(v,1),F2=v=>NV.fmt(v,2),D=Math.PI/180;
+
+/* ---------- 算：和 ref/layer2.py 逐行对着写。还原、限幅、换成格、读回来，和 LeRobot 源码一样 ---------- */
+const FPS=30,TICK=4095/360,CAP=5,FAST=270,CAL=[[774,3276],[921,3195],[897,3099],[931,3091],[0,4095],[2036,3512]],REST=[-8,4,4,2,0,0],HOME=[0,-62,72,62,90,60];
+const PX=3.8835,R0=3.0399,Z0=11.66,LN=[11.6,13.5,15.9423],AN=[76.0323,2.2075,-2.8405],GA=15.4,GB=2.1;
+const undo=(v,m,s)=>v*s+m,make=(d,m,s)=>(d-m)/s,undoMM=(v,lo,hi)=>(v+1)/2*(hi-lo)+lo,clip=(g,now,cap=CAP)=>now+Math.max(-cap,Math.min(cap,g-now));
+const toTick=(d,[lo,hi],i=0)=>i===5?Math.trunc(clamp(d,0,100)/100*(hi-lo)+lo):Math.trunc(d*4095/360+(lo+hi)/2);
+const toDeg=(t,[lo,hi],i=0)=>i===5?(clamp(t,lo,hi)-lo)/(hi-lo)*100:(t-(lo+hi)/2)*360/4095;
+const chain=(v,now=0,cap=CAP,m=0,s=30,cal=CAL[0],off=REST[0])=>{const d=undo(v,m,s),c=cap===null?d:clip(d,now,cap),x=c*4095/360+(cal[0]+cal[1])/2,t=Math.trunc(x),r=t+off,b=toDeg(r,cal);return [v,d,c,x,t,r,b,make(b,m,s)]};
+const reach=(R,z=4.6,pitch=-75)=>{const t=pitch*D,wr=R-GA*Math.cos(t)-R0,wz=z-GA*Math.sin(t)-Z0,d=Math.hypot(wr,wz),b=-Math.acos(clamp((d*d-LN[0]**2-LN[1]**2)/(2*LN[0]*LN[1]),-1,1)),t1=Math.atan2(wz,wr)-Math.atan2(LN[1]*Math.sin(b),LN[0]+LN[1]*Math.cos(b)),q2=AN[0]-t1/D,q3=AN[1]-(t1+b)/D-q2;return [q2,q3,-pitch-q2-q3]};
+const smooth=u=>{u=clamp(u,0,1);return u*u*(3-2*u)};
+const demo=(base,R,z=4.6,roll=90,T=60,go=45)=>{const end=[base,...reach(R,z),roll],Q=[];for(let t=0;t<T;t++){const u=smooth(t/(go-1));Q.push([...end.map((b,i)=>HOME[i]+(b-HOME[i])*u),60-22*smooth((t-go)/(T-1-go))])}return Q};
+const demos=(seed=2,n=25,z=4.6,r0=17,r1=24)=>{const r=NV.rng(seed),W=[...Array(n)].map((_,i)=>{const a=10+2*i+2*r(),R=r0+(r1-r0)*r();return [a,R,80+20*r()]}),s=[...Array(60)].map((_,t)=>smooth(t/44));let a2=0,s2=0;W.forEach(q=>a2+=q[0]**2);s.forEach(v=>s2+=v*v);const k=30/Math.sqrt(a2/n*s2/60);return W.flatMap(([a,R,o])=>[-1,1].map(q=>demo(q*k*a,R,z,o)))};
+const table=E=>{const F=E.flat(),n=F.length;return [0,1,2,3,4,5].map(i=>{let m=0,v=0,lo=1e9,hi=-1e9;F.forEach(q=>{m+=q[i]});m/=n;F.forEach(q=>{v+=(q[i]-m)**2;lo=Math.min(lo,q[i]);hi=Math.max(hi,q[i])});return [m,Math.sqrt(v/n),lo,hi]})};
+const hist=(E,i=0,lo=-70,wd=5,n=28)=>{const c=Array(n).fill(0);E.forEach(e=>e.forEach(q=>{const k=Math.trunc((q[i]-lo)/wd);if(k>=0&&k<n)c[k]++}));return c};
+const steps=(goal,now=0,cap=CAP,most=200)=>{const q=[now];let cut=0;while(Math.abs(q[q.length-1]-goal)>1e-9&&q.length<=most){const c=clip(goal,q[q.length-1],cap);if(Math.abs(c-goal)>1e-4)cut++;q.push(c)}return [q,cut]};
+const short=d=>{const lo=CAL[0][0],hi=CAL[0][1]-Math.floor(d*TICK+.5);return [lo,hi,(lo+hi)/2]};
+const E50=demos(),TAB=table(E50),CUP=20,PATH=demo(CUP,21),OTHER=table(demos(7,25,14,24,31));
+const grip=q=>{const s=-(q[1]+q[2]+q[3])*D,a1=(AN[0]-q[1])*D,a2=(AN[1]-q[1]-q[2])*D,v=GB*Math.sin(q[4]*D),b=GB*Math.cos(q[4]*D),r=R0+LN[0]*Math.cos(a1)+LN[1]*Math.cos(a2)+GA*Math.cos(s)-b*Math.sin(s),z=Z0+LN[0]*Math.sin(a1)+LN[1]*Math.sin(a2)+GA*Math.sin(s)+b*Math.cos(s);return [PX+r*Math.cos(q[0]*D)+v*Math.sin(q[0]*D),-r*Math.sin(q[0]*D)+v*Math.cos(q[0]*D),z]};
+const frame=(v,now,tab=TAB,cap=CAP,cal=CAL,fault=null)=>{
+  let d=v.map((a,i)=>undo(a,tab[i][0],tab[i][1]));if(fault==='lost')d=v.slice();if(fault==='twice')d=d.map((a,i)=>undo(a,tab[i][0],tab[i][1]));
+  const c=d.map((a,i)=>cap?clip(a,now[i],cap):a),k=c.map((a,i)=>toTick(a,cal[i],i));let r=k.map((a,i)=>Math.max(CAL[i][0],Math.min(CAL[i][1],a+REST[i])));if(fault==='power')r=now.map((a,i)=>toTick(a,CAL[i],i));
+  return [d,c,k,r,r.map((a,i)=>toDeg(a,cal[i],i))];
+};
+const run=(fault=null,T=60,more=40)=>{const tab=fault==='table'?OTHER:TAB,cal=CAL.slice();if(fault==='mid'){const [lo,hi]=short(10);cal[0]=[lo,hi]}let now=HOME.map((v,i)=>toDeg(toTick(v,CAL[i],i),CAL[i],i));const out=[];for(let t=0;t<T+more;t++){const v=PATH[Math.min(t,T-1)].map((a,i)=>make(a,TAB[i][0],TAB[i][1])),f=frame(v,now,tab,CAP,cal,fault);now=f[4];out.push([v,...f])}return out};
+const real=r=>r.map((a,i)=>toDeg(a,CAL[i],i)),dist=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
+const NEAR=16.0472,wrong=(v=.6,a=[-30,70],b=[0,100])=>{const x=undoMM(v,...a),y=undoMM(v,...b),p=[CUP,...reach(NEAR),90,60];p[2]=x;const q=p.slice();q[2]=y;return [x,y,dist(grip(p),grip(q)),p,q]};
+const die=(at=.1,goal=90,cap=CAP,T=.6,dt=.001)=>{let q=0,g=0,nxt=0;const P=[],G=[],n=Math.round(at/dt);for(let i=0;i<=Math.round(T/dt);i++){if(i*FPS>=nxt*1000&&i<=n){g=cap===null?goal:clip(goal,q,cap);nxt++}P.push(q);G.push(g);q+=Math.max(-FAST*dt,Math.min(FAST*dt,g-q))}return [P,G]};
+const alarm=(goal,n,cap=CAP,end=110,stuck=false)=>{let q=0,m=0;for(let k=1;k<=120;k++){const c=clip(goal,q,cap);m=Math.abs(c-goal)>1e-4?m+1:0;q=stuck?q:Math.max(-end,Math.min(end,c));if(m>=n)return [true,k,Math.abs(q)];if(Math.abs(q-goal)<1e-9)return [false,k,Math.abs(q)]}return [false,120,Math.abs(q)]};
+const HIST=hist(E50),MM=[TAB[0][2],TAB[0][3]],OK=run(),RUN={ok:OK},runs=f=>RUN[f]||(RUN[f]=run(f)),G59=PATH[59];
+
+/* ---------- 设置 ---------- */
+const DEF={raw:-.2,cap:5,sh:0,tab:'ms',off:-8,pow:'on',now:0,j:0,t:59,fault:'ok',which:'b',knife:'5',dead:.1,n:10,kind:'good'},cfg={...DEF},E={h:0,u:null,trip:null,go:null,i:0};let X,S,A,GH,Q,P={},L={};
+const NM=AV.NAMES,TALL=AV.tall(),CX=PX*.1,PT=reach(19,12,-60),DR=reach(20,8,-60),KT=[15.4,-16.4],pose=h=>[h,...PT,90,40],ST=['模型','还原','限幅','换成格','电机','回读'],KNOTS=[-60,-30,0,30,60],steel=0x8FA3C4;
+const single=()=>!X.exp&&X.cur<7,KIND={good:[-45,false,'45 度的大动作'],twice:[-180,false,'还原了两遍'],power:[-20,true,'没插电源']},KN={no:null,5:5,2:2};
+const one=()=>{                                                                // 一个数走六站，每一站手里是几
+  const cal=short(cfg.sh),mid=cal[2],d=cfg.tab==='mm'?undoMM(cfg.raw,...MM):undo(cfg.raw,0,30),c=clip(d,cfg.now,cfg.cap),x=c*4095/360+mid,t=Math.trunc(x),dead=cfg.pow==='off',r=dead?toTick(cfg.now,cal):t+cfg.off,b=toDeg(r,cal);
+  return {mid,cal,d,c,x,t,r,b,v:make(b,0,30),phys:a=>(a-2025)*360/4095};
+};
+// 手臂的底座真的朝哪边：前几步只走到第几站，就只听第几站的
+const head=()=>{const o=one();return X.is(1)?cfg.raw*30:X.is(2)?o.d:X.is(3)||X.is(5)?o.c:X.is(4)?o.phys(o.t):o.phys(o.r)};
+const seen=()=>X.is(1)?1:X.is(2)?2:X.is(3)?3:X.is(4)||X.is(5)?4:6;
+
+/* ---------- 画面 ---------- */
+const ALL=[AV.b3(-1.1,3.1,-.1,2.25,-2.3,2.3),AV.b3(-1.5,5.3,-.3,.7,2.5,4.06)],BX=1.9,BZ=3,BY=-.15;
+const cam=b=>()=>{const up=S.W<S.H*1.1;return AV.fit(S,b,up?AV.dir(.03,1.5,1):AV.dir(.05,1,1),{l:.025,r:.025,t:X.sc().inset?(up?.25:TALL?.13:.035):.035,b:.035})};      // 竖着的画面，镜头抬高些
+function build(){
+  if(TALL)$('#stage').classList.add('nr');
+  MV.theme('dusk');S=NV.stage($('#stage'),{floor:-2.6,maxParticles:120});MV.view(S,'raised',{fov:30});
+  AV.desk(S,{group:'desk',x0:-10,x1:30,y0:-22.5,y1:22.5,marks:false});A=AV.arm(S,{group:'desk',q:pose(0)});GH=AV.arm(S,{group:'ghost',ghost:true});P.cup=AV.cup(S,{group:'cup',p:[...grip(G59).slice(0,2),0]});
+  Q=AV.bridge(S,{group:'bridge',x:BX,y:BY,z:BZ,gap:1.14,st:ST.map((n,i)=>({n,kind:['brain','book','snip','gear','servo','eye'][i]}))});
+  P.r1=AV.dial(S,{group:'r1',x:CX,r:.85,a0:-78,a1:78,color:AV.C.bot,nl:7});P.r2=AV.dial(S,{group:'r2',x:CX,r:1.42,a0:-88,a1:86,color:AV.C.real,nl:9});P.r3=AV.dial(S,{group:'r3',x:CX,r:2,a0:-114,a1:114,color:steel,nl:12,n:160});
+  P.ray=AV.bars(S,{group:'ray',n:1,size:.035,color:AV.C.real});P.want=AV.bars(S,{group:'want',n:14,size:.022,color:AV.C.bot});L.r=[1,2,3].map(i=>S.label('',[0,0,0],{group:'r'+i,cls:'now'}));
+  P.hist=AV.bars(S,{group:'hist',n:28,size:.12,color:AV.C.man});P.sd=AV.fan(S,{group:'hist',x:CX,z:0,color:AV.C.man,opacity:.14});L.mean=S.label('平均：正前方',[0,0,0],{group:'hist',cls:'man'});L.sd=[-1,1].map(()=>S.label('一般差 30 度',[0,0,0],{group:'hist',cls:'man'}));
+  P.fan=AV.fan(S,{group:'fan',x:CX,z:0,color:AV.C.bot,opacity:.2});L.want=S.label('',[0,0,0],{group:'want',cls:'yes'});
+  P.post=AV.bars(S,{group:'post',n:4,size:.13,color:AV.C.man});L.post=[0,1,2].map(()=>S.label('',[0,0,0],{group:'post',cls:'man'}));L.lie=S.label('',[0,0,0],{group:'post',cls:'bad'});
+  P.back=AV.curves(S,{group:'back',n:2,m:40,opacity:.95});P.bb=AV.balls(S,{group:'back',n:6,r:.05,glow:true,color:AV.C.see});L.back=[S.label('现在在哪',[0,0,0],{group:'back',cls:'see'}),S.label('看见的',[0,0,0],{group:'back',cls:'see'})];
+  P.six=AV.balls(S,{group:'six',n:54,r:.05,glow:true,color:AV.C.bot});P.gap=AV.bars(S,{group:'gap',n:1,size:.035,color:AV.C.bad});L.gap=S.label('',[0,0,0],{group:'gap',cls:'bad'});L.diff=S.label('',[0,0,0],{group:'diff',cls:'sm op1'});
+  P.kettle=AV.kettle(S,{group:'kettle',p:KT,turn:2.2});P.near=AV.cup(S,{group:'near',p:[...grip(wrong()[3]).slice(0,2),0]});L.hit=S.label('',[0,0,0],{group:'kettle',cls:'bad'});L.cnt=S.label('',[0,0,0],{group:'cnt',cls:'bad'});
+  arcs();S.onFrame(tick);return S;
+}
+// 回头路：从最后一站拱回去，一条到剪刀，一条到桥头
+const hop=(a,b,h)=>[...Array(40)].map((_,k)=>{const u=k/39,p=Q.at(a,.55,-.2).lerp(Q.at(b,.72,-.2),u);p.y+=h*4*u*(1-u);return p});
+function arcs(){E.arc=[hop(5,2,.3),hop(5,0,.5)];E.arc.forEach((p,i)=>P.back.set(i,p,AV.C.see));P.back.end();L.back[0].p.copy(E.arc[0][19]).add(V3(0,.13,0));L.back[1].p.copy(E.arc[1][19]).add(V3(0,.13,0))}
+const at=(a,r,h=.05)=>V3(CX+r*Math.cos(a*D),h,r*Math.sin(a*D));
+const dash=(B,a,b,n=14)=>{for(let k=0;k<n;k++)B.set(k,a.clone().lerp(b,k/n),a.clone().lerp(b,(k+.58)/n));B.end(n)};
+
+function tick(now,dt){
+  if(!X)return;dt=Math.min(dt||.016,.05);if(X.is(7))turnSlider();
+  if(E.trip){                                                                   // 亮球过桥：到一站，翻一块牌
+    const T=E.trip,u=(now-T.t0)*T.v;if(u>=0)for(;T.i<=T.end&&u>=T.i;T.i++){if(T.i)Q.flip(T.i);Q.on(T.i);if(T.i===2&&cut())Q.snip(E.w,true);face()}
+    Q.ball(u<0?0:Math.min(u,T.end));if(u>T.end+.7){E.trip=null;Q.ball(null);Q.on(focus());face();if(X.is(0)&&!NV.RM)E.again=now+3.2}
+  }else if(E.again&&now>E.again&&X.is(0)){E.again=0;cfg.now=0;trip(true)}
+  if(E.go)play(now);
+  else if(single()){const T=E.trip,wait=T&&T.i<=Math.min(4,T.end),g=wait?(T.from===undefined?0:T.from):head();E.h+=(g-E.h)*(NV.RM?1:1-Math.exp(-dt*(X.is(6)?9:7)));A.set(pose(E.h));ray(E.h)}
+  if(X.vis('back')&&!NV.RM){for(let k=0;k<6;k++){const p=E.arc[k%2],u=((now*.42+k/6*1)%1)*39,i=Math.floor(u);P.bb.set(k,p[i].clone().lerp(p[Math.min(39,i+1)],u-i))}P.bb.end(6)}else P.bb.end(0);
+  if(X.vis('six')){const s=E.go&&E.go.k==='path'||NV.RM?1:.35;let n=0;for(let l=0;l<6;l++)for(let k=0;k<9;k++){const u=((now*s*.9+k/9)%1)*5;P.six.set(n++,Q.at(0,.1,-.3+.085*l).add(V3(u*1.14,0,0)),l===cfg.j?AV.C.man:AV.C.bot,l===cfg.j?1.15:.8)}P.six.end(n)}
+}
+// 白线：手臂真朝的方向；读数写在三圈上
+function ray(h){
+  P.ray.set(0,at(h,.42),at(h,X.vis('r3')?2:X.vis('r2')?1.42:.85));P.ray.end(1);const o=one(),soft=h-o.phys(o.mid);
+  const T=[F2(soft/30),F1(soft)+'°',Math.round(2025+h*TICK)+''];if(X.is(2)&&cfg.tab==='mm')T[0]=F2(cfg.raw);if(X.is(1))T[0]=F2(cfg.raw);
+  [P.r1,P.r2,P.r3].forEach((R,i)=>{L.r[i].p.copy(at(h,R.r+(TALL?[-.2,X.vis('r3')?-.14:.06,.18]:[-.13,0,0])[i],.06));if(L.r[i].el.textContent!==T[i])L.r[i].el.textContent=T[i]});if(Math.abs((E.rh===undefined?99:E.rh)-h)>.6){E.rh=h;rings(h)}
+}
+// 三圈刻度：里圈靠平均和一般差钉在中圈上，中圈靠中点钉在外圈上。指着的地方附近不写字，让给读数
+function rings(h=E.h){
+  const o=one(),z=o.phys(o.mid),far=a=>Math.abs(a-h)>8,lab=(a,t)=>far(a)?t:'',mm=cfg.tab==='mm'&&(X.is(2)||X.is(0));
+  if(mm)P.r1.set([-1,-.5,0,.5,1].map(v=>{const a=undoMM(v,...MM)+z;return [a,lab(a,NV.fmt(v,v%1?1:0))]}),[-.75,-.25,.25,.75].map(v=>undoMM(v,...MM)+z));else P.r1.set([-2,-1,0,1,2].map(v=>[v*30+z,lab(v*30+z,NV.fmt(v,0))]),[-1.5,-.5,.5,1.5].map(v=>v*30+z));
+  P.r2.set(KNOTS.map(v=>[v+z,lab(v+z,NV.fmt(v,0)+'°')]),[...Array(17)].map((_,i)=>-80+10*i).filter(v=>v%30).map(v=>v+z));
+  const big=[],lim=X.vis('back')?40:99;for(let t=750;t<=3250;t+=250){const a=o.phys(t);big.push([a,t%500||a>lim?'':lab(a,t+'')])}P.r3.set(big,[...Array(51)].map((_,i)=>o.phys(750+50*i)).filter(a=>Math.abs(a)<112));
+}
+const cut=()=>{const o=one();return Math.abs(o.c-o.d)>1e-4},focus=()=>X.exp?{swap:1,die:4,alarm:2}[X.exp]:[-1,0,1,2,3,3,5,-1,-1][X.cur];
+const trip=(play_,from)=>{if(!S||!play_||NV.RM){E.trip=null;Q&&Q.ball(null);if(Q)Q.on(focus());return}E.trip={t0:NV.clock()+.35,v:X.is(0)?1.55:2.2,i:0,end:X.is(0)?5:seen()-1,from:from===undefined?cfg.now:from}};
+
+/* ---------- 牌子上写什么 ---------- */
+const deg=v=>NV.fmt(v,Math.abs(v)>=99.95||Math.abs(v-Math.round(v))<1e-9&&Math.abs(v)>=10?0:1)+'°',pct=(v,j)=>j===5?Math.round(v)+'':deg(v),raw2=v=>NV.fmt(v,Math.abs(v*10-Math.round(v*10))<1e-9?1:2);
+function face(){
+  if(!Q)return;
+  if(single()){
+    const o=one(),n=seen(),T=E.trip,got=i=>!T||i<T.i,s=cfg.sh>0&&n>=4,t0=Math.trunc(o.c*4095/360+2025),v=[raw2(cfg.raw),deg(o.d),deg(o.c),o.t+'',o.r+'',deg(o.b)],op=['',cfg.tab==='mm'?`${NV.fmt(MM[0],0)} 到 ${NV.fmt(MM[1],0)}`:'×30 +0',`最多 ±${+cfg.cap}°`,'中点 '+(Number.isInteger(o.mid)?o.mid:o.mid.toFixed(1)),'',n>5?'换回 '+F2(o.v):''];
+    const late=cfg.pow==='off'||Math.abs(o.r-o.t)>40;for(let i=0;i<6;i++){const on=i<n&&got(i);Q.say(i,on?v[i]:'',{dim:i>=n,op:i<n?op[i]:'',bad:on&&(s&&i===3||n===6&&late&&i===4),was:on&&s&&i===3?'本来 '+t0:''})}
+    E.w=.12+.42*cfg.cap/15;Q.snip(E.w);Q.turn(E.h*D);return;
+  }
+  const j=cfg.j,un=j===5?'':'°';let v,g=null,op=['','','最多 ±5°','中点 '+(CAL[j][0]+CAL[j][1])/2,'',''],off=[];
+  if(X.is(7)||X.is(8)){const f=X.is(7)?'ok':cfg.fault,R=runs(f)[Math.min(cfg.t,99)],H=OK[Math.min(cfg.t,99)],[m,s]=(f==='table'?OTHER:TAB)[j];v=R.map(a=>a[j]);g=X.is(8)?H.map(a=>a[j]):null;op[1]=f==='lost'?'表丢了':`×${F1(s)} ${m<0?'−':'+'}${F1(Math.abs(m))}`;if(f==='mid'&&j===0)op[3]='中点 1968';if(f==='power')op[4]='没插电源';if(j===5)op[3]=CAL[5].join(' 到 ')}
+  if(X.is('swap')){const W=wrong(cfg.raw),b=cfg.which==='b',d=b?W[1]:W[0],k=toTick(d,CAL[2]);v=[cfg.raw,d,d,k,k+4,toDeg(k+4,CAL[2])];const k0=toTick(W[0],CAL[2]);g=[cfg.raw,W[0],W[0],k0,k0+4,toDeg(k0+4,CAL[2])];op[1]=b?'0 到 100':'−30 到 70';op[3]='中点 1998'}
+  if(X.is('die')){const i=Math.min(600,Math.round(E.ms||0)),dead=i>cfg.dead*1000,[p,q]=E.D,c=q[i],k=toTick(c,CAL[0]);v=[3,90,c,k,toTick(p[i],CAL[0]),p[i]];op=['','×30 +0',KN[cfg.knife]===null?'没有剪刀':`最多 ±${cfg.knife}°`,'中点 2025','手里攥着 '+deg(c),''];if(dead)off=[0,1,2,3,5]}
+  if(X.is('alarm')){const [goal,stuck]=KIND[cfg.kind],k=E.al||{q:0,c:clip(goal,0)};v=[goal===-180?-.2:goal/30,goal,k.c,toTick(k.c,CAL[0]),toTick(stuck?0:k.c,CAL[0]),stuck?0:k.c];op=['',goal===-180?'乘了两遍 30':'×30 +0','最多 ±5°','中点 2025',stuck?'没插电源':'','']}
+  const show=[X.is('die')?'3':raw2(v[0]),pct(v[1],j),pct(v[2],j),v[3]+'',v[4]+'',pct(v[5],j)],tol=[.02,.6,.6,7,7,.6];
+  for(let i=0;i<6;i++){const bad=g&&Math.abs(v[i]-g[i])>tol[i],was=bad?'本来 '+[raw2(g[0]),pct(g[1],j),pct(g[2],j),g[3],g[4],pct(g[5],j)][i]:'';Q.say(i,off.includes(i)?'':show[i],{bad,was,dim:off.includes(i),op:op[i]})}
+  E.w=.12+.42*5/15;Q.snip(E.w);
+}
+
+/* ---------- 放一段：整条手臂动起来，或者小实验里那几秒 ---------- */
+function play(now){
+  const g=E.go,k=g.k;if(k==='path'||k==='fault'){
+    const f=k==='path'?'ok':cfg.fault,R=runs(f),n=k==='path'?59:99,u=clamp((now-g.t0)*30*g.v,0,n),i=Math.floor(u),a=real(R[i][4]),b=real(R[Math.min(99,i+1)][4]);A.set(AV.lerp(a,b,u-i));if(X.vis('ghost'))GH.set(PATH[Math.min(59,i)]);
+    if(cfg.t!==i){cfg.t=i;if(now-(E.tt||0)>.09||u>=n){E.tt=now;face();X.refresh()}}if(X.is(8))miss();if(u>=n){E.go=null;X.refresh(true)}return;
+  }
+  if(k==='sweep'){                                                              // 松开力气，拿手从一头掰到另一头，记下两头，正中间立一根
+    const u=(now-g.t0)/3.6,hi=110-cfg.sh,h=u<.16?cfg.now-(110+cfg.now)*AV.smooth(u/.16):u<.26?-110:u<.76?-110+(hi+110)*AV.smooth((u-.26)/.5):u<.84?hi:hi+(head()-hi)*AV.smooth((u-.84)/.16);A.set(pose(h));A.lit(u<.84?0:-1);ray(h);g.n=u<.2?0:u<.8?1:3;P.post.end(g.n);L.post.forEach((l,i)=>l.el.style.opacity=i<g.n?1:0);E.h=h;if(u>=1){A.lit(-1);E.go=null;L.post.forEach(l=>l.el.style.opacity=1);X.refresh(true)}return}
+  if(k==='swap'){const W=wrong(cfg.raw),u=clamp((now-g.t0)/1.6,0,1),q=W[3].slice(),e=cfg.which==='b'?Math.min(W[1],64.7):W[0];q[2]=g.from+(e-g.from)*AV.smooth(u);E.el=q[2];A.set(q);miss(W);if(u>=1)E.go=null;return}
+  if(k==='die'){const i=clamp((now-g.t0)*1000/g.slow,0,600),n=Math.floor(i),[p,q]=E.D,h=p[n];E.ms=n;const hit=h>29.5;if(hit&&!E.hit){E.hit=now;L.hit.p.copy(w(KT[0]+4,KT[1],14));L.hit.el.textContent='撞上了'}knock(now);A.set([h,...DR,90,30]);dieRay(h,q[n]);if(now-(E.tt||0)>.07||n>=600){E.tt=now;face();ui();X.inset()}if(i>=600&&(!E.hit||now-E.hit>1.4)){E.go=null;X.refresh(true)}return}
+  if(k==='alarm'){const [goal,stuck]=KIND[cfg.kind],stop=alarm(goal,cfg.n,5,110,stuck),i=Math.min(Math.max(0,Math.floor((now-g.t0)*g.v)),stop[0]?stop[1]:Math.min(stop[1],30));
+    if(i!==g.i){for(let s=g.i+1;s<=i;s++){const q=E.al.q,c=clip(goal,q),hit=Math.abs(c-goal)>1e-4;E.al={q:stuck?q:clamp(c,-110,110),c,m:hit?E.al.m+1:0,k:s,stop:stop[0]&&s===stop[1]};if(hit)Q.snip(E.w,true)}g.i=i;L.cnt.el.textContent=E.al.stop?`连着 ${E.al.m} 下，停`:E.al.m?`连着 ${E.al.m} 下`:'不响了';face();ui();X.inset()}
+    E.h+=(E.al.q-E.h)*(1-Math.exp(-.25));A.set(pose(E.h));ray(E.h);dash(P.want,at(clamp(goal,-108,0),.42),at(clamp(goal,-108,0),1.95));if(i>=(stop[0]?stop[1]:Math.min(stop[1],30))&&Math.abs(E.h-E.al.q)<.1){E.h=E.al.q;A.set(pose(E.h));ray(E.h);E.go=null;X.refresh(true)}}
+}
+const knock=now=>{const u=E.hit?clamp((now-E.hit)/.6,0,1):0;P.kettle.g.rotation.set(0,2.2,0);P.kettle.g.position.copy(w(KT[0]+1.5*u,KT[1]-1.5*u,0));if(u){P.kettle.g.rotateOnWorldAxis(V3(1,0,.35).normalize(),1.35*AV.smooth(u));P.kettle.g.position.y=.28*AV.smooth(u)}};
+const dieRay=(h,g)=>{P.ray.set(0,at(h,.42),at(h,2.02));P.ray.end(1);dash(P.want,at(g,.42),at(g,2.02));L.want.p.copy(at(g,2.35,.1));L.want.el.textContent='手里攥着 '+deg(g);L.r[1].p.copy(at(h,1.42,.06));L.r[1].el.textContent=deg(h)};
+// 夹爪离本来该到的地方多远
+function miss(W){const a=W?GH.mid():A.mid(),b=W?w(...grip(W[3])):w(...grip(PATH[Math.min(59,cfg.t)])),d=a.distanceTo(b)*10;P.gap.set(0,a,b);P.gap.end(d>.6?1:0);if(W)L.gap.p.copy(b).add(V3(1.35,.1,.1));else L.gap.p.copy(a).lerp(b,.5).add(V3(.1,.75,0));const s=d>.6?`${W?'想去的地方':''}偏了 ${F1(d)} 厘米`:'';if(L.gap.el.textContent!==s)L.gap.el.textContent=s}
+
+function draw(){
+  if(!S)return;const o=one();face();
+  if(single()){
+    E.rh=undefined;rings();ray(E.h);const dead=[-1,1];HIST.forEach((v,i)=>{const a=-67.5+5*i,p=at(a,2.3,0);P.hist.set(i,p,p.clone().setY(.03+v/314*.95))});P.hist.end(28);P.sd.set(-30,30,.45,2.18);L.mean.p.copy(at(0,2.95,.25));L.sd.forEach((l,i)=>l.p.copy(at(dead[i]*32,2.95,.05)));
+    P.fan.set(cfg.now-cfg.cap,cfg.now+cfg.cap,.42,1.36);const show=X.is(3)&&Math.abs(o.d-o.c)>.05;dash(P.want,at(o.d,.42),at(o.d,1.95));if(!show)P.want.end(0);L.want.p.copy(at(o.d,TALL?2.75:2.35,.08));L.want.el.textContent=show?'想去 '+deg(o.d):'';
+    const [lo,hi,mid]=short(cfg.sh),z=o.phys(mid);[[lo,''],[hi,''],[mid,'']].forEach(([t],i)=>{const a=o.phys(t),p=at(a,2,0);P.post.set(i,p,p.clone().setY(i<2?.42:.26),i===2&&cfg.sh?AV.C.bad:AV.C.man,i<2?.14:.1);L.post[i].p.copy(i<2?at(a,2,.62):at(a,TALL?3.5:2.98,.06));L.post[i].el.textContent=(i<2?'':'0 度 = ')+(Number.isInteger(t)?t:t.toFixed(1));L.post[i].el.className='lb '+(i===2&&cfg.sh?'bad':'man')});P.post.end(3);
+    L.lie.p.set(2.75,2.3,-.6);L.lie.el.textContent=X.is(4)&&cfg.sh&&!E.go?`它以为在 ${deg(o.c)}，其实在 ${deg(o.phys(o.t))}`:'';
+  }else{
+    if(X.is(7)||X.is(8)){if(!E.go){const f=X.is(7)?'ok':cfg.fault;A.set(real(runs(f)[cfg.t][4]));if(X.is(8))GH.set(PATH[Math.min(59,cfg.t)])}
+      const R=runs(X.is(7)?'ok':cfg.fault)[cfg.t],k=R[3][cfg.j],r=R[4][cfg.j],n=Math.abs(k-r);L.diff.p.copy(Q.at(3.5,1.12,-.2));L.diff.el.innerHTML=X.is(8)?`<b${n>20?' class="no"':''}>差 ${n} 格</b>`:'';if(X.is(8))miss()}
+    if(X.is('swap')){const W=wrong(cfg.raw);GH.set(cfg.which==='b'?W[4]:W[3]);miss(W)}
+    if(X.is('alarm')){L.cnt.p.copy(Q.at(2,1.02,-.2));P.r2.set(KNOTS.concat(-90).map(v=>[v,NV.fmt(v,0)+'°']),[]);L.want.p.copy(at(clamp(KIND[cfg.kind][0],-108,0),2.2,.1));L.want.el.textContent='要去 '+deg(KIND[cfg.kind][0])}
+    if(X.is('die'))P.r2.set(KNOTS.concat(87.9).map(v=>[v,NV.fmt(v,0)+'°']),[]);
+  }
+}
+/* ---------- 左上角的小图 ---------- */
+const inset=(k,svg,el)=>{
+  const o=one();
+  if(k==='zoom'){el.innerHTML=`一格一格放大看：<b>${o.x.toFixed(3)}</b> → <b>${o.t}</b>`;const W=svg.clientWidth||280,H=96,X0=v=>W/2+(v-o.x)*W/5.2,b=62;let h=`<rect x="0" y="${b}" width="${W}" height="3" fill="#8FA3C4"/>`;for(let t=Math.floor(o.x)-3;t<=o.x+3;t++){const x=X0(t),on=t===o.t;if(x<14||x>W-14)continue;h+=`<rect x="${(x-1).toFixed(1)}" y="${b-(on?26:16)}" width="2" height="${on?26:16}" fill="${on?'#F0F9FF':'#8FA3C4'}"/><text x="${x.toFixed(1)}" y="${b+18}" text-anchor="middle" fill="${on?'#F0F9FF':'#64748B'}">${t}</text>`}
+    const a=X0(o.x),c=X0(o.t);h+=`<path d="M${a.toFixed(1)} 12 V${b-2}" stroke="#00F2A9" stroke-width="2" stroke-dasharray="3 3"/>`;if(a-c>6)h+=`<path d="M${a.toFixed(1)} 22 H${(c+7).toFixed(1)}" stroke="#F43F5E" stroke-width="2"/><path d="M${(c+1).toFixed(1)} 22 l8 -5 v10z" fill="#F43F5E"/><text x="${(a+6).toFixed(1)}" y="26" fill="#FB7185">丢掉</text>`;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=h}
+  if(k==='stair'){const goal=o.d,[q,n]=steps(goal,0,cfg.cap),m=Math.max(9,q.length-1),y=Math.max(10,Math.abs(goal))*1.08;el.innerHTML=`从 0 度去 ${deg(goal)}：<b>${q.length-1}</b> 步，<b>${F2((q.length-1)/30)}</b> 秒`;const p=[];q.forEach((v,i)=>{if(i)p.push([i-1,Math.abs(v)]);p.push([i,Math.abs(v)])});AV.chart(svg,{h:112,x:[0,m],y:[0,y],yt:[0,[Math.abs(goal),Math.round(Math.abs(goal))+'°']],xt:[[0,'0'],[m,m+' 步']],grid:1,lines:[{p:[[0,Math.abs(goal)],[m,Math.abs(goal)]],c:'#00F2A9',w:1.4,dash:'4 3'},{p,c:'#F0F9FF',w:2}]})}
+  if(k==='die'){el.innerHTML='底座往右转了几度';const C=[['no','#F43F5E'],['5','#00F2A9'],['2','#38BDF8']],n=Math.round(E.ms||0);AV.chart(svg,{h:116,x:[0,.4],y:[0,96],yt:[0,30,90],xt:[[0,'0'],[.4,'0.4 秒']],grid:1,lines:C.map(([s,c])=>({p:(E.all||(E.all={}))[s+cfg.dead]||(E.all[s+cfg.dead]=die(cfg.dead,90,KN[s])[0].filter((v,i)=>i%5===0&&i<=400).map((v,i)=>[i*.005,v])),c,w:s===cfg.knife?2.4:1.1,o:s===cfg.knife?1:.4})),segs:[{x0:0,x1:.4,y:30,c:'#E07A5F',w:1.2}],vs:[{x:cfg.dead,c:'#94A3B8',dash:'3 3',t:'程序断了'}],dots:[{x:Math.min(.4,n/1000),y:E.D[0][n],c:'#F0F9FF',r:4}]})}
+  if(k==='alarm'){el.innerHTML='剪刀连着响了几下';const f=(goal,stuck)=>{let q=0,m=0;const p=[[0,0]];for(let i=1;i<=30;i++){const c=clip(goal,q);m=Math.abs(c-goal)>1e-4?m+1:0;if(!stuck)q=clamp(c,-110,110);p.push([i,m])}return p},cl={good:'#00F2A9',twice:'#F43F5E',power:'#A78BFA'};AV.chart(svg,{h:116,x:[0,30],y:[0,31],yt:[0,[cfg.n,cfg.n]],xt:[[0,'0'],[30,'30 步']],grid:1,lines:Object.keys(KIND).map(s=>({p:f(KIND[s][0],KIND[s][1]),c:cl[s],w:s===cfg.kind?2.4:1.2,o:s===cfg.kind?1:.35})),segs:[{x0:0,x1:30,y:cfg.n,c:'#F5B94A',w:1.6}],dots:E.al?[{x:Math.min(30,E.al.k),y:E.al.m,c:'#F0F9FF',r:4}]:[]})}
+};
+// 放的时候滑块跟着走：只改数，不重画那一排按钮，不然点下去会落空
+const turnSlider=()=>{const e=$('#xt'),v=Math.min(60,cfg.t+1);if(e&&+e.value!==v&&document.activeElement!==e){e.value=v;e.nextElementSibling.textContent=v}};
+function ui(){
+  const o=one(),s=single(),set=(i,t)=>{$('#r'+i).innerHTML=t};let v;
+  if(s)v=[raw2(cfg.raw),deg(o.d),deg(o.c),o.t];else if(X.is(7)||X.is(8)){const R=runs(X.is(7)?'ok':cfg.fault)[cfg.t];v=[raw2(R[0][cfg.j]),pct(R[1][cfg.j],cfg.j),pct(R[2][cfg.j],cfg.j),R[3][cfg.j]]}else if(X.is('swap')){const d=wrong(cfg.raw)[cfg.which==='b'?1:0];v=[raw2(cfg.raw),deg(d),deg(d),toTick(d,CAL[2])]}else if(X.is('die')){const g=E.D[1][Math.round(E.ms||0)];v=['3','90°',deg(g),toTick(g,CAL[0])]}else{const [goal]=KIND[cfg.kind],c=E.al?E.al.c:-5;v=[raw2(goal===-180?-.2:goal/30),deg(goal),deg(c),toTick(c,CAL[0])]}
+  v.forEach((t,i)=>set(i+1,t));[['raw',raw2],['cap',a=>a+'°'],['sh',a=>a+'°']].forEach(([k,f])=>{const e=$('#s_'+k);e.disabled=!(s||k==='raw'&&X.is('swap'));if(document.activeElement!==e)e.value=cfg[k];$('#v_'+k).textContent=f(cfg[k])});
+  $('#bGo').disabled=!s;const st=$('#status');st.textContent=s?(cfg.now?`这一圈从 ${deg(cfg.now)} 出发。`:'这一圈从 0 度出发。')+(cut()?'剪刀剪了一下。':'没剪。'):X.is(7)||X.is(8)?`第 ${Math.min(60,cfg.t+1)} 趟，一趟 33 毫秒。看的是${NM[cfg.j]}。`:'这一步的数是算出来的，用右边的按钮玩。';
+}
+
+/* ---------- 代码 ---------- */
+const nz=v=>+v.toFixed(2),pf=(v,n=1)=>{const s=(+v.toFixed(n)).toString();return s.includes('.')?s:(+s===0?'0.0':s+'.0')},arr=a=>'['+a.join(', ')+']';
+const code=()=>{
+  const o=one(),mm=cfg.tab==='mm',d=mm?undoMM(cfg.raw,nz(MM[0]),nz(MM[1])):o.d,c=clip(d,nz(cfg.now),cfg.cap),dead=cfg.pow==='off',m1=(nz(MM[0])),m2=nz(MM[1]);
+  if(X.is(7)||X.is(8)){
+    const t=cfg.t,f=X.is(7)?'ok':cfg.fault,R=runs(f)[t],tb=(f==='table'?OTHER:TAB),v=R[0].map(a=>+a.toFixed(4)),m=tb.map(a=>+a[0].toFixed(4)),s=tb.map(a=>+a[1].toFixed(4)),pv=t?runs(f)[t-1][5]:HOME.map((a,i)=>toDeg(toTick(a,CAL[i],i),CAL[i],i)),now=pv.map(a=>+a.toFixed(4)),cal=f==='mid'?[[774,3162],...CAL.slice(1)]:CAL;
+    const dd=f==='lost'?v:v.map((a,i)=>undo(a,m[i],s[i])),cc=dd.map((a,i)=>clip(a,now[i])),kk=cc.map((a,i)=>toTick(a,cal[i],i));
+    return [[`吐的 = ${arr(v)}`,'# 底座 肩 肘 腕 转腕 夹爪',1,'raw'],[`平均 = ${arr(m)}`,f==='table'?'# 拿成了另一批示范的表':null,0,'tab'],[`一般差 = ${arr(s)}`,null,0,'tab'],[`现在 = ${arr(now)}`,'# 上一趟读回来的',1,'cap'],[`两头 = [${cal.slice(0,3).map(arr).join(', ')},`,f==='mid'?'# 底座右边少掰了 10 度':'# 标定表：最小、最大',0,'mid'],[`      ${cal.slice(3).map(arr).join(', ')}]`,null,0,'mid'],
+    f==='lost'?['度 = 吐的','# 表丢了，原样放行',0,'undo']:['度 = [a * s + m for a, s, m in zip(吐的, 一般差, 平均)]','# 还原',0,'undo'],['度 = [b + max(-5, min(5, a - b)) for a, b in zip(度, 现在)]','# 每个关节各剪各的',0,'cap'],['格 = [int(a * 4095 / 360 + (lo + hi) / 2) for a, (lo, hi) in zip(度[:5], 两头)]','# 换成格',0,'tick'],['lo, hi = 两头[5]','# 夹爪不用度，0 到 100 对着它的两头',0,'tick'],['格 += [int(max(0, min(100, 度[5])) / 100 * (hi - lo) + lo)]',null,0,'tick'],['print(格)',`# → ${kk.join(' ')}`,1,'tick']];
+  }
+  if(X.is('swap')){const W=wrong(cfg.raw);return [[`吐的 = ${nz(cfg.raw)}`,'# 肘，模型没变',1,'raw'],['def 还原(吐的, 最小, 最大):',null,0,'undo'],['    return (吐的 + 1) / 2 * (最大 - 最小) + 最小',null,0,'undo'],['print(round(还原(吐的, -30, 70), 1))',`# → ${pf(W[0])}：第一批示范的表`,1,'a'],['print(round(还原(吐的, 0, 100), 1))',`# → ${pf(W[1])}：第二批示范的表`,1,'b']]}
+  if(X.is('die')){const cap=KN[cfg.knife],[p]=die(cfg.dead,90,cap);return [['真的, 手里 = 0.0, 0.0','# 底座在几度，电机手里攥着的目标是几度'],[`for 毫秒 in range(601):`,'# 0.6 秒，一毫秒一毫秒地走'],[`    if 毫秒 <= ${Math.round(cfg.dead*1000)} and 毫秒 * 30 % 1000 < 30:`,'# 程序还活着，一秒发三十回',1,'live'],[cap===null?'        手里 = 90':`        手里 = 真的 + max(-${cap}, min(${cap}, 90 - 真的))`,cap===null?'# 没有剪刀，直接给 90':'# 从真的在哪往前数，剪一刀',1,'cap'],['    if 毫秒 < 600: 真的 += max(-0.27, min(0.27, 手里 - 真的))','# 电机最快一毫秒 0.27 度，不管程序死没死',0,'motor'],['print(round(真的, 1))',`# → ${pf(p[600])}`,1,'out']]}
+  if(X.is('alarm')){const [goal,stuck]=KIND[cfg.kind],a=alarm(goal,cfg.n,5,110,stuck);return [[`想去, 现在, 连着 = ${goal}, 0, 0`,`# ${KIND[cfg.kind][2]}`,1,'raw'],['for 步 in range(1, 121):',null],['    剪完 = 现在 + max(-5, min(5, 想去 - 现在))',null,0,'cap'],['    连着 = 连着 + 1 if abs(剪完 - 想去) > 1e-4 else 0','# 剪了就加一，没剪就清零',0,'cnt'],stuck?['    现在 = 现在','# 没插电源，一动不动',0,'cap']:['    现在 = max(-110, 剪完)','# 转到头为止',0,'cap'],[`    if 连着 >= ${cfg.n} or 现在 == 想去: break`,'# 响够了就停；到了也停',1,'cnt'],['print(步, 连着, abs(现在))',`# → ${a[1]} ${a[0]?cfg.n:0} ${a[2]}`,1,'cnt']]}
+  const C=[[`吐的 = ${nz(cfg.raw)}`,'# 模型给底座的那个数',1,'raw']];
+  if(mm)C.push([`最小, 最大 = ${m1}, ${m2}`,'# 五十段示范里，底座转到过的两头',0,'tab'],['度 = (吐的 + 1) / 2 * (最大 - 最小) + 最小','# 还原：−1 是最小，1 是最大',0,'undo']);else C.push(['平均, 一般差 = 0, 30','# 从五十段示范里数出来的',0,'tab'],['度 = 吐的 * 一般差 + 平均','# 还原：乘回去，加回来',0,'undo']);
+  C.push(['print(round(度, 1))',`# → ${pf(d)}`,1,'undo']);if(seen()<3)return C;
+  C.push([`现在, 最多 = ${nz(cfg.now)}, ${cfg.cap}`,'# 现在在几度，得先读一遍',1,'cap'],['度 = 现在 + max(-最多, min(最多, 度 - 现在))','# 剪一刀',0,'cap'],['print(round(度, 1))',`# → ${pf(c)}`,1,'cap']);if(seen()<4)return C;
+  const mid=o.mid,x=c*4095/360+mid,k=Math.trunc(x);C.push([`两头 = ${o.cal[0]}, ${o.cal[1]}`,'# 标定：从一头掰到另一头，记下来的',1,'mid'],['中点 = sum(两头) / 2','# 正中间就当 0 度',0,'mid'],['格 = int(度 * 4095 / 360 + 中点)','# 换成格，小数直接丢掉',0,'tick'],['print(中点, 格)',`# → ${pf(mid)} ${k}`,1,'tick']);if(seen()<6)return C;
+  const r=dead?toTick(nz(cfg.now),o.cal):k+cfg.off,b=toDeg(r,o.cal);C.push(dead?['读 = int(现在 * 4095 / 360 + 中点)','# 没插电源，还在原地',1,'read']:[`读 = 格 ${cfg.off<0?'-':'+'} ${Math.abs(cfg.off)}`,'# 停稳以后，被电线拽偏的',1,'read'],['回来 = (读 - 中点) * 360 / 4095','# 格换回度',0,'read'],['print(读, round(回来, 2), round(回来 / 30, 2))',`# → ${r} ${pf(b,2)} ${pf(b/30,2)}`,1,'read']);return C;
+};
+const two=()=>X.is(1)?{on:[2,3],n2:'吐出来的不是度，是“比平均差多少”',n3:'这一行里头，还有好几道手'}:X.is(6)?{on:[1,3],n1:'读回来的六个角度，就是看见的一部分',n3:'写进去，再读一遍真到了哪'}:{on:[3],n3:'这一行里头，还有好几道手'};
+
+/* ---------- 讲解 ---------- */
+const lv=v=>`<b>${v}</b>`,btn=(d,t,p)=>`<button type="button"${p?' class="pri"':''} data-do="${d}">${t}</button>`,seg=(k,cur,a,n)=>`<div class="seg">${n?`<span>${n}</span>`:''}${a.map(([v,t])=>`<button type="button" class="${String(v)===String(cur)?'on':''}" data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div>`,row=(id,n,a,b,s,v,u='')=>`<label class="row" for="${id}"><span>${n}</span><input type="range" id="${id}" data-r="${id.slice(1)}" min="${a}" max="${b}" step="${s}" value="${v}"><output>${NV.fmt(v,Number.isInteger(v)?0:2)}${u}</output></label>`;
+const FA=[['ok','都没坏'],['table','表拿错'],['lost','表丢了'],['mid','中点歪了'],['power','没插电源']],UN={off:' 格',t:'',dead:' 秒',n:' 下'};
+const own={
+  raw:()=>`<div class="btns">${btn('m1','平均往左 1 份')}${btn('m2','−0.2',1)}${btn('m3','平均往右 1.5 份')}</div>`,
+  tab:()=>seg('tab',cfg.tab,[['ms','平均和一般差'],['mm','最小和最大']]),
+  cap:()=>`<div class="btns">${btn('go','走一圈',1)}${btn('big','来个 45 度的大动作')}</div>`,
+  mid:()=>`<div class="btns">${btn('sweep','从头掰到尾',1)}</div>`+seg('sh',cfg.sh,[[0,'两头都到底'],[10,'右边少 10 度'],[20,'少 20 度']]),
+  tick:()=>`<div class="btns">${btn('t1','−5 度',1)}${btn('t2','3 度')}${btn('t3','4 度')}</div>`,
+  read:()=>row('xoff','拽偏几格',-60,60,1,cfg.off,UN.off)+seg('pow',cfg.pow,[['on','插着电源'],['off','没插电源']]),
+  six:()=>seg('j',cfg.j,NM.map((n,i)=>[i,n]))+row('xt','第几趟',1,60,1,60)+`<div class="btns">${btn('path','从头放一遍',1)}</div>`,
+  fault:()=>seg('fault',cfg.fault,FA)+seg('j',cfg.j,[0,1,2,3].map(i=>[i,NM[i]]),'看哪个'),
+  swap:()=>seg('which',cfg.which,[['a','第一批的表'],['b','第二批的表']]),
+  die:()=>seg('knife',cfg.knife,[['no','没有剪刀'],['5','剪到 5 度'],['2','剪到 2 度']])+row('xdead','第几秒断',.05,.35,.01,cfg.dead,UN.dead)+`<div class="btns">${btn('die','再来一遍',1)}</div>`,
+  alarm:()=>seg('kind',cfg.kind,Object.keys(KIND).map(k=>[k,KIND[k][2]]))+row('xn','连响几下停',1,30,1,cfg.n,UN.n)+`<div class="btns">${btn('alarm','再来一遍',1)}</div>`
+};
+const tb=()=>{const R=runs(X.is(7)?'ok':cfg.fault)[cfg.t],f=[v=>F2(v),v=>F1(v),v=>v,v=>v];return {eq:`<table><tr><th></th><th>模型</th><th>度</th><th>发出去</th><th>读回来</th></tr>${NM.map((n,i)=>`<tr${i===cfg.j?' class="on"':''}><td>${n}</td><td>${f[0](R[0][i])}</td><td>${f[1](R[2][i])}</td><td>${f[2](R[3][i])}</td><td>${f[3](R[4][i])}</td></tr>`).join('')}</table>`}};
+const verdict=()=>{const f=cfg.fault,R=runs(f)[cfg.t],n=Math.abs(R[3][cfg.j]-R[4][cfg.j]),e=dist(grip(real(R[4])),grip(PATH[Math.min(59,cfg.t)]));return [{say:`夹爪偏 ${lv(F1(e))} 厘米`},{say:`${NM[cfg.j]}：发出去 ${lv(R[3][cfg.j])}，读回来 ${lv(R[4][cfg.j])}，差 ${lv(n)} 格`},{say:f==='ok'?'差几格很平常，不耽误抓杯子':n>20?'根本没跟上：往下头查，电源、力气、卡没卡住':'跟上了，手却去了别处：往上头查，表、单位、标定'}]};
+const B1=['desk','ray'],STEPS=[
+ {t:'一个数的旅行',on:[...B1,'bridge','r2','back'],cam:cam(ALL),code:['raw','undo','cap','tick','read'],cfg:{},
+  d:'模型每一圈吐六个数，我们跟着其中一个走：给底座的 −0.2。它先换成度，再被剪一刀，换成电机的格，电机转过去，最后读回来，看真到了哪。六站走完，−0.2 成了 1968，底座往左转了不到 6 度。',
+  f:()=>[{say:'换把尺子：还原、换成格、读回来，说的还是同一个地方'},{say:'真的动了它：剪一刀、丢掉小数、电机没转到位'}],fw:'哪一站都能弄坏，第 8 步挨个试。'},
+ {t:'它吐的不是度',on:[...B1,'bridge','r1','hist'],cam:cam(ALL),code:['raw','tab'],own:'raw',cfg:{},
+  d:'训练之前，每个角度都先换个说法：减掉平均，再除以“一般差多少”。桌上这一圈黄柱子，是五十段示范里底座朝过的方向，越高，朝那儿的时候越多。平均是正前方，一般差 30 度。所以 −0.2 说的是：比平均往左一点，五分之一个 30 度。',
+  f:()=>[{say:`${lv(raw2(cfg.raw))} = 比平均${cfg.raw<0?'往左':'往右'} ${lv(F2(Math.abs(cfg.raw)))} 份，一份 30 度`},{say:'手腕那一行，一份只有 1.8 度。先都换成“份”，动得少的关节，模型才顾得上学'}],fw:'这张表和模型是一起存下来的。第4层看它是怎么数出来的。'},
+ {t:'还原',on:[...B1,'bridge','r1','r2'],cam:cam(ALL),code:['tab','undo'],own:'tab',cfg:{},
+  d:'怎么换过去的，就怎么换回来：乘 30，加平均，是 −6 度。也有模型用另一种说法：示范里最左算 −1，最右算 1，那 −0.2 就成了 −13 度。两种说法都对，可表和模型是一对：ACT、SmolVLA 用头一种，扩散用后一种，混着用就错。',
+  f:()=>{const o=one();return [cfg.tab==='mm'?`\\text{度} = \\tfrac{${NV.live(cfg.raw,2)}+1}{2}\\times ${F1(MM[1]-MM[0])} - ${F1(-MM[0])} = ${NV.live(o.d,1)}`:`\\text{度} = ${NV.live(cfg.raw,2)} \\times 30 + 0 = ${NV.live(o.d,1)}`]},fw:'拿错一张表会怎样，小实验 1 看。'},
+ {t:'剪一刀',on:[...B1,'bridge','r2','fan','want'],cam:cam(ALL),code:['cap'],own:'cap',inset:'stair',cfg:{off:0},
+  d:'底座现在在 0 度，想去 −6 度。规矩是一步最多转 5 度，那就剪成 −5，剩下的下一圈再走。绿扇形是这一步能去的地方，从真的在哪往两边数，所以剪之前得先读一遍。来个 45 度的大动作，就得分 9 步。这把剪刀 LeRobot 里默认是关着的，得自己打开。',
+  f:()=>{const o=one();return [`\\text{剪完} = ${NV.live(cfg.now,1)} + \\text{剪}(${NV.live(o.d-cfg.now,1)}) = ${NV.live(o.c,1)}`,{say:`一步 ${lv(cfg.cap)} 度，一秒就是 ${lv(cfg.cap*30)} 度`}]},fw:'剪刀救不救得了命，小实验 2 看；它老在响是怎么回事，小实验 3 看。'},
+ {t:'0 度在哪',on:[...B1,'bridge','r2','r3','post'],cam:cam(ALL),code:['mid','tick'],own:'mid',cfg:{},
+  d:'电机只认自己的格，它不知道哪儿算正前方。所以要标定：松开力气，拿手从一头掰到另一头，记下最小 774、最大 3276，正中间 2025 就当 0 度。右边要是少掰了 10 度，正中间就歪了 5 度。刻着度的那一圈跟着转过去；外圈的格刻在电机上，不动。',
+  f:()=>{const o=one();return [`\\text{中点} = \\tfrac{${o.cal[0]} + ${NV.live(o.cal[1],0)}}{2} = ${NV.live(o.mid,Number.isInteger(o.mid)?0:1)}`,{say:cfg.sh?`少掰 ${lv(cfg.sh)} 度，0 度歪 ${lv(F1((2025-o.mid)/TICK))} 度，夹爪偏 ${lv(F1(dist(grip(G59),grip([G59[0]+(2025-o.mid)/TICK,...G59.slice(1)]))))} 厘米`:'两头都掰到底，0 度才是正前方'}]},fw:'标定还有头一下：把手臂摆到中间按回车。那一下摆歪点没事，两头会一起挪。第10层把标定当成头一批要查的。'},
+ {t:'一圈 4096 格',on:[...B1,'bridge','r2','r3'],cam:cam(ALL),code:['tick'],own:'tick',inset:'zoom',cfg:{},
+  d:'一度是 11.375 格，再加上中点。−5 度算出来是 1968.125，电机只认整数，小数直接丢掉，不是四舍五入。丢这一点要不要紧？一格才 0.088 度，四个关节各差一格，夹爪只偏 0.9 毫米。真该担心的从来不是它。',
+  f:()=>{const o=one();return [`\\text{格} = ${NV.live(o.c,2)} \\times \\tfrac{4095}{360} + ${NV.fmt(o.mid,Number.isInteger(o.mid)?0:1)} = ${NV.live(o.x,3)}`,{say:`丢掉 ${lv(NV.fmt(o.x-o.t,3))} 格，是 ${lv(NV.fmt((o.x-o.t)/TICK,3))} 度`}]},fw:'同一个 1968，标定对的时候是 −5 度；回上一步少掰 10 度，它就成了 0 度。格子离了标定表，什么也不是。'},
+ {t:'真到了哪',on:[...B1,'bridge','r2','r3','back'],cam:cam(ALL),code:['read'],own:'read',cfg:{},
+  d:'写进去就完事了？电机不回话，丢了一包都没人知道。得再读一遍：1960，差 8 格。电线拽着，齿轮有缝，总要差一点。换回小数是 −0.19，交给模型当“看见的”，圈就合上了。读回来的这个数还是一道分水岭：跟上了却抓空，往上头查；根本没跟上，往下头查。',
+  f:()=>{const o=one(),n=Math.abs(o.r-o.t);return [{say:`发出去 ${lv(o.t)}，读回 ${lv(o.r)}，差 ${lv(n)} 格，${lv(F1(n/TICK))} 度`},{say:cfg.pow==='off'?'纹丝不动：读得出角度，不等于转得动。USB 只管说话，力气另接电源':n>40?'差得太多，没跟上：往下头查':'差几格很平常，算跟上了'},{say:`换回小数 ${lv(F2(o.v))}，下一圈交给模型`}]},fw:'电机怎么追上这个数，为什么总差一点，是支线2。'},
+ {t:'六个一起来',on:['desk','bridge','six','cup'],cam:cam(ALL),code:['raw','undo','cap','tick'],own:'six',m:'path',cfg:{},
+  d:'刚才只跟着一个数。其实是六个数并排过桥，一次写给六颗电机，一秒三十趟，一趟 33 毫秒。每个关节都有自己的一行表、自己的两头。第六个是夹爪，不用度，0 到 100 对着它的两头。一趟一趟走下来，手臂就伸过去，把杯子夹住了。',
+  f:()=>[tb()],fw:'这六个数里第几位是谁、什么单位，第3层打开一份数据，头一件事就是看这个。'},
+ {t:'弄坏一站',on:['desk','bridge','cup','ghost','gap','diff'],cam:cam(ALL),code:['tab','undo','mid','tick'],own:'fault',m:'fault',cfg:{fault:'mid'},
+  d:()=>({ok:'模型吐的全对，后面也没坏。网格是本来该去的，实心的是真去的，差 4 毫米，抓得住。换一种坏法试试：牌子发红，就是和本来不一样，上头的小红字是本来该是几。',table:'模型没问题，还原的时候拿成了另一批示范的表，那批的杯子搁在架子上。肘本来该弯 27 度，成了往上抬 65 度，手举到了半空。每个数都像模像样，程序一声不吭。',lost:'表丢了，LeRobot 不报错，把小数原样放行：0.67 直接当成 0.67 度。六个数都在 0 附近，六个关节就全挤在正中间，手臂直挺挺地伸着。',mid:'底座标定的时候右边少掰了 10 度。发红的只有中间两块牌子，最后一块又正常了：它说自己在 19.3 度，其实在 14.2 度。它拿的就是那把钉歪了的尺子，当然量不出来。夹爪偏 2.1 厘米，抓空。',power:'USB 插着，读得出角度；电源没插，一动不动。牌子从剪刀那儿就开始红，毛病却在电机：它没动，剪刀每回都只能从 0 度往前数 5 度。看差几格就知道，发出去 2081，读回来还是 2025。'}[cfg.fault]),
+  f:()=>verdict(),fw:'从桥头往桥尾找第一块红牌子，常常就是那一站，可不总是。第10层专门练这个。'}
+];
+const EXPS={
+ swap:{no:1,step:2,t:'拿错一张表',on:['desk','bridge','near','ghost','gap'],cam:cam(ALL),code:['undo','a','b'],own:'swap',m:'swap',cfg:{raw:.6,j:2,which:'b'},
+  d:'训练用的是第一批示范，肘最小 −30 度，最大 70 度。后来又录了一批，表也跟着换了：0 到 100。模型没变，还是吐 0.6，还原出来却从 50 度成了 80 度。网格是它想去的地方，夹爪往桌面底下捅，实心的手臂被桌子挡住了。没有一处报错。',
+  f:()=>{const W=wrong(cfg.raw);return [{say:`第一批的表：${lv(raw2(cfg.raw))} 是 ${lv(F1(W[0]))} 度`},{say:`第二批的表：${lv(raw2(cfg.raw))} 是 ${lv(F1(W[1]))} 度`},{say:`差 ${lv(F1(W[1]-W[0]))} 度，夹爪偏 ${lv(F1(W[2]))} 厘米`}]},fw:'重新录了示范，就得重新训；要是只换了表，模型说的就是另一种话。'},
+ die:{no:2,step:3,t:'程序死了，手臂还在走',on:['desk','bridge','kettle','ray','want','r2'],cam:cam(ALL),code:['live','cap','motor','out'],own:'die',inset:'die',m:'die',cfg:{knife:'no'},
+  d:'模型抽风，吐了个 3，要底座去右边 90 度，半路站着水壶。第 0.1 秒程序崩了，桥上全黑。正常退出，LeRobot 会先让电机松劲；崩了就没人管，电机攥着最后一个目标接着转。没剪过，那个目标是 90 度，一路撞过去；剪过，它手里的目标永远只在跟前 5 度，自己就停住了。画面放慢了 6 倍。',
+  f:()=>{const [p]=die(cfg.dead,90,KN[cfg.knife]);return [{say:`断的那一刻转了 ${lv(F1(p[Math.round(cfg.dead*1000)]))} 度，最后停在 ${lv(F1(p[600]))} 度`},{say:p[600]>=30?'过了 30 度，撞上水壶':'没到 30 度，水壶没事'}]},fw:'人看见不对劲，到手按下去，少说四分之一秒。剪到 5 度，这点工夫够它走 37 度。头一回上真机，先剪到 1、2 度。第11层专门讲怎么停。'},
+ alarm:{no:3,step:3,t:'剪刀老在响',on:['desk','bridge','ray','want','r2','cnt'],cam:cam(ALL),code:['cap','cnt'],own:'alarm',inset:'alarm',m:'alarm',cfg:{kind:'twice'},
+  d:'剪刀响几下很正常：45 度的大动作，前 8 步都要剪，第 9 步就到了。可要是还原了两遍，目标成了 −180 度，它就一步一刀，稳稳当当地错下去。没插电源也一直响：手臂没动，每次都从原地往前数。所以要数一数，连着响几下就停。',
+  f:()=>{const [g,s]=KIND[cfg.kind],a=alarm(g,cfg.n,5,110,s);return [{say:a[0]?`连着响了 ${lv(cfg.n)} 下，叫停，已经转了 ${lv(a[2])} 度`:`${lv(a[1])} 步就到了，没有叫停`},{say:cfg.kind==='good'?(a[0]?'好端端的动作被误伤了，门槛太低':'门槛没有误伤它'):cfg.kind==='power'?'一步也没动，还一直响：往下头查':'一直在动，还一直响：上头算的就不对'}]},fw:'响的时候别急着把剪刀放大。先看手臂动没动，再决定往上头查还是往下头查。'}
+};
+const DO={
+  m1(){cfg.raw=-1},m2(){cfg.raw=-.2},m3(){cfg.raw=1.5},t1(){cfg.raw=-.2;cfg.cap=5},t2(){cfg.raw=.1},t3(){cfg.raw=.13},
+  go(){const o=one();cfg.now=Math.abs(o.b-cfg.now)<.01?0:o.b;trip(true)},
+  big(){cfg.raw=-1.5;cfg.now=0;cfg.off=0;if(!S||NV.RM)return;E.trip=null;X.clear();const [q]=steps(-45,0,cfg.cap);q.slice(1).forEach((v,i)=>X.at(()=>{cfg.now=q[i];if(i<q.length-2)Q.snip(E.w,true);Q.flip(2);X.refresh(true)},.45+Math.max(.12,2.6/q.length)*i))},
+  sweep(){if(!S||NV.RM)return;E.trip=null;Q.ball(null);E.go={k:'sweep',t0:NV.clock()}},
+  path(){if(!S||NV.RM){cfg.t=59;return}E.go={k:'path',t0:NV.clock()+.3,v:.8}},fault(){if(!S||NV.RM){cfg.t=99;return}E.go={k:'fault',t0:NV.clock()+.3,v:1}},
+  swap(){if(!S)return;if(NV.RM){A.set((()=>{const W=wrong(cfg.raw),q=W[3].slice();q[2]=cfg.which==='b'?64.7:W[0];return q})());return}E.go={k:'swap',t0:NV.clock()+.3,from:E.el===undefined||cfg.which==='b'?50:E.el}},
+  die(){E.D=die(cfg.dead,90,KN[cfg.knife]);E.hit=0;L.hit&&(L.hit.el.textContent='');if(!S||NV.RM){E.ms=600;if(S){const h=E.D[0][600];A.set([h,...DR,90,30]);dieRay(h,E.D[1][600]);if(h>29.5){E.hit=-9;L.hit.p.copy(w(KT[0]+4,KT[1],14));L.hit.el.textContent='撞上了';knock(9)}else knock(0)}return}E.ms=0;knock(0);E.go={k:'die',t0:NV.clock()+.5,slow:6}},
+  alarm(){const [g,s]=KIND[cfg.kind];E.al={q:0,c:clip(g,0),m:0,k:0};E.h=0;if(!S||NV.RM){const a=alarm(g,cfg.n,5,110,s);E.al={q:s?0:-a[2],c:s?-5:-a[2],m:a[0]?cfg.n:0,k:a[1],stop:a[0]};if(S){E.h=E.al.q;A.set(pose(E.h));ray(E.h);L.cnt.el.textContent=a[0]?`连着 ${cfg.n} 下，停`:'不响了'}return}L.cnt.el.textContent='';E.go={k:'alarm',t0:NV.clock()+.5,v:5.5,i:0}}
+};
+X=AV.lesson({n:2,steps:STEPS,exps:EXPS,base:['desk','bridge'],delay:g=>({ray:.2,r1:.3,r2:.35,r3:.4,hist:.5,fan:.5,post:.6,back:.9,six:.4,ghost:.4,gap:.6})[g]||0,groups:['desk','bridge','ray','want','r1','r2','r3','hist','fan','post','back','six','cup','near','ghost','gap','diff','kettle','cnt'],build,draw,ui,code,two,own,inset,dwell:14,sky:0,
+  stop(){E.go=null},enter(s,o){Object.assign(cfg,DEF,s.cfg);E.go=null;E.trip=null;E.again=0;E.ms=0;E.al=null;E.D=die(cfg.dead,90,KN[cfg.knife]);if(S){Q.ball(null);Q.on(focus())}if(s.m)DO[s.m]();else if(S)trip(o&&o.anim!==false)}});
+X.start();
+
+/* ---------- 控件 ---------- */
+const poke=()=>{E.trip=null;E.again=0;if(Q){Q.ball(null);Q.on(focus())}};
+['raw','cap','sh'].forEach(k=>$('#s_'+k).addEventListener('input',e=>{poke();X.clear();cfg[k]=+e.target.value;if(k==='raw'&&!X.exp)cfg.now=0;if(X.is('swap')&&S)A.set((()=>{const W=wrong(cfg.raw);return cfg.which==='b'?W[4]:W[3]})());X.refresh()}));
+$('#bGo').addEventListener('click',()=>{X.clear();DO.go();X.refresh(true)});
+$('#own').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.do){if(!['go','big'].includes(d.do))poke();if(d.do!=='big')X.clear();DO[d.do]();X.refresh(true);return}
+  cfg[d.k]=['j','sh'].includes(d.k)?+d.v:d.v;if(d.k==='fault'){cfg.j={table:2}[d.v]||0;X.clear();DO.fault()}if(d.k==='which'){X.clear();DO.swap()}if(d.k==='knife'){X.clear();DO.die()}if(d.k==='kind'){X.clear();DO.alarm()}if(['tab','sh','pow'].includes(d.k))poke();X.refresh(true)});
+$('#own').addEventListener('input',e=>{const r=e.target.dataset.r;if(!r)return;const v=+e.target.value;e.target.nextElementSibling.textContent=NV.fmt(v,r==='dead'?2:0)+UN[r];cfg[r]=r==='t'?v-1:v;poke();if(r==='t')E.go=null;if(r==='dead'){X.clear();DO.die()}if(r==='n'){X.clear();DO.alarm()}X.refresh()});
+
+const dump=()=>{const o=[],r=NV.rng(11);
+  for(let n=0;n<200;n++){const a=-3+6*r(),b=-60+120*r(),c=1+14*r(),m=-20+40*r(),s=5+40*r(),k=CAL[Math.trunc(5*r())],f=Math.trunc(-60+120*r());o.push(...chain(a,b,c,m,s,k,f))}
+  for(let n=0;n<100;n++){const a=-90*r(),b=90*r(),v=-1+2*r();o.push(undoMM(v,a,b))}for(let n=0;n<200;n++){const i=Math.trunc(6*r()),v=-120+240*r(),t=toTick(v,CAL[i],i);o.push(t,toDeg(t,CAL[i],i))}
+  o.push(...TAB.flat(),...OTHER.flat(),...HIST,...PATH.flat(),...PATH.flatMap(grip));for(const g of [-6,-45,90,7.5])for(const c of [1,2,5,10]){const [q,n]=steps(g,0,c);o.push(...q,n)}for(let d=0;d<31;d+=5)o.push(...short(d));
+  for(const f of [null,'table','lost','twice','mid','power'])run(f).forEach(x=>o.push(...x.flat()));for(const v of [-1,-.5,0,.6,1]){const W=wrong(v);o.push(W[0],W[1],W[2],...W[3],...W[4])}
+  for(const a of [.05,.1,.15,.3])for(const c of [null,1,2,5,10]){const [p,g]=die(a,90,c),t=v=>v.filter((_,i)=>i%20===0);o.push(...t(p),...t(g))}
+  for(const g of [-45,-180,-20])for(let n=1;n<31;n++){const z=a=>[a[0]?1:0,a[1],a[2]];o.push(...z(alarm(g,n)),...z(alarm(g,n,5,110,true)))}return o};
+window.L2={one,run,runs,die,alarm,steps,dump,cfg,E,X,TAB,MM};
+}
+</script>
+</body>
+</html>

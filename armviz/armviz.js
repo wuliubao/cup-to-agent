@@ -1,5 +1,5 @@
-/* armviz.js v0.1 — 「从一只杯子到具身 Agent」的主角和道具
- * 手臂（SO-101 的真尺寸：官方 URDF，Apache-2.0，TheRobotStudio/SO-ARM100）、杯子、水壶、盒子、相机、石板桌面、正着算和倒着算的运动学。
+/* armviz.js v0.2 — 「从一只杯子到具身 Agent」的主角和道具
+ * 手臂（SO-101 的真尺寸：官方 URDF，Apache-2.0，TheRobotStudio/SO-ARM100）、杯子、水壶、盒子、相机、石板桌面、桌上的刻度圈、一站接一站的石桥、正着算和倒着算的运动学。
  * 依赖：three.js r128、nnviz.js、mvworld.js、armviz/lesson.js；影子手臂用 wireframe.js，动画画法用 pleintoon.js，没加载也能用。
  *
  * 坐标：算的时候用厘米，手臂底座是原点，x 向前，y 向左，z 向上，和 LeRobot、URDF 一样。
@@ -190,6 +190,58 @@ AV.board=(S,o)=>{
 AV.flow=(S,o)=>{
   const s=new THREE.Shape([[-.5,-.075],[.1,-.075],[.1,-.23],[.5,0],[.1,.23],[.1,.075],[-.5,.075]].map(a=>new THREE.Vector2(...a))),g=new THREE.ShapeGeometry(s).rotateX(-Math.PI/2),q=new THREE.InstancedMesh(g,new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide,transparent:true,opacity:o.opacity||.95}),o.n),M=new THREE.Matrix4(),Q=new THREE.Quaternion(),Y=V3(0,1,0),c=new THREE.Color();q.frustumCulled=false;for(let i=0;i<o.n;i++)q.setColorAt(i,c.set(0xffffff));q.count=0;S.add(o.group,q);
   return {mesh:q,set(i,u,v,du,dv,col,k=1){const L=Math.hypot(du,dv);Q.setFromAxisAngle(Y,Math.atan2(dv,du));const s=(o.size||.3)*k*(L<1e-6?.001:1);q.setMatrixAt(i,M.compose(o.board.at(u,v,o.h||.03),Q,V3(s,1,s)));q.setColorAt(i,c.set(col))},end(n){q.count=n;q.instanceMatrix.needsUpdate=true;q.instanceColor.needsUpdate=true}};
+};
+
+/* ---------- 一圈刻度：平铺在桌上，套在底座外头。同一个方向，几圈尺子各读各的 ---------- */
+// o：group、x z（圆心，画面坐标）、r（半径）、a0 a1（从几度到几度；和底座的角度一样，负的往左）、color、len（长刻度多长）、n（最多几条刻度）、nl（最多几个字）、cls
+// R.set(长刻度 [[几度, 写什么], ...], 短刻度 [几度, ...])；R.at(几度, 半径, 多高) 那个方向上的一点
+AV.dial=(S,o)=>{
+  const id=o.group,x=o.x||0,z=o.z||0,y=o.y===undefined?.03:o.y,r=o.r,len=o.len||.13,col=o.color||0xF0F9FF,at=(a,q=r,h=y)=>V3(x+q*Math.cos(a*D2R),h,z+q*Math.sin(a*D2R));
+  const arc=new THREE.Mesh(new THREE.RingGeometry(r-.011,r+.011,120,1,-o.a1*D2R,(o.a1-o.a0)*D2R).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.6,side:THREE.DoubleSide,depthWrite:false}));arc.position.set(x,y,z);S.add(id,arc);
+  const B=AV.bars(S,{group:id,n:o.n||90,size:.02,color:col}),L=[...Array(o.nl||9)].map(()=>S.label('',[0,0,0],{group:id,cls:o.cls||'num'})),ok=a=>a>=o.a0-1e-6&&a<=o.a1+1e-6;
+  return {at,r,arc,L,set(big,small=[]){let k=0,j=0;big.forEach(([a,t,c])=>{if(!ok(a))return;B.set(k++,at(a),at(a,r+len),c||col,.026);const l=L[j++];if(!l)return;l.p.copy(at(a,r+len+(o.gap||.13)));if(l.el.textContent!==t)l.el.textContent=t;l.el.style.color=c?'#'+new THREE.Color(c).getHexString():''});
+    for(;j<L.length;j++)if(L[j].el.textContent)L[j].el.textContent='';small.forEach(a=>{if(ok(a))B.set(k++,at(a),at(a,r+len*.55),col,.014)});B.end(k);return this}};
+};
+// 一块扇形，平铺在桌上：从几度到几度
+AV.fan=(S,o)=>{
+  const m=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({color:o.color||AV.C.bot,transparent:true,opacity:o.opacity||.22,side:THREE.DoubleSide,depthWrite:false}));m.position.set(o.x||0,o.y===undefined?.02:o.y,o.z||0);S.add(o.group,m);let k='';
+  return {m,set(a0,a1,r0=o.r0||0,r1=o.r1){const s=[a0,a1,r0,r1].join();if(s===k)return this;k=s;m.geometry.dispose();m.geometry=new THREE.RingGeometry(r0,r1,40,1,-Math.max(a0,a1)*D2R,Math.max(1e-4,Math.abs(a1-a0)*D2R)).rotateX(-Math.PI/2);return this}};
+};
+
+/* ---------- 一座石桥：一站接一站，一个数从桥头走到桥尾，过一站换一副样子 ---------- */
+// o：group、x y z（桥中间）、gap（两站隔多远）、st:[{n 站名, kind 站上立着什么：brain book snip gear servo eye}]
+// Q.say(i, 牌子上写什么, {bad 出错了, was 本来该是几, dim 还没轮到, op 这一站干什么})；Q.flip(i) 翻一下牌；Q.ball(u) 亮球走到第几站（小数，null 收起来）；Q.on(i) 哪站亮着；Q.turn(弧度) 电机转；Q.snip(张多大, 剪没剪)；Q.at(i, 高) 那一站的位置
+AV.bridge=(S,o)=>{
+  const id=o.group,n=o.st.length,g=o.gap||1.16,x0=o.x-(n-1)*g/2,y=o.y||0,z=o.z,at=(i,h=0,d=0)=>V3(x0+i*g,y+h,z+d),W=Math.min(.98,g-.16),PQ=o.plaque||[.86,.36],st=[],B=AV.C;
+  for(let i=0;i<n-1;i++){const m=MV.boxMesh(g-W+.12,.09,.44,MV.mat('step'),x0+(i+.5)*g,y-.07,z);MV.rise(S,id,m,.05*i+.1,1);const k=MV.boxMesh(.1,.2,.3,MV.mat('body'),x0+(i+.5)*g,y-.2,z);MV.rise(S,id,k,.05*i+.1,1)}
+  const kit={                                                                  // 每一站立着的东西，朝镜头这边；原点在站台面上
+    brain(q){const m=q.add(box(.44,.4,.36,0,.22,0),0x26334D),d=[];for(let a=0;a<3;a++)for(let b=0;b<3;b++)d.push(q.glow(new THREE.SphereGeometry(.03,10,8).translate(-.12+.12*a,.11+.11*b,.19),B.bot));return {tick(t,on){d.forEach((s,i)=>s.material.opacity=on?.45+.55*Math.max(0,Math.sin(t*5+i*2.1)):.28)}}},
+    book(q){q.add(box(.24,.34,.05,0,.2,0).rotateY(.32).translate(-.12,0,.02),0xD9C7A0);q.add(box(.24,.34,.05,0,.2,0).rotateY(-.32).translate(.12,0,.02),0xD9C7A0);[.3,.22,.14].forEach(h=>[-1,1].forEach(s=>q.add(box(.15,.02,.02,0,h,.03).rotateY(-.32*s).translate(.12*s,0,.03),0x6B5B3E)));return {}},
+    snip(q){const a=new THREE.Group(),b=new THREE.Group();[a,b].forEach((v,i)=>{v.position.set(0,.2,.03+.035*i);q.g.add(v);const s=i?-1:1;q.add(box(.05,.34,.025,0,.17,0),0xE2E8F0,v);q.add(new THREE.TorusGeometry(.065,.02,8,18).translate(.03*s,-.1,0),0xF43F5E,v);q.add(box(.04,.08,.025,0,-.02,0),0xE2E8F0,v)});return {set(w){a.rotation.z=w;b.rotation.z=-w}}},
+    gear(q){const w=new THREE.Group();w.position.set(0,.25,0);q.g.add(w);q.add(new THREE.CylinderGeometry(.21,.21,.07,30).rotateX(Math.PI/2),0x8FA3C4,w);for(let i=0;i<16;i++){const t=i*Math.PI/8;q.add(box(.05,.05,.07).translate(.225,0,0).rotateZ(t),0x8FA3C4,w)}q.add(box(.035,.12,.03,0,.14,.045),B.man,w);q.add(disc(.05,.09),0x26334D,w);return {turn(a){w.rotation.z=-a}}},
+    servo(q){q.add(box(.42,.3,.32,0,.16,0),0x33415E);const h=new THREE.Group();h.position.set(.08,.33,0);q.g.add(h);q.add(new THREE.CylinderGeometry(.12,.12,.05,24),0x8FA3C4,h);q.add(box(.24,.045,.07,.1,.03,0),B.man,h);return {turn(a){h.rotation.y=-a}}},
+    eye(q){q.add(new THREE.TorusGeometry(.15,.032,10,26).translate(0,.29,0),B.see);q.add(box(.05,.16,.05,0,.07,0),B.see);const e=q.glow(new THREE.SphereGeometry(.06,16,12).translate(0,.29,0),B.see);return {tick(t,on){e.material.opacity=on?1:.4}}}
+  };
+  o.st.forEach((s,i)=>{
+    const p=at(i);MV.island(S,{group:id,x:p.x,y,z,w:W,d:.98,delay:.06*i});
+    const G=new THREE.Group();G.position.copy(at(i,0,-.2));MV.rise(S,id,G,.06*i+.12,.7);
+    const q={g:G,add(geo,c,par){const m=new THREE.Mesh(geo,mat(S,c));(par||G).add(m);return m},glow(geo,c){const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:c,transparent:true}));G.add(m);return m}},T=kit[s.kind](q)||{};
+    const pl=new THREE.Group();pl.position.copy(at(i,.24,.33));MV.rise(S,id,pl,.06*i+.2,.7);const face=new THREE.Mesh(box(PQ[0],PQ[1],.06),new THREE.MeshLambertMaterial({color:0x1B2740})),rim=new THREE.Mesh(box(PQ[0]+.05,PQ[1]+.05,.04,0,0,-.012),new THREE.MeshLambertMaterial({color:0x5B6B8C}));pl.rotation.x=-.42;pl.add(face,rim);
+    const f=at(i,.25,.38),L={v:S.label('',[f.x,f.y,f.z],{group:id,cls:'plq'}),n:S.label(s.n,[p.x,y-.05,z+.66],{group:id,cls:'sm'}),op:S.label('',[p.x,y-.08,z+1],{group:id,cls:'sm op1'}),was:S.label('',[p.x,y+.74,z-.2],{group:id,cls:'sm was'})};
+    st.push({T,pl,face,rim,L,t:'',f0:-9,on:false,bad:false,dim:false});
+  });
+  const ball=new THREE.Mesh(new THREE.SphereGeometry(.075,18,14),new THREE.MeshBasicMaterial({color:B.bot}));S.add(id,ball);ball.scale.setScalar(.001);let u=null,lit=-1,sn=[.5,0],snAt=-9;
+  const col=s=>{const c=s.bad?0x5A1B2C:s.dim?0x141C2E:s.on?0x123B3A:0x1B2740,r=s.bad?B.bad:s.dim?0x2A3650:s.on?B.bot:0x5B6B8C;s.face.material.color.set(c);s.rim.material.color.set(r)};
+  const Q={at,st,box:AV.b3(x0-W/2-.05,x0+(n-1)*g+W/2+.05,y-.3,y+.8,z-.5,z+1.08),
+    say(i,t,a={}){const s=st[i],put=(l,v)=>{v=v||'';if(l.el.innerHTML!==v)l.el.innerHTML=v};s.bad=!!a.bad;s.dim=!!a.dim;s.t=t;if(!(MV.clock()-s.f0<.2))put(s.L.v,t);put(s.L.op,a.dim?'':a.op);put(s.L.was,a.was);const c='lb plq'+(s.bad?' no':s.dim?' off':'');if(s.L.v.el.className!==c)s.L.v.el.className=c;s.L.n.el.style.opacity=s.dim?.45:1;col(s);return Q},
+    flip(i){if(!MV.RM)st[i].f0=MV.clock();return Q},on(i){if(i!==lit){lit=i;st.forEach((s,k)=>{s.on=k===i;col(s)})}return Q},ball(v){u=v;return Q},turn(a,b){st.forEach(s=>s.T.turn&&s.T.turn(a));return Q},
+    snip(w,hit){sn[0]=w;if(hit)snAt=MV.clock();return Q}};
+  S.onFrame(now=>{
+    if(u===null||u<0||u>n-1)ball.scale.setScalar(.001);else{const i=Math.floor(u),k=u-i;ball.scale.setScalar(1);ball.position.copy(at(u,.1+.16*Math.sin(Math.PI*k),.08))}
+    st.forEach((s,i)=>{const k=(now-s.f0)/.42;if(k<1){s.pl.rotation.x=-.42+2*Math.PI*AV.smooth(k);s.L.v.el.style.opacity=k>.25&&k<.7?0:1;if(k>.45&&s.L.v.el.innerHTML!==s.t)s.L.v.el.innerHTML=s.t}else if(s.f0>0){s.f0=-9;s.pl.rotation.x=-.42;s.L.v.el.style.opacity=1;s.L.v.el.innerHTML=s.t}
+      if(s.T.tick)s.T.tick(now,s.on||lit<0);if(s.T.set){const q=clamp((now-snAt)/.32,0,1);s.T.set(sn[0]*(1-Math.sin(Math.PI*q))+.04)}});
+  });
+  return Q;
 };
 
 /* ---------- 一段轨迹：一串小球加连线。L.set(点数组（画面坐标）, 颜色, 到第几个点为止, 淡出) ---------- */

@@ -1,4 +1,4 @@
-/* lesson.js v0.1 — 「从一只杯子到具身 Agent」一页课的骨架
+/* lesson.js v0.2 — 「从一只杯子到具身 Agent」一页课的骨架
  * 步骤、小实验、讲解面板、代码面板、镜头、小图表、光带、小球、箭头、猜的画成网、路线。
  * 从 pgviz v0.4（「从一枚硬币到概率图」）抽出来的通用部分，名字从 PG 改成 AV；顶上常驻的代码换成三行（AV.loop）。
  * 依赖：three.js r128、nnviz.js、mvworld.js；画网用 wireframe.js，动画画法用 pleintoon.js，没加载也能用。
@@ -6,7 +6,7 @@
 (function(root){
 'use strict';
 const AV=root.AV=root.AV||{};
-AV.version='0.1.0';
+AV.version='0.2.0';
 const V3=root.THREE?(x,y,z)=>new THREE.Vector3(x,y,z):(x,y,z)=>({x,y,z});      // three.js 没下载下来，文字和数照样能用
 const ease=k=>k<=0?0:k>=1?1:1-(1-k)**3;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -191,7 +191,7 @@ AV.lesson=o=>{
   X.goExp=k=>{X.clear();X.ctl.setPlay(false);X.exp=k;X.cur=o.exps[k].step;o.enter(X.sc(),{anim:true,exp:k});land(true);$('#stage').scrollIntoView({behavior:NV.RM?'auto':'smooth',block:'center'})};
   X.again=()=>X.exp?X.goExp(X.exp):X.ctl.go(X.cur);
   // 笔记本、侧边栏那么宽的时候，角上的小图占掉上面三分之一，取景往下让一让
-  const mid=()=>{const w=$('#stage').clientWidth;return w>=520&&w<780};
+  const mid=()=>{const w=$('#stage').clientWidth;return o.sky!==0&&w>=520&&w<780};                    // 小图不挡画面的那几页，写上 sky:0
   [...o.steps,...Object.values(o.exps)].forEach(s=>{const c=s.cam;s.cam=()=>{
     const e=$('#inset'),b=$('#stage');if(e&&mid()&&val(s.inset)){const h=e.hidden;e.hidden=false;if(e.getBoundingClientRect().top-b.getBoundingClientRect().top<b.clientHeight/3)AV.sky=.26;e.hidden=h}
     try{return c()}finally{AV.sky=0}}});

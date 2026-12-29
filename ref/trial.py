@@ -1,24 +1,9 @@
 """还没做的几层，先把要讲的现象试算一遍，方案里写的数都从这里来。做到哪一层，就把那一层搬成 layerN.py，再逐个核对。
-python3 trial.py 2 3 4 …  只算某几层；不写就全算。"""
+python3 trial.py 3 4 6 …  只算某几层；不写就全算。"""
 import math, sys
 import numpy as np
 from common import rng, gauss
 import layer0, layer1, layer5, layer7
-
-GRAB = layer1.ik(24, -6, 4.6, -75)[0]                 # 正要夹杯子的样子
-TICK = 4095 / 360                                   # STS3215 一圈 4096 格，LeRobot 里 1 度是 11.375 格
-
-
-def t2():
-    raw = -0.2; deg = raw * 30 + 0; cut = max(-5, min(5, deg)); tick = 2025 + cut * TICK
-    print('−0.2 →', deg, '度 → 限到', cut, '度 →', tick, '→', int(tick), '；回读 1960 是 %.2f 度，差 %d 格' % ((1960 - 2025) / TICK, int(tick) - 1960))
-    un = lambda v, lo, hi: lo + (v + 1) / 2 * (hi - lo)
-    a, b = un(.6, -30, 70), un(.6, 0, 100); p, r = GRAB[:], GRAB[:]; p[2], r[2] = GRAB[2], GRAB[2] + b - a
-    print('0.6 用对的表 %.0f 度，用错的表 %.0f 度；肘差这么多，指尖差 %.1f 厘米' % (a, b, math.dist(layer1.fk(p), layer1.fk(r))))
-    print('45 度，一步最多 5 度：%d 步，%.2f 秒，一秒最多 %d 度' % (45 / 5, 9 / 30, 5 * 30))
-    print('一格 %.3f 度；四个关节各差一格，指尖最多差 %.2f 毫米' % (1 / TICK, 10 * sum(layer1.one_deg(GRAB, i, 1 / TICK) for i in range(4))))
-    print('标定的中点差 57 格 = %.1f 度：肩差这么多，指尖差 %.1f 厘米' % (57 / TICK, layer1.one_deg(GRAB, 1, 57 / TICK)))
-    print('还原两遍：', -0.2 * 30 * 30, '度；40 弧度当成度：%.0f 度' % math.degrees(40))
 
 
 def t3():
@@ -182,6 +167,6 @@ def b4():
     H = 100; near = lambda d: max(0, 1 - d / 10); go = sum(near(14 - .6 * t) for t in range(23)); print('越近分越高、抓到加 10 分：23 步抓完 %.1f 分；停在 1 厘米外耗满 %d 步 %.1f 分' % (go + 10, H, go + (H - 23) * near(1))); print('只给“比刚才近了多少”：抓完 %.1f 分，停着不动 %.1f 分' % (14 / 10 + 10, 13 / 10))
 
 
-T = {'2': t2, '3': t3, '4': t4, '6': t6, '8': t8, '9': t9, '10': t10, '11': t11, '12': t12, '13': t13, 'b2': b2, 'b3': b3, 'b4': b4}
+T = {'3': t3, '4': t4, '6': t6, '8': t8, '9': t9, '10': t10, '11': t11, '12': t12, '13': t13, 'b2': b2, 'b3': b3, 'b4': b4}
 if __name__ == '__main__':
     for k in sys.argv[1:] or T: print('———', k); T[k]()
