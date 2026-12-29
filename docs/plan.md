@@ -117,9 +117,7 @@ pomo（水墨）没用。手臂是硬邦邦的铁家伙，差一厘米就抓空�
 
 ## 组件
 
-库都在仓库里，页面用相对路径引用，互相不影响：
-
-- `nnviz/`（v1.1.0）、`mvworld/`（v2.0.0）、`pleintoon/`（v1.1.0）、`wireframe/`（v1.0.0）、`matrix/`（matrix-code v1.2.0）：和 [wuliubao/skills](https://github.com/wuliubao/skills) 里的同一版，没改过。
+- `nnviz`、`mvworld`、`pleintoon`、`wireframe`、`matrix-code`：都在 [wuliubao/skills](https://github.com/wuliubao/skills) 仓库，页面直接引用那边的文件，版本写在地址里，这个仓库里不放拷贝。
 - `armviz/`（v0.1.0）：这套课新做的零件，先放在这里，用过几层、稳定了再升进 skills。
 
 `armviz` 里现在有：

@@ -11,6 +11,7 @@ npm pack three@0.128.0 katex@0.16.9
 mkdir -p vendor/three vendor/katex
 tar xf three-0.128.0.tgz -C vendor/three && tar xf katex-0.16.9.tgz -C vendor/katex
 cd ..
+git clone https://github.com/wuliubao/skills ../skills   # 组件库，放在这个仓库旁边；页面用哪一版，检查时就取哪一版
 ```
 
 在仓库目录里运行（Python 部分需要 NumPy）：

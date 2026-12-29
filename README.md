@@ -36,13 +36,15 @@ while 没做完:
 
 ## 风格和组件库
 
-五个库都来自 [wuliubao/skills](https://github.com/wuliubao/skills)，没有改过，页面用相对路径引用：
+五个库都在 [wuliubao/skills](https://github.com/wuliubao/skills) 仓库，页面直接引用那边的文件，版本写在地址里，这个仓库里不放拷贝：
 
-- `nnviz/` v1.1.0：舞台、标签、分步讲解、公式和代码面板。
-- `mvworld/` v2.0.0：石板桌、石柱、图板。
-- `pleintoon/` v1.1.0：手臂、杯子、水壶的动画画法。
-- `wireframe/` v1.0.0：影子手臂，机器打算去的样子。
-- `matrix/`（matrix-code v1.2.0）：机器看到的，只剩数。
+- `nnviz`：舞台、标签、分步讲解、公式和代码面板。
+- `mvworld`：石板桌、石柱、图板。
+- `pleintoon`：手臂、杯子、水壶的动画画法。
+- `wireframe`：影子手臂，机器打算去的样子。
+- `matrix-code`：机器看到的，只剩数。
+
+换版本的办法见 [skills 仓库的说明](https://github.com/wuliubao/skills#组件库的地址)。
 
 `armviz/` 是这套课新做的零件：SO-101 手臂和它的运动学、杯子、水壶、盒子、相机、放大的桌面、一页课的骨架、路线。
 
@@ -54,7 +56,7 @@ while 没做完:
 python3 -m http.server 8000
 ```
 
-然后打开 http://localhost:8000 。页面会从 CDN 加载 three.js r128、KaTeX 0.16.9 和 Google 字体，需要联网。
+然后打开 http://localhost:8000 。页面会从 CDN 加载 three.js r128、KaTeX 0.16.9、上面五个库和 Google 字体，需要联网。
 
 ## 参考实现
 

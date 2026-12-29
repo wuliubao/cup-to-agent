@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=JetBrains+Mono:wght@400&family=Noto+Sans+SC:wght@400;600;900&family=Sofia+Sans+Condensed:wght@800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="nnviz/nnviz.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wuliubao/skills@nnviz--v1.1.0/plugins/nnviz/skills/nnviz-teaching-style/assets/nnviz.css">
 <style>
 html{scroll-behavior:smooth;scroll-padding-top:20px}
 .wrap{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:clamp(24px,4vw,64px);padding:clamp(24px,4vw,56px) max(4vw,16px,env(safe-area-inset-left,0px)) 80px}
@@ -90,8 +90,7 @@ td:first-child{color:var(--ice);white-space:nowrap}
 <ul><li><b>手臂</b>是 SO-101，照<a href="https://github.com/TheRobotStudio/SO-ARM100">官方图纸</a>（Apache-2.0）量的：大臂 11.6、小臂 13.5、手 15.9 厘米，五个会转的关节加一个夹爪。画面里的样子是按这些尺寸重新搭的，没有用官方的模型文件。</li><li><b>杯子</b>：底半径 2.5、口半径 3.3、高 8 厘米；夹在离桌 4.6 厘米的地方，那儿粗 5.9 厘米。</li><li><b>坐标</b>：底座是原点，往前是 x，往左是 y，往上是 z，和 LeRobot 一样。</li><li><b>示范</b>是页面里现造的，不是真机录的。老手的走法、手抖多少、杯子怎么被碰，都写在 <code>ref/</code> 里，用固定的随机数。真机上的数会不一样，现象是同一个现象。</li></ul>
 <p>第4层以后的“学”，凡是示范少的，直接用公式算出最好的猜法（越像的示范说话越响）；要讲网络的地方，再训一张小的。每一页都写明用的是哪一种。</p>
 <h2 id="s5">组件</h2>
-<p>库都在仓库里，页面用相对路径引用，互相不影响：</p>
-<ul><li><code>nnviz/</code>（v1.1.0）、<code>mvworld/</code>（v2.0.0）、<code>pleintoon/</code>（v1.1.0）、<code>wireframe/</code>（v1.0.0）、<code>matrix/</code>（matrix-code v1.2.0）：和 <a href="https://github.com/wuliubao/skills">wuliubao/skills</a> 里的同一版，没改过。</li><li><code>armviz/</code>（v0.1.0）：这套课新做的零件，先放在这里，用过几层、稳定了再升进 skills。</li></ul>
+<ul><li><code>nnviz</code>、<code>mvworld</code>、<code>pleintoon</code>、<code>wireframe</code>、<code>matrix-code</code>：都在 <a href="https://github.com/wuliubao/skills">wuliubao/skills</a> 仓库，页面直接引用那边的文件，版本写在地址里，这个仓库里不放拷贝。</li><li><code>armviz/</code>（v0.1.0）：这套课新做的零件，先放在这里，用过几层、稳定了再升进 skills。</li></ul>
 <p><code>armviz</code> 里现在有：</p>
 <div class="tb"><table><thead><tr><th>零件</th><th>做什么</th></tr></thead><tbody><tr><td><code>AV.arm</code></td><td>手臂：给六个数就摆好，能夹东西、能点亮某个电机；加上 <code>ghost</code> 就是影子手臂</td></tr><tr><td><code>AV.fk</code>、<code>AV.ik</code>、<code>AV.grip</code></td><td>正着算、倒着算、两片夹爪中间在哪</td></tr><tr><td><code>AV.cup</code>、<code>AV.kettle</code>、<code>AV.crate</code>、<code>AV.cam</code></td><td>纸杯（能夹、能倒）、水壶、盒子、相机</td></tr><tr><td><code>AV.desk</code>、<code>AV.board</code></td><td>石板桌；放大的一小块桌面，也能当图板</td></tr><tr><td><code>AV.six</code></td><td>六根石柱：六个数，高低看大小</td></tr><tr><td><code>AV.flow</code></td><td>一片箭头：站在这儿，它会往哪走</td></tr><tr><td><code>AV.trail</code>、<code>AV.ring</code>、<code>AV.wheel</code></td><td>走过的路、桌上的圈、看想做的那个圈</td></tr><tr><td><code>AV.lesson</code>、<code>AV.loop</code>、<code>AV.code</code>、<code>AV.chart</code>、<code>AV.route</code></td><td>一页课的骨架、三行代码条、代码面板、小图表、路线。从上一门课的 <code>pgviz</code> 抽出来的</td></tr></tbody></table></div>
 <p>还要做的：一条一站接一站的石桥（第2、10、11层）、一条胶片（第3层）、一排回数和把握的石梁（第9层）、派活的小人（第13层）。</p>
