@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>具身智能 第1层 六个数</title>
+<meta name="description" content="机械臂不知道夹爪在哪儿，只知道六个电机各转到了几度。正着算、倒着算，再看差一度偏多少、同样六个数读错了会怎样。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=JetBrains+Mono:wght@400&family=Noto+Sans+SC:wght@400;600;900&family=Sofia+Sans+Condensed:wght@800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="nnviz/nnviz.css">
+<link rel="stylesheet" href="armviz/armviz.css">
+<style>@media(max-width:600px){.inset{left:auto;right:8px;top:auto;bottom:8px}}.ctrl .row{grid-template-columns:4.6em minmax(0,1fr) 64px}</style>
+</head>
+<body>
+<header class="band"><div class="in">
+<h1>第1层：六个数</h1>
+<p>第0层里，手臂说走就走。其实它听不懂“往前 5 厘米”，它只认六个数：六个电机各转到几度。这一层把六个数和夹爪的位置来回换算一遍，再看看同样六个数，读错了会闯什么祸。</p>
+</div></header>
+
+<section class="band main"><div class="in">
+<div class="viz">
+  <div class="stage" id="stage"><div class="load" id="load">正在加载 3D 视图…</div><div class="inset" id="inset" hidden><p id="insetT"></p><svg id="insetSvg" viewBox="0 0 280 130" role="img" aria-label="小图"></svg></div></div>
+  <div class="bar">
+    <button type="button" id="prev">← 上一步</button>
+    <button type="button" id="play" class="pri">播放讲解</button>
+    <button type="button" id="next">下一步 →</button>
+    <button type="button" id="ov">总览</button>
+    <div class="dots" id="dots"></div>
+  </div>
+  <p class="key">一根石柱是一个数，<i style="background:#38BDF8"></i>冰蓝是正，<i style="background:#F97316"></i>琥珀橙是负。实心手臂是真的，<i style="background:#00F2A9"></i>绿网格是该去的样子，<i style="background:#F5B94A"></i>黄的是人和点中的电机，<i style="background:#F43F5E"></i>红线是偏了多少。手臂按 SO-101 的真尺寸搭。第 1 步能点电机，第 4 步能拖小球。拖空白处转镜头，滚轮缩放。</p>
+  <div class="ctrl">
+    <div class="rd"><div class="big"><span>夹爪往前（厘米）</span><output id="r1">—</output></div><div><span>往旁边</span><output id="r2">—</output></div><div><span>多高</span><output id="r3">—</output></div><div><span>朝下</span><output id="r4">—</output></div></div>
+    <div>
+      <label class="row" for="s0"><span>1 底座</span><input type="range" id="s0" min="-110" max="110" step="0.5" value="0" aria-label="1 号电机，底座"><output id="v0">—</output></label>
+      <label class="row" for="s1"><span>2 肩</span><input type="range" id="s1" min="-100" max="100" step="0.5" value="0" aria-label="2 号电机，肩"><output id="v1">—</output></label>
+      <label class="row" for="s2"><span>3 肘</span><input type="range" id="s2" min="-96.8" max="96.8" step="0.5" value="0" aria-label="3 号电机，肘"><output id="v2">—</output></label>
+    </div>
+    <div>
+      <label class="row" for="s3"><span>4 腕</span><input type="range" id="s3" min="-95" max="95" step="0.5" value="0" aria-label="4 号电机，腕"><output id="v3">—</output></label>
+      <label class="row" for="s4"><span>5 转腕</span><input type="range" id="s4" min="-157" max="162" step="0.5" value="0" aria-label="5 号电机，转腕"><output id="v4">—</output></label>
+      <label class="row" for="s5"><span>6 夹爪</span><input type="range" id="s5" min="0" max="100" step="0.5" value="0" aria-label="6 号电机，夹爪"><output id="v5">—</output></label>
+      <div class="btns"><button type="button" class="pri" id="bReset">放回原样</button></div>
+      <p class="status" id="status"></p>
+    </div>
+  </div>
+  <div class="code">
+    <div class="ch"><b>代码</b><span>最上面三行是整门课的底子，亮着的是这一层盯着的。下面的 Python 复制出去就能跑，高亮的是这一步对应的行，绿色注释是现在算出来的数</span><button type="button" id="copy">复制</button></div>
+    <div class="two" id="two"></div>
+    <pre id="code" aria-label="六个角度换成夹爪位置的 Python 代码"></pre>
+  </div>
+</div>
+<aside class="panel">
+  <div class="cnt" id="cnt">总览</div>
+  <h2 id="st">全程总览</h2>
+  <p id="sd"></p>
+  <div class="fx" id="sf"></div>
+  <div class="own" id="own" hidden></div>
+  <p class="fw" id="fw"></p>
+</aside>
+</div></section>
+
+<section class="band flow"><div class="in">
+<div class="cols2">
+<div>
+  <h2>三个小实验</h2>
+  <ol class="tries">
+    <li><span><b>一模一样的两条手臂</b>主臂和从臂看着一样，零位差几度。标定表抄过来用，差几厘米？</span><button type="button" data-try="calib">设好这个场景</button></li>
+    <li><span><b>伸直了就使不上劲</b>越伸越远，同样 1 厘米，关节要转的度数越来越吓人。</span><button type="button" data-try="stretch">设好这个场景</button></li>
+    <li><span><b>夹爪画个圆</b>夹爪走得圆圆的，六个数各跳各的。光看曲线，看得出来吗？</span><button type="button" data-try="ring">设好这个场景</button></li>
+  </ol>
+  <p class="note">手臂的尺寸从 SO-101 的官方模型文件里量出来（<a href="https://github.com/TheRobotStudio/SO-ARM100">TheRobotStudio/SO-ARM100</a>，Apache-2.0）。页面上用的平面公式，和按官方文件一节一节乘矩阵的结果比过，2,000 个姿势最多差 0.02 毫米。零位取各关节行程的中点，和 LeRobot 标定以后的 0 度是同一个意思。</p>
+</div>
+<div>
+  <h2>这些零件后面去哪了</h2>
+  <div class="parts">
+    <div><b>一个数</b><span>第2层跟着其中一个走到底：还原、限幅、换成刻度，写进电机。</span></div>
+    <div><b>六个数</b><span>第3层打开一帧，里头存了两份六个数：现在在哪，要去哪。</span></div>
+    <div><b>差一度</b><span>第2层讲标定，第10层教怎么从头往后找到是哪一度差了。</span></div>
+    <div><b>画弧</b><span>第6层一次想一段动作，中间的点给得密，弧就不鼓了。</span></div>
+    <div><b>去哪，还是再转多少</b><span>第10、12层上真机之前，头一批要对的就是这个。</span></div>
+  </div>
+</div>
+</div>
+<div class="wrong">
+  <h2>容易想错的地方</h2>
+  <div class="g">
+    <div><b>手臂知道自己的手在哪</b>它只知道六个电机转了几度。手在哪，是按尺寸算出来的；尺寸差一点，算出来就差一点。</div>
+    <div><b>都是六个数，换着用没事</b>六个关节角和“夹爪往前、往左、多高，加三个朝向”都是六个数，长度一样，意思两回事，程序不会替你报错。</div>
+    <div><b>夹爪读数合到底，就是抓住了</b>读数只说两片夹爪合到了哪。中间夹着杯子还是空气，要看画面，或者看它合到一半是不是就顶住了。</div>
+    <div><b>倒着算一定有唯一的答案</b>可能够不着，可能有两个。真的手臂还多一条：算得出来，关节拧不拧得过去。</div>
+  </div>
+</div>
+<div class="route">
+  <h2>整条路线</h2>
+  <p>从一只杯子开始，到一个听得懂话、停得住手的具身 Agent 结束。每一层只回答一个问题，只多一两个零件；支线可以穿插着看。后面写的讲次，指极客时间 Leo 的《具身智能从原理到真机实战》。</p>
+  <div class="crs" id="route"></div>
+</div>
+</div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="nnviz/nnviz.js"></script>
+<script src="mvworld/mvworld.js"></script>
+<script src="pleintoon/pleintoon.js"></script>
+<script src="wireframe/wireframe.js"></script>
+<script src="armviz/lesson.js"></script>
+<script src="armviz/armviz.js"></script>
+<script src="armviz/route.js"></script>
+<script>
+{
+'use strict';
+const $=s=>document.querySelector(s),{V3,clamp,w}=AV,F1=v=>NV.fmt(v,1),F2=v=>NV.fmt(v,2),D=Math.PI/180;
+
+/* ---------- 算：和 ref/layer1.py 逐行对着写 ---------- */
+const PX=3.8835,R0=3.0399,Z0=11.66,LN=[11.6,13.5,15.9423],AN=[76.0323,2.2075,-2.8405],LIM=[[-110,110],[-100,100],[-96.8,96.8],[-95,95],[-157.2,162.8],[0,100]];
+const links=q=>{const s=[q[1],q[1]+q[2],q[1]+q[2]+q[3]];return s.map((v,i)=>[LN[i]*Math.cos((AN[i]-v)*D),LN[i]*Math.sin((AN[i]-v)*D)])};
+const fk=q=>{const k=links(q),r=R0+(k[0][0]+k[1][0]+k[2][0]),z=Z0+(k[0][1]+k[1][1]+k[2][1]);return [PX+r*Math.cos(q[0]*D),-r*Math.sin(q[0]*D),z]};
+const ik=(x,y,z,pitch=-90,low=false,roll=0,g=60)=>{
+  const dx=x-PX,R=Math.hypot(dx,y),q1=Math.atan2(-y,dx)/D,t3=(AN[2]+pitch)*D,[l1,l2]=LN;let wr=R-LN[2]*Math.cos(t3)-R0,wz=z-LN[2]*Math.sin(t3)-Z0,d=Math.hypot(wr,wz);
+  const far=l1+l2-1e-6,ok=Math.abs(l1-l2)<=d&&d<=far,k=ok?1:(d>far?far:Math.abs(l1-l2)+1e-6)/d;wr*=k;wz*=k;d*=k;
+  const b=Math.acos(clamp((d*d-l1*l1-l2*l2)/(2*l1*l2),-1,1))*(low?1:-1),t1=Math.atan2(wz,wr)-Math.atan2(l2*Math.sin(b),l1+l2*Math.cos(b)),t2=t1+b;
+  const q2=AN[0]-t1/D,q3=AN[1]-t2/D-q2,q=[q1,q2,q3,-pitch-q2-q3,roll,g];return [q,ok&&q.every((v,i)=>v>=LIM[i][0]-1e-9&&v<=LIM[i][1]+1e-9)];
+};
+const dist=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i])),lerp=(a,b,u)=>a.map((v,i)=>v+(b[i]-v)*u);
+const POSE=[20,-10,30,45,0,60],FROM=[24,-14,6],TO=[24,16,6],GRAB=ik(24,-6,4.6,-75)[0];
+const bulge=(n=60)=>{const a=ik(...FROM,-75)[0],b=ik(...TO,-75)[0],P=[...Array(n+1)].map((_,i)=>fk(lerp(a,b,i/n))),L=dist(FROM,TO),u=TO.map((v,i)=>(v-FROM[i])/L);let m=0,at=0;P.forEach((p,j)=>{const q=p.map((v,i)=>v-FROM[i]),t=q[0]*u[0]+q[1]*u[1]+q[2]*u[2],d=dist(q,u.map(v=>t*v));if(d>m){m=d;at=j}});return [m,P,at]};
+const oneDeg=(q,i,d=1)=>{const p=q.slice();p[i]+=d;return dist(fk(q),fk(p))};
+const stiff=(R,st=1,z=8,p=-20)=>{const [a,o1]=ik(PX+R,0,z,p),[b,o2]=ik(PX+R+st,0,z,p);return [Math.max(Math.abs(b[1]-a[1]),Math.abs(b[2]-a[2])),o1&&o2]};
+const ring=(n=72,c=[25,0],r=6,z=8)=>[...Array(n+1)].map((_,i)=>ik(c[0]+r*Math.cos(2*Math.PI*i/n),c[1]+r*Math.sin(2*Math.PI*i/n),z,-70)[0]);
+const RING=ring(),FAR=42.7;
+
+/* ---------- 设置 ---------- */
+const DEF={q:POSE,j:-1,z:4.6,p:75,low:false,way:'joint',d:1,read:'abs',six:'ok',R:25,tgt:[24,-6]},cfg={...DEF},E={q:POSE.slice(),to:null,k:6,run:null,t0:0,trail:[]};let X,S,A,GH,LD,P={},L={};
+const NM=AV.NAMES,CK=[0x38BDF8,0xA5D8F5,0x00F2A9],TALL=AV.tall();
+const goal=()=>{                                                               // 现在手臂该摆成什么样，影子手臂又该在哪
+  const T=ik(cfg.tgt[0],cfg.tgt[1],cfg.z,-cfg.p,cfg.low);
+  if(X.is(4))return {q:T[0].map((v,i)=>clamp(v,...LIM[i])),ghost:T[1]?null:T[0],ok:T[1]};
+  if(X.is(6)){const j=cfg.j<0?1:cfg.j,q=GRAB.slice();q[j]+=cfg.d;return {q,ghost:GRAB}}
+  if(X.is(7)){const a=POSE,b=a.slice();b[0]=25;const c=a.slice();c[0]=45;return {q:cfg.read==='abs'?b:c,ghost:cfg.read==='abs'?null:b}}
+  if(X.is(8)){const g=GRAB,m={ok:g,swap:[g[0],g[1],g[2],g[3],g[5],g[4]],rad:g.map((v,i)=>i<5?clamp(v/D,...LIM[i]):v),ee:[24,-6,4.6,0,-75,60]}[cfg.six];return {q:m,ghost:cfg.six==='ok'?null:g}}
+  if(X.is('calib')){const q=GRAB.map((v,i)=>i<4?v+cfg.d:v);return {q,lead:GRAB}}
+  if(X.is('stretch')){const [q]=ik(PX+cfg.R,0,8,-20);return {q}}
+  return {q:cfg.q};
+};
+
+/* ---------- 画面 ---------- */
+const deskB=AV.b3(-.9,3.9,-.2,TALL?2.6:2.9,-2.9,1.9),armB=AV.b3(-.6,3.6,-.15,2.7,-1.6,1.4),vecB=TALL?AV.b3(-.6,4,-.1,.9,2.6,4.1):AV.b3(4.9,7.1,-.1,1,-2.5,1.6);
+const cam=(b,d=[.22,.72,1],m)=>()=>AV.fit(S,b,AV.dir(...d),m||{l:.04,r:.04,t:.07,b:TALL&&X.sc().inset?.3:.05});
+function build(){
+  MV.theme('dusk');S=NV.stage($('#stage'),{floor:-2.4,maxParticles:200});MV.view(S,'raised',{fov:30});
+  AV.desk(S,{group:'desk',x0:-10,x1:45,y0:-20,y1:30});A=AV.arm(S,{group:'desk',q:POSE});GH=AV.arm(S,{group:'ghost',ghost:true});LD=AV.arm(S,{group:'lead',ghost:true,color:AV.C.man});
+  P.cup=AV.cup(S,{group:'cup',p:[24,-6,0]});
+  P.six=TALL?AV.six(S,{group:'vec',row:true,x:1.7,z:3.05,gap:.74}):AV.six(S,{group:'vec',x:5.35,z:-.45});
+  // 三节棍子、桌上的影子、墙上的高度
+  P.ln=[0,1,2].map(i=>{const a=AV.arrow(S,{group:'sum',color:CK[i],r:.04});a.m.depthTest=false;a.m.transparent=true;S.group('sum').objs.slice(-2).forEach(m=>m.renderOrder=6);return a});
+  P.sh=AV.bars(S,{group:'sum',n:10,size:.075});P.hi=AV.bars(S,{group:'sum',n:10,size:.075});P.dr=AV.bars(S,{group:'sum',n:14,size:.012,color:0x64748B,opacity:.8});
+  L.ln=['大臂','小臂','手'].map(()=>S.label('',[0,0,0],{group:'sum',cls:'num'}));L.sh=[0,1,2,3].map(()=>S.label('',[0,0,0],{group:'sum',cls:'num'}));L.hi=[0,1,2,3].map(()=>S.label('',[0,0,0],{group:'sum',cls:'num'}));
+  // 底座一转
+  P.pan=AV.bars(S,{group:'pan',n:90,size:.03,color:AV.C.man});P.rad=AV.bars(S,{group:'pan',n:4,size:.045,color:AV.C.bot});L.pan=S.label('',[0,0,0],{group:'pan',cls:'man'});L.rad=S.label('',[0,0,0],{group:'pan',cls:'ac'});
+  // 目标小球、轨迹
+  P.ball=new THREE.Mesh(new THREE.SphereGeometry(.13,24,18),AV.mat(S,AV.C.bot));S.add('ball',P.ball);P.plumb=AV.bars(S,{group:'ball',n:1,size:.014,color:0x94A3B8});P.spot=AV.ring(S,{group:'ball'});L.ball=S.label('',[0,0,0],{group:'ball',cls:'ac'});
+  P.arc=AV.trail(S,{group:'way',n:70,size:.03,color:AV.C.neg});P.str=AV.trail(S,{group:'way',n:3,size:.03,color:AV.C.bot});P.off=AV.bars(S,{group:'way',n:1,size:.02,color:AV.C.bad});L.off=S.label('',[0,0,0],{group:'way',cls:'bad'});
+  P.gap=AV.bars(S,{group:'gap',n:1,size:.035,color:AV.C.bad});L.gap=S.label('',[0,0,0],{group:'gap',cls:'bad'});P.trail=AV.balls(S,{group:'draw',n:90,r:.045,glow:true,color:AV.C.bot});
+  L.j=S.label('',[0,0,0],{group:'desk',cls:'man'});
+  S.onFrame(tick);
+  AV.drag(S,{pick:e=>X&&X.is(4)&&S.pick(e,[P.ball])?{}:null,move:(h,e)=>{const p=AV.on(S,e,cfg.z);if(!p)return;cfg.tgt=[clamp(p[0],-4,44),clamp(p[1],-19,29)];X.refresh()},end:()=>X.refresh(true)});
+  return S;
+}
+function tick(now,dt){
+  if(!X)return;let q=null;
+  if(X.is(0)&&!NV.RM&&!E.hand){const a=now*.55;q=[26*Math.sin(a*.7),-12+22*Math.sin(a),32+18*Math.sin(a*1.3+1),44+22*Math.sin(a*.9+2),60*Math.sin(a*.6),50+45*Math.sin(a*1.7)];cfg.q=q}
+  else if(E.run){const u=clamp((now-E.t0)/E.dur,0,1);q=E.run(NV.RM?1:u);if(u>=1){E.run=null;if(E.end)E.end()}}
+  else{const g=goal().q,k=NV.RM?1:1-Math.exp(-dt*E.k);q=E.q.map((v,i)=>v+(g[i]-v)*k)}
+  E.q=q;A.set(q);paint(q);
+}
+// 跟着手臂每一帧都变的东西
+function paint(q){
+  if(!E.vt||NV.clock()-E.vt>.05){E.vt=NV.clock();P.six.set(q).on(cfg.j);read(q)}
+  if(X.vis('sum')){
+    const k=links(q),z=.9,o=V3(PX*.1,0,0);let r=R0,h=Z0,n=0,m=0,c=0;const py=P0=>P0,zz=.62;P.sh.set(n++,V3(o.x,.03,zz),V3(o.x+r*.1,.03,zz),0x64748B);L.sh[0].p.set(o.x+r*.05,.02,zz+.24);L.sh[0].el.textContent=F1(R0);
+    const hx=-1.35;P.hi.set(m++,V3(hx,0,-.3),V3(hx,h*.1,-.3),0x64748B);L.hi[0].p.set(hx,h*.05,-.05);L.hi[0].el.textContent=F1(Z0);
+    k.forEach(([a,b],i)=>{const S0=V3(o.x+r*.1,h*.1,.18),S1=V3(o.x+(r+a)*.1,(h+b)*.1,.18);P.ln[i].set(S0,S1);L.ln[i].p.copy(S0).add(S1).multiplyScalar(.5).add(V3(0,.22,.2));L.ln[i].el.textContent=['大臂 11.6','小臂 13.5','手 15.9'][i];
+      const zi=zz+.02;P.sh.set(n++,V3(S0.x,.03,zi),V3(S1.x,.03,zi),CK[i]);P.dr.set(c++,S1,V3(S1.x,.03,zi));L.sh[i+1].p.set((S0.x+S1.x)/2,.02,zi+.24);L.sh[i+1].el.textContent=(a<0?'−':'+')+F1(Math.abs(a));L.sh[i+1].when=Math.abs(a)>1.2?null:()=>false;
+      const xh=hx+.26*(i+1);P.hi.set(m++,V3(xh,h*.1,-.3),V3(xh,(h+b)*.1,-.3),CK[i]);P.dr.set(c++,V3(xh-.26,h*.1,-.3),V3(xh,h*.1,-.3));L.hi[i+1].p.set(xh+.02,(h+b/2)*.1,-.05);L.hi[i+1].el.textContent=(b<0?'−':'+')+F1(Math.abs(b));r+=a;h+=b});
+    P.sh.end(n);P.hi.end(m);P.dr.end(c);
+  }
+  if(X.vis('pan')){const k=links(q),r=(R0+k[0][0]+k[1][0]+k[2][0])*.1,a=q[0]*D,o=V3(PX*.1,.04,0),n=Math.max(1,Math.round(Math.abs(q[0])/2)),R=1.35;let p=V3(o.x+R,.04,0);for(let i=1;i<=n;i++){const t=a*i/n,b=V3(o.x+R*Math.cos(t),.04,R*Math.sin(t));P.pan.set(i-1,p,b);p=b}P.pan.end(Math.min(90,n));const e=V3(o.x+r*Math.cos(a),.04,r*Math.sin(a));P.rad.set(0,o,e);P.rad.set(1,V3(o.x,.03,0),V3(o.x+r,.03,0),0x475569,.02);P.rad.set(2,e,V3(e.x,fk(q)[2]*.1,e.z),0x475569,.016);P.rad.end(3);L.pan.p.set(o.x+(R+.42)*Math.cos(a*.45),.05,(R+.42)*Math.sin(a*.45));L.pan.el.textContent=F1(q[0])+'°';L.rad.p.copy(o).lerp(e,.5).add(V3(-.1,.02,.3));L.rad.el.textContent='伸出 '+F1(r*10)}
+  if(X.vis('draw')){const t=fk(q),n=E.trail.length;if(!n||dist(E.trail[n-1],t)>.45){E.trail.push(t);if(E.trail.length>88)E.trail.shift()}E.trail.forEach((p,i)=>P.trail.set(i,w(...p)));P.trail.end(E.trail.length)}
+  if(X.vis('gap')){const g=goal(),b=g.ghost||g.lead,m=A.tip(),t=b?w(...fk(b)):m;P.gap.set(0,m,t);P.gap.end(m.distanceTo(t)>.02?1:0);L.gap.p.copy(m).lerp(t,.5).add(V3(0,.2,.1));const s=m.distanceTo(t)>.02?`偏了 ${F1(m.distanceTo(t)*10)} 厘米`:'';if(L.gap.el.textContent!==s)L.gap.el.textContent=s}
+  if(cfg.j>=0&&X.vis('desk')){L.j.p.copy(A.joint(cfg.j)).add(V3(0,.34,.2));const s=`${cfg.j+1} 号 ${NM[cfg.j]}`;if(L.j.el.textContent!==s)L.j.el.textContent=s}else if(L.j.el.textContent)L.j.el.textContent='';
+}
+const read=q=>{const t=fk(q);$('#r1').textContent=F1(t[0]);$('#r2').textContent=(t[1]<-.05?'右 ':'左 ')+F1(Math.abs(t[1]));$('#r3').textContent=F1(t[2]);$('#r4').textContent=Math.round(q[1]+q[2]+q[3])+'°';for(let i=0;i<6;i++){const el=$('#s'+i);if(document.activeElement!==el)el.value=q[i];$('#v'+i).textContent=i<5?F1(q[i])+'°':Math.round(q[i])}};
+
+function draw(){
+  if(!S)return;if(E.lit!==cfg.j){E.lit=cfg.j;A.lit(cfg.j)}const g=goal();if(g.ghost)GH.set(g.ghost.map((v,i)=>clamp(v,...LIM[i])));if(g.lead)LD.set(g.lead);
+  if(X.vis('ghost')&&!g.ghost)S.show('ghost',false);else if(g.ghost&&!X.vis('ghost')&&(X.is(6)||X.is(7)||X.is(8)))S.show('ghost',true,-1);
+  const b=w(cfg.tgt[0],cfg.tgt[1],cfg.z);P.ball.position.copy(b);P.plumb.set(0,V3(b.x,.02,b.z),b);P.plumb.end(1);P.spot.set(cfg.tgt[0],cfg.tgt[1],1.4);if(X.is(4)){const c=g.ok?AV.C.bot:AV.C.bad;AV.paint(P.ball,c);P.spot.m.material.color.set(c);L.ball.p.copy(b).add(V3(0,.3,0));L.ball.el.textContent=g.ok?'拖我':cfg.low?'肘拧不过去':'够不着';L.ball.el.className='lb '+(g.ok?'ac':'bad')}
+  const [m,B,at]=bulge();P.arc.set(B.map(p=>w(...p)));P.str.set([w(...FROM),w(...TO)]);const p=B[at],s=[FROM[0],p[1],6];P.off.set(0,w(...p),w(...s));P.off.end(1);L.off.p.copy(w((p[0]+s[0])/2+1.5,p[1],9));L.off.el.textContent=`鼓出去 ${F1(m)} 厘米`;
+}
+const inset=(k,svg,el)=>{
+  if(k==='deg'){el.innerHTML=`各差 <b>${F1(cfg.d)}</b> 度，指尖偏几厘米`;const v=[0,1,2,3,4].map(i=>oneDeg(GRAB,i,cfg.d)),t=Math.max(.5,...v)*1.15;AV.chart(svg,{h:112,x:[0,5],y:[0,t],yt:[0,F1(t/1.15)].map((s,i)=>[i?t/1.15:0,s]),xt:NM.slice(0,5).map((n,i)=>[i+.5,n]),bars:v.map((y,i)=>({x0:i+.12,x1:i+.88,y,c:i===(cfg.j<0?1:cfg.j)?'#F5B94A':'#475569'}))})}
+  if(k==='stiff'){el.innerHTML='再伸 1 厘米，要转多少度';const pts=[];for(let r=20;r<=FAR-1+1e-9;r+=.1){const v=stiff(r);if(v[1])pts.push([r,v[0]])}const v=stiff(Math.min(cfg.R,FAR-1));AV.chart(svg,{h:112,x:[20,FAR],y:[0,32],yt:[0,15,30],xt:[20,30,[FAR,'42.7 厘米']],grid:1,lines:[{p:pts,c:'#F0F9FF',w:2}],dots:[{x:Math.min(cfg.R,FAR-1),y:v[0],c:'#F5B94A',r:4}]})}
+  if(k==='ring'){el.innerHTML='画一个圆，四个关节各走各的';const c=['#F5B94A','#38BDF8','#A78BFA','#F97316'];AV.chart(svg,{h:112,x:[0,72],y:[-40,85],yt:[-40,0,40,80],grid:1,xt:[[0,'开始'],[72,'一圈']],lines:[0,1,2,3].map(j=>({p:RING.map((q,i)=>[i,q[j]]),c:c[j],w:1.8})),vs:E.run?[{x:E.at||0,c:'#00F2A9'}]:[]})}
+};
+function ui(){
+  const lock=X.is(4)||X.is(5)||X.is(6)||X.is(7)||X.is(8)||!!X.exp;for(let i=0;i<6;i++)$('#s'+i).disabled=lock;
+  $('#status').textContent=lock?'这一步的六个数是算出来的，滑块只看不动。第 1 到 3 步可以随便拧。':'拧一拧六个滑块，或者直接点一个电机。';
+}
+
+/* ---------- 代码 ---------- */
+const code=()=>{
+  const g=goal(),q=(X.is(4)?ik(...cfg.tgt,cfg.z,-cfg.p)[0]:X.is(0)?POSE:g.q).map(v=>+v.toFixed(2)),t=fk(q),n1=v=>+v.toFixed(1),C=[
+  ['import math'],[`q = [${q.join(', ')}]`,'# 底座 肩 肘 腕 转腕 夹爪',1,'q'],['D = math.pi / 180'],
+  ['长 = [11.6, 13.5, 15.9423]','# 大臂、小臂、手，厘米',0,'len'],['朝 = [76.0323, 2.2075, -2.8405]','# 六个数全是 0 的时候，三节各朝哪',0,'len'],
+  ['r, z, 弯 = 3.0399, 11.66, 0','# 从肩膀数起：离转轴多远、多高',0,'sum'],['for i in range(3):',null,0,'sum'],
+  ['    弯 += q[i + 1]','# 前头一弯，后头全跟着弯',0,'sum'],['    r += 长[i] * math.cos((朝[i] - 弯) * D)','# 影子接着影子',0,'sum'],['    z += 长[i] * math.sin((朝[i] - 弯) * D)','# 高度接着高度',0,'sum'],
+  ['x, y = 3.8835 + r * math.cos(q[0] * D), -r * math.sin(q[0] * D)','# 底座一转',0,'pan'],['print(round(x, 1), round(y, 1), round(z, 1))',`# → ${n1(t[0])} ${n1(t[1])} ${n1(t[2])}`,1,'out']];
+  if(X.is(4)||X.is(5)||X.is('stretch')||X.is('ring')){const T=X.is('stretch')?[+(PX+cfg.R).toFixed(4),0,8,20]:[...cfg.tgt.map(n1),cfg.z,cfg.p],r=ik(T[0],T[1],T[2],-T[3])[0],far=(()=>{const a=R0,dx=T[0]-PX,R=Math.hypot(dx,T[1]),t3=(AN[2]-T[3])*D,wr=R-LN[2]*Math.cos(t3)-R0,wz=T[2]-LN[2]*Math.sin(t3)-Z0,d=Math.hypot(wr,wz);return d>25.1||d<1.9})();
+    C.push([''],['def 倒着算(x, y, z, 朝下):','# 想让指尖去哪 → 前四个数',0,'ik'],['    dx = x - 3.8835; R = math.hypot(dx, y); t = (朝[2] - 朝下) * D',null,0,'ik'],['    a, b = R - 长[2] * math.cos(t) - 3.0399, z - 长[2] * math.sin(t) - 11.66','# 手腕该在哪',0,'ik'],
+    ['    c = (a*a + b*b - 长[0]**2 - 长[1]**2) / (2 * 长[0] * 长[1])','# 两根棍子之间的夹角',0,'ik'],['    c = max(-1, min(1, c)); e = -math.acos(c)','# 够不着就伸直',0,'ik'],['    u = math.atan2(b, a) - math.atan2(长[1] * math.sin(e), 长[0] + 长[1] * c)',null,0,'ik'],['    肩 = 朝[0] - u / D; 肘 = 朝[1] - (u + e) / D - 肩',null,0,'ik'],['    return [-math.atan2(y, dx) / D, 肩, 肘, 朝下 - 肩 - 肘]',null,0,'ik'],
+    far?[`倒着算(${T.join(', ')})`,'# 够不着：手臂伸直了也还差一截',1,'ik']:[`print([round(v, 1) for v in 倒着算(${T.join(', ')})])`,`# → ${r.slice(0,4).map(n1).join(' ')}`,1,'ik'])}
+  return C;
+};
+const two=()=>X.is(4)?{on:[2,3],n2:'想去哪儿，得先换成六个角度'}:X.is(8)||X.is(7)?{on:[2,3],n2:'吐出来的是六个数',n3:'这六个数，得按同一个意思来读'}:{on:[1,3],n1:'画面，加上这六个数：现在各在几度',n3:'六个数：接下来各去几度'};
+
+/* ---------- 讲解 ---------- */
+const lv=v=>`<b>${v}</b>`,btn=(d,t,p)=>`<button type="button"${p?' class="pri"':''} data-do="${d}">${t}</button>`,seg=(k,cur,a,n)=>`<div class="seg">${n?`<span>${n}</span>`:''}${a.map(([v,t])=>`<button type="button" class="${String(v)===String(cur)?'on':''}" data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div>`,row=(id,n,a,b,s,v,u)=>`<label class="row" for="${id}"><span>${n}</span><input type="range" id="${id}" data-r="${id.slice(1)}" min="${a}" max="${b}" step="${s}" value="${v}"><output>${v}${u}</output></label>`;
+const own={
+  j:()=>seg('j',cfg.j,NM.map((n,i)=>[i,`${i+1} ${n}`])),
+  pan:()=>`<div class="btns">${btn('spin','转一转底座',1)}</div>`,
+  ik:()=>row('xz','多高',0,24,.2,cfg.z,'')+row('xp','朝下几度',0,90,1,cfg.p,'°')+seg('low',cfg.low?1:0,[[0,'肘朝上的解'],[1,'肘朝下的解']]),
+  way:()=>seg('way',cfg.way,[['joint','六个数匀速走'],['line','夹爪走直线']])+`<div class="btns">${btn('go','再走一遍',1)}</div>`,
+  deg:()=>seg('j',cfg.j<0?1:cfg.j,NM.slice(0,5).map((n,i)=>[i,n]))+row('xd','差几度',0,10,.5,cfg.d,'°'),
+  read:()=>seg('read',cfg.read,[['abs','去 25 度'],['rel','再转 25 度']]),
+  six:()=>seg('six',cfg.six,[['ok','读对了'],['swap','5、6 两位对调'],['rad','当成弧度'],['ee','当成夹爪的位置']]),
+  cal:()=>row('xd','差几度',0,10,.5,cfg.d,'°'),
+  far:()=>row('xR','伸多远',20,42.7,.1,cfg.R,'')+`<div class="btns">${btn('reach','慢慢伸到头',1)}</div>`,
+  ring:()=>`<div class="btns">${btn('ring','再画一圈',1)}</div>`
+};
+const TB=['desk','vec'],STEPS=[
+ {t:'六个数',on:TB,cam:cam([deskB,vecB]),code:['q','sum','pan','out'],cfg:{},
+  d:'这条手臂没有“夹爪在哪儿”这个数，只有六个电机各转到了几度。模型看见的自己，是这六个数；它让手臂去哪，说的也是这六个数。右边一根石柱是一个数，冰蓝是正，琥珀橙是负，越大越高。',
+  f:()=>[{say:'六个数 → 夹爪在哪：正着算'},{say:'想去哪 → 六个数：倒着算'}],fw:'第2层跟着其中一个数，一直走到电机里头。'},
+ {t:'六个电机',on:TB,cam:cam([deskB,vecB]),code:['q'],own:'j',cfg:{j:0},
+  d:'一个一个来。1 号转底座，左右甩；2 号肩、3 号肘、4 号腕，三个都在前后弯；5 号把手腕拧个个儿；6 号管夹爪，它不是度，是 0 到 100，0 合死，100 全张开。点一个，再去下面拧它的滑块。',
+  f:()=>[{say:cfg.j<0?'':`${cfg.j+1} 号 ${NM[cfg.j]}：${lv(['往左往右转整条手臂','大臂往前倒、往后仰','小臂往下弯、往上抬','手往下勾、往上翘','手绕着自己拧，指尖不挪地方','两片夹爪开合，单位是百分之几'][cfg.j])}`}],fw:'顺序是死规矩：第 6 位是夹爪，第 5 位是转腕。读反了会怎样，第 8 步看。'},
+ {t:'一节接一节',on:['desk','sum'],cam:cam([AV.b3(-1.75,3.5,-.1,2.6,-.4,.9)],[.02,.24,1]),code:['len','sum'],cfg:{q:[0,-10,30,45,0,60]},
+  d:'先把底座摆正，从侧面看。三节棍子：大臂 11.6 厘米，小臂 13.5，手 15.9。每一节在桌面上都有一截影子，影子接起来，就是伸出去多远；每一节又都升高或者降低一点，接起来就是有多高。前头一弯，后头全跟着弯。',
+  f:()=>{const k=links(E.q||cfg.q);return [`\\text{伸出} = 3.0 ${k.map(p=>(p[0]<0?'-':'+')+NV.live(Math.abs(p[0]),1)).join('')}`,`\\text{高} = 11.7 ${k.map(p=>(p[1]<0?'-':'+')+NV.live(Math.abs(p[1]),1)).join('')}`]},fw:'影子就是余弦，高度就是正弦，除此以外没有别的了。'},
+ {t:'底座一转',on:[...TB,'pan'],cam:cam([deskB,vecB],[.1,1.1,1]),code:['pan','out'],own:'pan',cfg:{q:[35,-10,30,45,0,60]},
+  d:'侧面算好了伸出多远，底座再一转，这一截就甩到了左边或者右边。伸出多远乘余弦是往前，乘正弦是往旁边。到这里，六个数就换成了“往前多少、往左多少、多高”。这叫正向运动学，每一步都是加减乘。',
+  f:()=>{const q=E.q||cfg.q,t=fk(q);return [`\\text{往前} = 3.9 + r\\cos ${NV.live(q[0],0)}^\\circ = ${NV.live(t[0],1)}`,`\\text{往左} = -r\\sin ${NV.live(q[0],0)}^\\circ = ${NV.live(t[1],1)}`]},fw:'采完示范，只看六条角度曲线，看不出手在画圈还是在发呆；这样算一遍，夹爪走过的路就连出来了。'},
+ {t:'倒着算',on:[...TB,'ball'],cam:cam([deskB,vecB]),code:['ik'],own:'ik',cfg:{tgt:[26,-4],z:10,p:60},
+  d:'想让夹爪去小球那儿，六个角度该是多少？这叫逆运动学。拖着小球走走看。倒着算不总有答案：太远了够不着；够得着的时候，数学上还常有两个解，肘朝上或者朝下。这条手臂的肘只能弯到 97 度，朝下那个解几乎都拧不过去。',
+  f:()=>{const [q,ok]=ik(...cfg.tgt,cfg.z,-cfg.p,cfg.low);return [{say:`小球：前 ${lv(F1(cfg.tgt[0]))}，${cfg.tgt[1]<0?'右':'左'} ${lv(F1(Math.abs(cfg.tgt[1])))}，高 ${lv(F1(cfg.z))}`},{say:ok?`算出来：${q.slice(0,4).map(v=>lv(F1(v))).join('、')}`:cfg.low&&Math.abs(q[2])>96.8?`肘要弯到 ${lv(F1(q[2]))} 度，拧不过去`:'够不着，或者有个关节到头了'}]},fw:'支线“倒着解”专门讲它。仿真里的模型常常吐出“夹爪去哪”，接真机之前，得先过这一关。'},
+ {t:'直着走，弯着走',on:[...TB,'way'],cam:cam([AV.b3(-.6,3.8,-.1,2.5,-2.2,1.8),vecB],[.1,1.05,1]),code:['ik'],own:'way',m:'way',cfg:{way:'joint'},
+  d:'从右边挪到左边，30 厘米。让六个数一起匀速变过去，夹爪走出来的不是直线，是一条弧，中间鼓出去 5 厘米。桌上要是有个杯子，就碰倒了。想走直线，得在路上插很多个点，每个点都倒着算一遍。',
+  f:()=>[{say:`六个数匀速走：最多鼓出去 ${lv(F1(bulge()[0]))} 厘米`},{say:'夹爪走直线：六个数快慢不一'}],fw:'模型给的是角度。两个目标隔得太远，中间这一段它可没说，手臂自己就画弧去了。所以一秒要给三十个目标。'},
+ {t:'差一度',on:[...TB,'ghost','gap','cup'],cam:cam([AV.b3(.2,3.4,-.1,2.4,-.6,1.2),vecB]),code:['q','out'],own:'deg',inset:'deg',cfg:{j:1,d:5},
+  d:'网格线是该去的样子，实心的是真去的样子。肩差 1 度，指尖就偏 3 毫米；差 5 度，偏 1.7 厘米，离抓空只剩一点。离指尖越远的关节，甩出去越多，这个姿势里数肘最远。转腕差多少都不要紧，指尖正好在它的轴上。',
+  f:()=>{const j=cfg.j<0?1:cfg.j;return [{say:`${NM[j]} 差 ${lv(F1(cfg.d))} 度，指尖偏 ${lv(F2(oneDeg(GRAB,j,cfg.d)))} 厘米`}]},fw:'齿轮有缝、零位标歪了，都是这么变成抓空的。第2层讲标定。'},
+ {t:'同一个 25',on:[...TB,'ghost','gap'],cam:cam([deskB,vecB],[.1,1,1]),code:['q'],own:'read',cfg:{read:'rel',j:0},
+  d:'底座现在在 20 度，模型吐出一个 25。它的意思是“去 25 度”，那就挪一点点，指尖动 2 厘米。要是接收的那头当成“再转 25 度”，就甩到 45 度去了，指尖飞出 10 厘米。数一模一样，差的是怎么读。',
+  f:()=>[cfg.read==='abs'?`\\text{去 } 25:\\ 20 \\to ${NV.live(25,0)}`:`\\text{再转 } 25:\\ 20 + 25 = ${NV.live(45,0)}`],fw:'两种都有人用，都没错。错的是训练时一种，上真机另一种。第10层把它当成头一批要查的。'},
+ {t:'六个数，读错了',on:[...TB,'ghost','gap','cup'],cam:cam([deskB,vecB]),code:['q'],own:'six',cfg:{six:'swap'},
+  d:'都是六个数，读法错了，程序一句错也不报，手臂照样动。5、6 两位对调：该合爪的时候，它去拧手腕。当成弧度：几个关节一头撞到底。当成“夹爪去哪”：每个数都在范围里，手臂却举到了半空。',
+  f:()=>[{say:{ok:'顺序对、单位对、意思对',swap:'第 5 位给了夹爪，第 6 位给了转腕',rad:'40 弧度 = 2292 度，只好撞到头',ee:'前 24、右 6、高 4.6，被当成了三个角度'}[cfg.six]}],fw:'所以第3层打开一份数据，先看的不是画面，是说明书：第几位是谁，什么单位，去哪还是再转多少。'}
+];
+const EXPS={
+ calib:{no:1,step:6,t:'一模一样的两条手臂',on:[...TB,'lead','gap','cup'],cam:cam([AV.b3(.2,3.4,-.1,2.4,-.6,1.2),vecB]),code:['q','out'],own:'cal',cfg:{d:5},
+  d:'主臂是人拿着的，从臂跟着它动。两条是同一套图纸打印的，看着一模一样，装的时候齿轮差一两个齿，零位就不一样。把主臂的标定表抄给从臂，四个关节各差 5 度，黄色网格是人比划的地方，实心的是它真去的地方：差 5 厘米。',
+  f:()=>{const q=GRAB.map((v,i)=>i<4?v+cfg.d:v);return [{say:`四个关节各差 ${lv(F1(cfg.d))} 度，指尖偏 ${lv(F1(dist(fk(GRAB),fk(q))))} 厘米`}]},fw:'所以两条手臂各标各的，表不能混着用。第2层看标定表里到底写了什么。'},
+ stretch:{no:2,step:4,t:'伸直了就使不上劲',on:TB,cam:cam([AV.b3(-.5,4.7,-.15,2.6,-.8,1),vecB],[.1,.62,1]),code:['ik'],own:'far',inset:'stiff',cfg:{R:41.7},
+  d:'手臂弯着的时候，再往前伸 1 厘米，肩和肘转 5 度就够。快伸直的时候，同样 1 厘米要转 30 度：手没怎么动，关节在飞转。再往外就一厘米也没有了。反过来，缩得太近也一样费劲。',
+  f:()=>[{say:`伸到 ${lv(F1(cfg.R))} 厘米，再伸 1 厘米要转 ${lv(F1(stiff(Math.min(cfg.R,FAR-1))[0]))} 度`}],fw:'杯子摆在手臂将将够得着的地方，学得再好也容易抖。采示范的时候，先把桌上这一圈画出来。'},
+ ring:{no:3,step:3,t:'夹爪画个圆',on:[...TB,'draw'],cam:cam([deskB,vecB],[.1,1,1]),code:['ik'],own:'ring',inset:'ring',m:'ring',cfg:{},
+  d:'让夹爪在桌上画一个半径 6 厘米的圆。夹爪走得规规矩矩，六个数却各跳各的：肩和肘来回晃了 62 度，手腕只动 7 度。光看左上角这几条线，谁也猜不出它在画圆。',
+  f:()=>[{say:`四个关节的幅度：${[0,1,2,3].map(j=>lv(F1(Math.max(...RING.map(q=>q[j]))-Math.min(...RING.map(q=>q[j]))))).join('、')} 度`}],fw:'采回来的示范就是这样几条线。要看出哪条是好的，先正着算一遍，把夹爪的路连出来。'}
+};
+const run=(f,d,end)=>{E.t0=NV.clock();E.dur=d;E.run=f;E.end=end||null};
+const DO={
+  spin(){const q=cfg.q.slice();run(u=>{const v=q.slice();v[0]=q[0]+70*Math.sin(u*2*Math.PI)*(q[0]>0?-1:1);return v},4)},
+  go(){E.trail=[];const a=ik(...FROM,-75)[0],b=ik(...TO,-75)[0];E.q=a.slice();cfg.q=b;run(cfg.way==='joint'?u=>lerp(a,b,AV.smooth(u)):u=>{const p=lerp(FROM,TO,AV.smooth(u));return ik(...p,-75)[0]},3)},
+  reach(){cfg.R=25;X.refresh(true);E.t0=NV.clock();const s=cfg.R;run(u=>{cfg.R=s+(FAR-s)*u;return ik(PX+cfg.R,0,8,-20)[0]},5,()=>X.refresh(true))},
+  ring(){E.trail=[];run(u=>{const i=u*72,k=Math.min(71,Math.floor(i));E.at=i;return lerp(RING[k],RING[k+1],i-k)},6,()=>X.refresh(true));cfg.q=RING[72]}
+};
+X=AV.lesson({n:1,steps:STEPS,exps:EXPS,base:['desk'],delay:g=>({vec:.15,sum:.3,pan:.3,ghost:.4,gap:.6,ball:.2})[g]||0,groups:['desk','vec','cup','ghost','lead','sum','pan','ball','way','draw','gap'],build,draw,ui,code,two,own,inset,
+  enter(s){Object.assign(cfg,DEF,s.cfg);cfg.q=cfg.q.slice();E.run=null;E.hand=false;E.trail=[];if(S){if(s.m==='way')DO.go();if(s.m==='ring')DO.ring()}}});
+X.start();
+// 边动边把式子里的数刷新
+if(S)S.onFrame(now=>{if(now-(E.ft||0)<.12)return;E.ft=now;if(X.is(2)||X.is(3)||X.is('stretch')){X.formulas()}if((X.is('ring')||X.is('stretch'))&&E.run)X.inset()});
+
+/* ---------- 控件 ---------- */
+for(let i=0;i<6;i++)$('#s'+i).addEventListener('input',e=>{E.run=null;E.hand=true;cfg.q=(X.is(0)?E.q:cfg.q).slice();cfg.q[i]=+e.target.value;if(X.is(1))cfg.j=i;X.refresh()});
+$('#own').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.do){DO[d.do]();X.refresh(true);return}const v=d.v;cfg[d.k]=d.k==='j'?+v:d.k==='low'?v==='1':v;if(d.k==='way'&&S)DO.go();X.refresh(true)});
+$('#own').addEventListener('input',e=>{const r=e.target.dataset.r;if(!r)return;cfg[r]=+e.target.value;e.target.nextElementSibling.textContent=e.target.value+(r==='p'||r==='d'?'°':'');E.run=null;X.refresh()});
+$('#stage').addEventListener('click',e=>{if(!S||!X.is(1))return;const h=S.pick(e,A.ms);if(!h)return;const i=A.servo.findIndex(a=>a.includes(h.object));if(i>=0){cfg.j=i;X.refresh(true)}});
+const dump=()=>{const o=[],r=NV.rng(11);for(let n=0;n<300;n++){const q=LIM.map(l=>l[0]+r()*(l[1]-l[0]));o.push(...fk(q),...links(q).flat())}
+  for(let n=0;n<300;n++){const x=12+r()*28,y=-22+44*r(),z=1+r()*20,p=-90+r()*70,[q,ok]=ik(x,y,z,p,r()<.4);o.push(...q,ok?1:0)}
+  const [m,B]=bulge();o.push(m,...B.flat());for(let i=0;i<5;i++)o.push(oneDeg(GRAB,i),oneDeg(GRAB,i,5),oneDeg(POSE,i));for(let k=20;k<41;k++){const v=stiff(k);o.push(v[0],v[1]?1:0)}o.push(...ring().flat());return o};
+window.L1={fk,ik,links,bulge,oneDeg,stiff,ring,dump,cfg,E,X};
+}
+</script>
+</body>
+</html>

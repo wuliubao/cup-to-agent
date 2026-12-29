@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>具身智能 第7层 左绕还是右绕</title>
+<meta name="description" content="水壶挡在当中，示范里一半往左绕，一半往右绕。取平均就撞上去；从一团乱线里一轮一轮擦，才会挑定一边。扩散和流匹配，说的都是这件事。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=JetBrains+Mono:wght@400&family=Noto+Sans+SC:wght@400;600;900&family=Sofia+Sans+Condensed:wght@800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="nnviz/nnviz.css">
+<link rel="stylesheet" href="armviz/armviz.css">
+<style>@media(max-width:600px){.inset{left:auto;right:8px;top:auto;bottom:8px}}</style>
+</head>
+<body>
+<header class="band"><div class="in">
+<h1>第7层：左绕还是右绕</h1>
+<p>水壶挡在杯子前面，人有时从左边绕，有时从右边绕，都对。手臂学完，却笔直撞了上去。毛病出在“平均”两个字上：两种对的做法，搅在一起就成了错的。这一层讲怎么让它挑定一种。</p>
+</div></header>
+
+<section class="band main"><div class="in">
+<div class="viz">
+  <div class="stage" id="stage"><div class="load" id="load">正在加载 3D 视图…</div><div class="inset" id="inset" hidden><p id="insetT"></p><svg id="insetSvg" viewBox="0 0 280 130" role="img" aria-label="小图"></svg></div></div>
+  <div class="bar">
+    <button type="button" id="prev">← 上一步</button>
+    <button type="button" id="play" class="pri">播放讲解</button>
+    <button type="button" id="next">下一步 →</button>
+    <button type="button" id="ov">总览</button>
+    <div class="dots" id="dots"></div>
+  </div>
+  <p class="key"><i style="background:#F5B94A"></i>黄是人走过的路。<i style="background:#CBD5E1"></i>灰珠子是草稿，一开始是一团乱线。<i style="background:#00F2A9"></i>薄荷绿是机器的打算：它猜的那条，和最后走的那条。<i style="background:#F43F5E"></i>红圈是碰得到水壶的地方，路画成红的就是要撞。拖空白处转镜头，滚轮缩放；小实验 3 里水壶能拖。</p>
+  <div class="ctrl">
+    <div class="rd"><div class="big"><span id="n1">走 200 回，撞了</span><output id="r1">—</output></div><div><span>往左 / 往右</span><output id="r2">—</output></div><div><span>想一次要等</span><output id="r3">—</output></div><div><span>这一回离水壶</span><output id="r4">—</output></div></div>
+    <div>
+      <label class="row" for="sP"><span>左绕占</span><input type="range" id="sP" min="0" max="100" step="5" value="50" aria-label="示范里往左绕的占几成"><output id="vP">—</output></label>
+      <label class="row" for="sN"><span>想几轮</span><input type="range" id="sN" min="0" max="9" step="1" value="5" aria-label="从乱线里擦几轮"><output id="vN">—</output></label>
+    </div>
+    <div>
+      <label class="row" for="sK"><span>挪水壶</span><input type="range" id="sK" min="-8" max="8" step="1" value="0" aria-label="把水壶往左或往右挪几厘米"><output id="vK">—</output></label>
+      <div class="btns"><button type="button" class="pri" id="bReset">放回原样</button></div>
+      <p class="status" id="status"></p>
+    </div>
+  </div>
+  <div class="code">
+    <div class="ch"><b>代码</b><span>最上面三行是整门课的底子，亮着的是这一层盯着的。下面的 Python 复制出去就能跑，高亮的是这一步对应的行，绿色注释是现在算出来的数</span><button type="button" id="copy">复制</button></div>
+    <div class="two" id="two"></div>
+    <pre id="code" aria-label="取平均、听多数、添噪声、从一团乱线里擦出一条路的 Python 代码"></pre>
+  </div>
+</div>
+<aside class="panel">
+  <div class="cnt" id="cnt">总览</div>
+  <h2 id="st">全程总览</h2>
+  <p id="sd"></p>
+  <div class="fx" id="sf"></div>
+  <div class="own" id="own" hidden></div>
+  <p class="fw" id="fw"></p>
+</aside>
+</div></section>
+
+<section class="band flow"><div class="in">
+<div class="cols2">
+<div>
+  <h2>三个小实验</h2>
+  <ol class="tries">
+    <li><span><b>走一步，想一步</b>每走一个点就重新想一遍，它会不会左右横跳？</span><button type="button" data-try="dither">设好这个场景</button></li>
+    <li><span><b>九比一</b>40 条里只有 4 条往右绕。少的那一成，它学不学？</span><button type="button" data-try="nine">设好这个场景</button></li>
+    <li><span><b>水壶挪一挪</b>水壶挪了 4 厘米。换个更会挑边的学法，救得回来吗？</span><button type="button" data-try="moved">设好这个场景</button></li>
+  </ol>
+  <p class="note">示范和乱线都用固定的随机数，刷新以后还是同一批，“撞几回”是当场走 200 回数出来的。真的模型是一张大网络在猜；这里示范只有 40 条，直接用公式算出最好的猜法，越像的示范说话越响，道理一样。这个小模型只学了路，没把水壶在哪喂给它；真的模型看得见水壶，可示范里水壶从没动过，看见了也不知道该怎么改道。想一轮 20 毫秒、水壶一秒推 3 厘米，是为了看得清楚取的数，自己的机器要自己量。</p>
+</div>
+<div>
+  <h2>这些零件后面去哪了</h2>
+  <div class="parts">
+    <div><b>一次想一段</b><span>第6层讲一次想多远、走几步再看。这一层擦出来的，就是那样的一段。</span></div>
+    <div><b>流匹配</b><span>第8层的 SmolVLA，听完一句话，动作就是这么擦出来的。</span></div>
+    <div><b>想得慢</b><span>第11层讲想着的时候世界在动，旧的打算怎么作废。</span></div>
+    <div><b>比哪个好</b><span>第9层讲同一场考试怎么摆，差几回才算真的不一样。</span></div>
+    <div><b>示范的脾气</b><span>支线3 拆开 ACT：它另有一招，把“往左还是往右”压成一小串数。</span></div>
+  </div>
+</div>
+</div>
+<div class="wrong">
+  <h2>容易想错的地方</h2>
+  <div class="g">
+    <div><b>多模态，就是又看图又听话</b>这里说的不是那个。同一个画面，好几种做法都对，动作的分布有好几个峰，也叫多模态。</div>
+    <div><b>手臂会跟着草稿一起抖</b>擦的那几轮全在脑子里，擦完才动手。真抖起来，要去查别处：重新想得太勤，或者电机那头。</div>
+    <div><b>多想几轮，就等于多看几眼</b>几轮用的都是同一个画面。想得越久，画面越旧。</div>
+    <div><b>谁的 loss 低，谁就学得好</b>三种学法量的不是一样东西，数放在一起没法比。换了学法，只能比放手做成几回。</div>
+    <div><b>ACT 碰到两种走法一定撞</b>它听多数的。示范稍微偏向一边，它就跟着走了；真正五五开才悬。</div>
+    <div><b>换个厉害的模型就好了</b>先看它是不是真的往两条路的当中走。要是压根没见过，换谁都一样，得回去补示范。</div>
+  </div>
+</div>
+<div class="route">
+  <h2>整条路线</h2>
+  <p>从一只杯子开始，到一个听得懂话、停得住手的具身 Agent 结束。每一层只回答一个问题，只多一两个零件；支线可以穿插着看。后面写的讲次，指极客时间 Leo 的《具身智能从原理到真机实战》。</p>
+  <div class="crs" id="route"></div>
+</div>
+</div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="nnviz/nnviz.js"></script>
+<script src="mvworld/mvworld.js"></script>
+<script src="pleintoon/pleintoon.js"></script>
+<script src="wireframe/wireframe.js"></script>
+<script src="armviz/lesson.js"></script>
+<script src="armviz/armviz.js"></script>
+<script src="armviz/route.js"></script>
+<script>
+{
+'use strict';
+const $=s=>document.querySelector(s),{V3,clamp,w}=AV,F1=v=>NV.fmt(v,1),F2=v=>NV.fmt(v,2);
+
+/* ---------- 算：和 ref/layer7.py 逐行对着写 ---------- */
+const K=16,X0=15.5,X1=35,XS=[...Array(K)].map((_,k)=>X0+(X1-X0)*k/(K-1)),KET=[25.5,0],HITR=5,U=10,SD=.05,MID=K/2-1;
+const path=(r,side)=>{const A=9+.5*NV.gauss(r),w=5.4+.3*NV.gauss(r),c=25.5+.6*NV.gauss(r),p1=.25*NV.gauss(r),p2=.2*NV.gauss(r);return XS.map(x=>{const t=(x-X0)/(X1-X0),e=Math.sin(Math.PI*t);return side*A*Math.exp(-(((x-c)/w)**2))*Math.min(1,4*t,4*(1-t))+e*(p1+p2*Math.cos(3*Math.PI*t))})};
+const demos=(left=.5,n=40,seed=7)=>{const r=NV.rng(seed),m=Math.round(n*left);return [...Array(n)].map((_,i)=>path(r,i<m?1:-1))};
+const gap=(Y,ket=KET)=>{let best=1e9;for(let k=0;k<K-1;k++){const ax=XS[k],ay=Y[k],dx=XS[k+1]-ax,dy=Y[k+1]-ay,t=Math.min(1,Math.max(0,((ket[0]-ax)*dx+(ket[1]-ay)*dy)/(dx*dx+dy*dy)));best=Math.min(best,Math.hypot(ax+t*dx-ket[0],ay+t*dy-ket[1]))}return best};
+const mean=D=>XS.map((_,k)=>D.reduce((s,d)=>s+d[k],0)/D.length),median=D=>XS.map((_,k)=>{const s=D.map(d=>d[k]).sort((a,b)=>a-b),n=s.length;return (s[(n-1)>>1]+s[n>>1])/2});
+const guess=(D,x,a,s,w0)=>{                                                   // 眼前是 a·动作 + s·噪声，猜原来的动作平均是什么：越像的示范说话越响
+  const v=a*a*SD*SD+s*s,n=D.length,L=new Array(n);let m=-1e300,S=0;for(let i=0;i<n;i++){const d=D[i];let q=0;for(let k=0;k<K;k++){const e=x[k]-a*d[k]/U;q+=e*e}L[i]=-q/(2*v)+(w0?w0[i]:0);if(L[i]>m)m=L[i]}
+  for(let i=0;i<n;i++){L[i]=Math.exp(L[i]-m);S+=L[i]}const g=a*SD*SD/v,o=new Array(K);for(let k=0;k<K;k++){let q=0;for(let i=0;i<n;i++)q+=L[i]*D[i][k]/U;q/=S;o[k]=q+g*(x[k]-a*q)}return o};
+const abar=t=>Math.cos((t+.008)/1.008*Math.PI/2)**2;
+const noise=r=>XS.map(()=>NV.gauss(r)),seal=(x,T)=>{if(T)T.push([x.slice(),x.slice()]);return x.map(v=>v*U)};
+const diffuse=(D,N,r,T,w0)=>{let x=noise(r);for(let n=0;n<N;n++){const t=1-n/N,u=1-(n+1)/N,a=abar(Math.min(t,.999)),b=u>0?abar(u):1,sa=Math.sqrt(a),sb=Math.sqrt(1-a),h=guess(D,x,sa,sb,w0);if(T)T.push([x.slice(),h]);x=x.map((v,k)=>Math.sqrt(b)*h[k]+Math.sqrt(1-b)*((v-sa*h[k])/sb))}return seal(x,T)};
+const flow=(D,N,r,T,w0)=>{let x=noise(r);for(let n=0;n<N;n++){const t=n/N,h=guess(D,x,t,1-t,w0);if(T)T.push([x.slice(),h]);x=x.map((v,k)=>v+(h[k]-v)/(1-t)/N)}return seal(x,T)};
+const HOW={diffuse,flow},count=(D,how,N,n=200,s0=100,ket=KET)=>{let h=0,l=0;for(let q=0;q<n;q++){const Y=how(D,N,NV.rng(s0+q));h+=gap(Y,ket)<HITR?1:0;l+=Y[MID]>0?1:0}return [h,l]};
+const wait=(D,how,N,n=200,speed=3,ms=20)=>count(D,how,N,n,100,[KET[0],KET[1]+speed*N*ms/1000])[0];
+const replan=(D,ex,seed,T,N=10,h=.6)=>{const r=NV.rng(seed),Y=[0],sides=[];while(Y.length<K){const i=Y.length-1,w0=D.map(d=>-((d[i]-Y[i])**2)/(2*h*h)),P=flow(D,N,r,null,w0);sides.push(P[MID]>0?1:-1);if(T)T.push([i,P]);for(let k=i+1;k<Math.min(K,i+1+ex);k++)Y.push(P[k])}return [Y,sides.reduce((s,a,i)=>s+(i&&a!==sides[i-1]?1:0),0)]};
+
+/* ---------- 一套示范；每种学法走 200 回撞几回 ---------- */
+const memo={},setOf=()=>{const k='p'+cfg.p;if(!memo[k]){const D=demos(cfg.p);memo[k]={D,mean:mean(D),med:median(D),c:{}}}return memo[k]};
+const ketOf=(N=cfg.N)=>[KET[0],cfg.ky+(cfg.push?3*N*.02:0)];
+const tally=(who=cfg.who,N=cfg.N)=>{const k=[who,N,cfg.ky,cfg.push].join();if(M.c[k])return M.c[k];const q=ketOf(N);if(who==='mean'||who==='med'){const Y=M[who];return M.c[k]=[gap(Y,[KET[0],cfg.ky])<HITR?200:0,Y[MID]>0?200:0]}return M.c[k]=count(M.D,HOW[who],N,200,100,q)};
+const dith=ex=>memo['d'+ex]||(memo['d'+ex]=[...Array(100)].reduce((s,_,q)=>s+replan(M.D,ex,500+q)[1],0)/100);
+// 参考实现放 200 回数出来的：想几轮，撞几回（扩散）
+const NS=[1,2,3,4,6,10,20,30,50,100],STILL=[200,65,8,0,0,0,1,3,5,7],MOVE=[200,63,9,0,0,0,17,59,100,101];
+
+/* ---------- 设置和动画 ---------- */
+const DEF={p:.5,N:10,ky:0,who:'diffuse',seed:103,a:.8,ex:1,push:0,pick:3,r:-1},cfg={...DEF},E={m:'idle',t0:0,Y:null,T:null,hist:[]},DT=.15,ZT=10;let X,S,A,C,KT,B,P={},L={},M=null;
+const TALL=AV.tall(),CUP=[35,0],FU=TALL?44:24;
+
+/* ---------- 画面 ---------- */
+const desk=AV.b3(-.45,4.05,-.12,1.15,-1.6,1.62),cam=(b,d,m)=>()=>AV.fit(S,b(),AV.dir(...(d||(TALL?[0,1.5,1]:b===two2?[0,1.9,1]:[.02,1.55,1]))),m||{l:.03,r:.03,t:.07,b:TALL&&X.sc().inset?.3:.05}),one=()=>[desk],two2=()=>[AV.b3(-.45,4.05,-.12,.9,-1.6,1.62),B.box],Q=(x,y,h=.04)=>V3(x*.1,h,-clamp(y,-14.6,14.6)*.1);
+function build(){
+  MV.theme('dusk');S=NV.stage($('#stage'),{floor:-2.4,maxParticles:200});MV.view(S,'raised',{fov:30});
+  AV.desk(S,{group:'desk',x0:-5,x1:40,y0:-15,y1:15,marks:false});A=AV.arm(S,{group:'desk'});C=AV.cup(S,{group:'desk',p:[...CUP,0]});
+  KT=AV.kettle(S,{group:'desk',size:.6,p:KET,turn:.5});KT.g.scale.y*=1.4;P.ring=AV.ring(S,{group:'desk',color:AV.C.bad,opacity:.55});
+  B=AV.board(S,TALL?{group:'fork',x:1.8,z:3.05,k:.1,u0:0,u1:FU,v0:-11,v1:11,cell:2}:{group:'fork',x:5.75,z:0,k:.1,u0:0,u1:FU,v0:-15,v1:15,cell:3});
+  // 示范
+  P.demo=AV.bars(S,{group:'demo',n:640,size:.02,color:AV.C.man,opacity:.7});L.l=S.label('从左边绕',Q(25.5,12.8),{group:'demo',cls:'man'});L.r=S.label('从右边绕',Q(25.5,-12.4),{group:'demo',cls:'man'});
+  // 取出来的一条路、另一条拿来比的
+  P.other=AV.bars(S,{group:'path',n:20,size:.022,color:0x94A3B8,opacity:.8});P.path=AV.bars(S,{group:'path',n:20,size:.06,color:AV.C.bot});P.pd=AV.balls(S,{group:'path',n:K,r:.052,glow:true,color:AV.C.bot});L.g=S.label('',[0,0,0],{group:'path'});
+  // 草稿、它猜的那条、往哪边挪
+  P.old=AV.bars(S,{group:'draft',n:24*15,size:.014,color:AV.C.bot,opacity:.35});P.dl=AV.bars(S,{group:'draft',n:20,size:.018,color:0xCBD5E1,opacity:.8});P.dd=AV.balls(S,{group:'draft',n:K,r:.062,glow:true,color:0xCBD5E1});P.gu=AV.bars(S,{group:'draft',n:20,size:.034,color:AV.C.bot,opacity:.95});P.gu.mesh.material.depthTest=false;P.gu.mesh.renderOrder=5;
+  P.ar=AV.flow(S,{group:'draft',board:{at:(u,v,h)=>Q(u,v,h)},n:K,size:.1,h:.09});L.d=S.label('',[0,0,0],{group:'draft',cls:'sm'});L.gu=S.label('',[0,0,0],{group:'draft',cls:'ac'});
+  // 岔路口：横着是第几轮，竖着是水壶旁边那个数
+  P.tick=AV.bars(S,{group:'fork',n:40,size:.02,color:AV.C.man});P.fan=AV.bars(S,{group:'fan',n:1300,size:.013,opacity:.75});P.ml=AV.bars(S,{group:'fork',n:110,size:.026,color:0xCBD5E1});P.md=AV.balls(S,{group:'fork',n:110,r:.045,glow:true,color:0xCBD5E1});P.mg=AV.bars(S,{group:'fork',n:110,size:.034,color:AV.C.bot});
+  const v0=TALL?-11:-15,z=.27;L.b1=S.label('一团乱',B.at(1.4,v0,0).add(V3(0,0,z)),{group:'fork',cls:'sm'});L.b2=S.label('擦完了',B.at(FU-1.4,v0,0).add(V3(0,0,z)),{group:'fork',cls:'sm'});L.b3=S.label('只看水壶旁边那个数',B.at(FU/2,-v0,0).add(V3(0,0,-.3)),{group:'fork',cls:'sm'});L.bl=S.label('左',B.at(FU-1,TALL?6.2:12,.05),{group:'fork',cls:'up'});L.br=S.label('右',B.at(FU-1,TALL?-6.2:-12,.05),{group:'fork',cls:'dn'});
+  S.onFrame(tick);
+  AV.drag(S,{pick:e=>{if(!X||!X.is('moved'))return null;const p=AV.on(S,e,3);return p&&Math.hypot(p[0]-KET[0],p[1]-cfg.ky)<5.5?{}:null},move:(h,e)=>{const p=AV.on(S,e,3);if(!p)return;const v=clamp(Math.round(p[1]*2)/2,-8,8);if(v===cfg.ky)return;cfg.ky=v;E.m='idle';rest();draw();ui()},end:()=>{think();X.refresh(true)}});
+  return S;
+}
+const pose=(x,y,z,g)=>A.set(AV.ik(x,y,z,-58,{grip:true,g})),at=(Y,s)=>{const i=Math.min(K-2,Math.floor(s)),f=s-i;return [XS[i]+(XS[i+1]-XS[i])*f,Y[i]+(Y[i+1]-Y[i])*f]};
+const contact=(Y,ket)=>{let b=0,m=1e9;for(let s=0;s<=K-1;s+=.05){const [x,y]=at(Y,s),d=Math.hypot(x-ket[0],y-ket[1]);if(d<HITR)return s;if(d<m){m=d;b=s}}return gap(Y,ket)<HITR?b:-1};
+const pot=(x,y,tilt=0,dir=0)=>{KT.put(x,y);KT.g.rotation.set(0,.5,0);if(tilt)KT.g.rotateOnWorldAxis(V3(Math.sin(dir),0,-Math.cos(dir)).normalize(),tilt);P.ring.set(x,y,HITR)};
+const rest=()=>{A.drop();C.put(...CUP,0);pose(XS[0],0,ZT,8);pot(KET[0],cfg.ky);say('')};
+const say=(t,c)=>{if(!L.g)return;L.l.el.style.visibility=c==='bad'?'hidden':'';if(L.g.el.textContent!==t)L.g.el.textContent=t;const k='lb '+(c||'ac');if(L.g.el.className!==k&&t)L.g.el.className=k};
+const seg=(q,Y,c,ket)=>{let n=0;for(let k=0;k<K-1;k++){let col=c;if(ket){const m=Math.min(...[0,.25,.5,.75,1].map(f=>Math.hypot(XS[k]+(XS[k+1]-XS[k])*f-ket[0],Y[k]+(Y[k+1]-Y[k])*f-ket[1])));if(m<HITR)col=AV.C.bad}q.set(n++,Q(XS[k],Y[k],.06),Q(XS[k+1],Y[k+1],.06),col)}q.end(n)};
+const hidePath=()=>{P.path.end(0);P.pd.end(0)},showPath=Y=>{const k=ketNow();seg(P.path,Y,E.man?AV.C.man:AV.C.bot,k);for(let i=0;i<K;i++)P.pd.set(i,Q(XS[i],Y[i],.06),Math.hypot(XS[i]-k[0],Y[i]-k[1])<HITR?AV.C.bad:E.man?AV.C.man:AV.C.bot);P.pd.end(K)};
+const ketNow=()=>[KET[0],cfg.ky+(cfg.push&&E.T?3*.02*cfg.N*(E.x===undefined?1:E.x/cfg.N):0)];
+const hideDraft=()=>{P.dl.end(0);P.dd.end(0);P.gu.end(0);P.ar.end(0);L.d.el.textContent='';L.gu.el.textContent=''};
+// 第 x 轮（可以是小数）的草稿、猜的那条、箭头，和右边那块板
+function draft(T,x){
+  const N=T.length-1,n=Math.min(N,Math.floor(x)),f=AV.smooth(x-n),m=Math.min(N,n+1),mix=j=>XS.map((_,k)=>U*(T[n][j][k]+(T[m][j][k]-T[n][j][k])*f)),Y=mix(0),H=mix(1),arrows=X.is(7)&&cfg.who==='flow';
+  for(let k=0;k<K-1;k++)P.dl.set(k,Q(XS[k],Y[k],.05),Q(XS[k+1],Y[k+1],.05));P.dl.end(K-1);for(let k=0;k<K;k++)P.dd.set(k,Q(XS[k],Y[k],.07));P.dd.end(K);
+  if(!arrows){for(let k=0;k<K-1;k++)P.gu.set(k,Q(XS[k],H[k],.045),Q(XS[k+1],H[k+1],.045));P.gu.end(K-1)}else P.gu.end(0);
+  if(arrows&&n<N){for(let k=0;k<K;k++){const d=H[k]-Y[k],l=Math.min(Math.abs(d),7);P.ar.set(k,XS[k],Y[k]+Math.sign(d)*l/2,0,d,AV.C.bot,Math.max(1.2,l))}P.ar.end(K)}else P.ar.end(0);
+  if(X.vis('fork')){const V=(i,j)=>B.at(1+(FU-2)*i/N,clamp(U*T[i][j][MID],TALL?-10.4:-14.4,TALL?10.4:14.4),.05);let c=0;for(let i=0;i<n;i++)P.ml.set(c++,V(i,0),V(i+1,0));P.ml.end(c);for(let i=0;i<=n;i++)P.md.set(i,V(i,0),undefined,N>30?.6:1);P.md.end(n+1);c=0;if(!X.is(7))for(let i=0;i<Math.min(n,N-1);i++)P.mg.set(c++,V(i,1),V(i+1,1));P.mg.end(c)}
+  L.d.p.copy(Q(XS[2],Y[2],.1)).add(V3(-.1,0,Y[2]>0?-.2:.24));const s=n>=N?'':n===0&&x<.4?'一团乱线':`第 ${n+1} 轮`;if(L.d.el.textContent!==s)L.d.el.textContent=s;L.gu.p.copy(Q(XS[12],H[12],.1)).add(V3(.1,0,H[MID]>0?-.3:.3));const g=n>=N?'':arrows?'往这边挪':'它猜的';if(L.gu.el.textContent!==g)L.gu.el.textContent=g;
+}
+/* 想一条、走一条 */
+function think(o={}){
+  if(!S){const T=[];E.Y=cfg.who==='mean'||cfg.who==='med'?M[cfg.who]:HOW[cfg.who](M.D,cfg.N,NV.rng(cfg.seed),T);E.T=T.length?T:null;return}
+  E.man=false;E.T=null;E.plans=null;if(o.demo!==undefined){E.man=true;E.Y=M.D[o.demo]}else if(X.is('dither')){const T=[];E.Y=replan(M.D,cfg.ex,cfg.seed,T)[0];E.plans=T}else if(cfg.who==='mean'||cfg.who==='med')E.Y=M[cfg.who];else{E.T=[];E.Y=HOW[cfg.who](M.D,cfg.N,NV.rng(cfg.seed),E.T)}
+  E.m='run';E.done=false;E.grab=false;E.x=0;E.t0=NV.RM?-1e6:NV.clock()+(o.wait||0);cfg.r=-1;hidePath();hideDraft();rest();old();P.fan.end(0);if(X.is(7))fan();
+}
+const old=()=>{let c=0;E.hist.slice(-24).forEach(Y=>{for(let k=0;k<K-1;k++)P.old.set(c++,Q(XS[k],Y[k],.02),Q(XS[k+1],Y[k+1],.02))});P.old.end(c)};
+let FAN={};function fan(){const k=cfg.who+cfg.p,F=FAN[k]||(FAN[k]=[...Array(60)].map((_,q)=>{const T=[];HOW[cfg.who==='flow'?'flow':'diffuse'](M.D,20,NV.rng(300+q),T);return T.map(a=>a[0][MID]*U)}));let c=0;const lim=TALL?10.4:14.4;F.forEach(V=>{for(let i=0;i<20;i++)P.fan.set(c++,B.at(1+(FU-2)*i/20,clamp(V[i],-lim,lim),.03),B.at(1+(FU-2)*(i+1)/20,clamp(V[i+1],-lim,lim),.03),V[20]>0?AV.C.pos:AV.C.neg)});P.fan.end(c)}
+function tick(now){
+  if(!X||!S)return;if(E.m==='scrub'){draft(E.T,cfg.r);return}if(E.m!=='run')return;const t=now-E.t0;if(t<0)return;
+  let tw=t;if(E.T){const N=E.T.length-1,Tt=clamp(N*.4,1.5,5);E.x=clamp(t/Tt,0,1)*N;const k=ketNow();pot(...k);if(t<Tt+.5){draft(E.T,E.x);const r=Math.floor(E.x);if(r!==E.lr){E.lr=r;X.formulas();ui();const q=$('#xr');if(q&&cfg.r<0){q.value=r;q.nextElementSibling.textContent=r}}if(t>=Tt)showPath(E.Y);return}if(!E.shown||E.shown!==E.Y){E.shown=E.Y;hideDraft();if(X.vis('fork'))draftBoard();showPath(E.Y)}tw=t-Tt-.5}
+  else if(E.plans){let i=0;const s=clamp(tw/DT/1.7,0,K-1);E.plans.forEach((q,j)=>{if(q[0]<=s)i=j});let c=0;for(let j=Math.max(0,i-5);j<=i;j++){const [a,Y]=E.plans[j];for(let k=a;k<K-1;k++)P.old.set(c++,Q(XS[k],k===a?E.Y[a]:Y[k],.05),Q(XS[k+1],Y[k+1],.05),j===i?(Y[MID]>0?AV.C.pos:AV.C.neg):0x475569)}P.old.end(c);c=0;for(let k=0;k<Math.floor(s);k++)P.path.set(c++,Q(XS[k],E.Y[k],.06),Q(XS[k+1],E.Y[k+1],.06),AV.C.bot);P.path.end(c)}
+  else if(E.shown!==E.Y||!P.path.mesh.count){E.shown=E.Y;showPath(E.Y)}
+  const ket=[KET[0],cfg.ky+(cfg.push&&E.T?3*.02*cfg.N:0)],hs=contact(E.Y,ket),dt=E.plans?DT*1.7:DT,end=(hs<0?K-1:hs)*dt,s=clamp(tw/dt,0,hs<0?K-1:hs),[x,y]=at(E.Y,s);
+  if(tw<end){pose(x,y,ZT,s>11?8+52*(s-11)/4:8);say('');L.g.p.copy(Q(x,y,1.5));return}
+  const d=tw-end;
+  if(hs>=0){const k=AV.smooth(d/.22),a=Math.atan2(ket[1]-y,ket[0]-x);pose(x+1.1*k*Math.cos(a),y+1.1*k*Math.sin(a),ZT,8);pot(ket[0]+1.3*k*Math.cos(a),ket[1]+1.3*k*Math.sin(a),NV.RM||d>1.4?.12:.12*k+.2*Math.exp(-3*d)*Math.sin(16*d),a);L.g.p.copy(KT.g.position).add(V3(0,1.35,0));say('撞上水壶了','bad')}
+  else{const a=AV.smooth(d/.55),b=AV.smooth((d-.6)/.3),c=AV.smooth((d-.95)/.8);if(d>=.95&&!E.grab){E.grab=true;pose(CUP[0],CUP[1],4.6,40);C.put(...CUP,0);A.hold(C)}pose(x+(CUP[0]-x)*a,y+(CUP[1]-y)*a,ZT+(4.6-ZT)*a+7.4*c,60-20*b);L.g.p.copy(C.top()).add(V3(0,.35,0));say(d>1?'抓到了':'','yes')}
+  if(!E.done){E.done=true;E.hit=hs>=0;if(!E.man){E.hist.push(E.Y);if(E.hist.length>24)E.hist.shift()}ui();X.formulas();
+    if(X.is(0))X.at(over,3.1);if(X.is(1)&&E.n<3)X.at(()=>rec(),2.2);if(X.is(5)||X.is(7))X.at(()=>{cfg.seed++;think();X.refresh(true)},4.4)}
+}
+const draftBoard=()=>{const x=E.T.length-1;P.dl.end(0);P.dd.end(0);P.gu.end(0);const a=P.ar,N=x,V=(i,j)=>B.at(1+(FU-2)*i/N,clamp(U*E.T[i][j][MID],TALL?-10.4:-14.4,TALL?10.4:14.4),.05);a.end(0);let c=0;for(let i=0;i<N;i++)P.ml.set(c++,V(i,0),V(i+1,0));P.ml.end(c);for(let i=0;i<=N;i++)P.md.set(i,V(i,0),undefined,N>30?.6:1);P.md.end(N+1);c=0;if(!X.is(7))for(let i=0;i<N-1;i++)P.mg.set(c++,V(i,1),V(i+1,1));P.mg.end(c)};
+function over(){cfg.who=cfg.who==='mean'?'diffuse':'mean';if(cfg.who==='diffuse')cfg.seed++;think();X.refresh(true)}
+function rec(){E.n=(E.n||0)+1;think({demo:[3,24,8,31,12,27,5,36][(E.k=(E.k===undefined?-1:E.k)+1)%8]});X.formulas()}
+
+function draw(){
+  if(!S||!M)return;let c=0;M.D.forEach(d=>{for(let k=0;k<K-1;k++)P.demo.set(c++,Q(XS[k],d[k],.03),Q(XS[k+1],d[k+1],.03),X.is(4)&&d!==M.D[cfg.pick]?0x4A3E22:AV.C.man)});P.demo.end(c);
+  L.l.el.textContent=cfg.p===0?'':cfg.p===.5?'从左边绕':`从左边绕 ${Math.round(40*cfg.p)} 条`;L.r.el.textContent=cfg.p===1?'':cfg.p===.5?'从右边绕':`从右边绕 ${40-Math.round(40*cfg.p)} 条`;
+  M.D.forEach((d,i)=>{const v=clamp(d[MID],TALL?-10.6:-14.6,TALL?10.6:14.6);P.tick.set(i,B.at(FU-.7,v,.03),B.at(FU-.1,v,.03))});P.tick.end(40);
+  if(X.is(3)){const o=cfg.who==='med'?'mean':'med';seg(P.other,M[o],0x94A3B8)}else P.other.end(0);
+  if(X.is(4)){E.m='mix';hidePath();rest();const r=NV.rng(31),e=noise(r),d=M.D[cfg.pick],b=Math.sqrt(1-cfg.a*cfg.a),x=d.map((v,k)=>cfg.a*v/U+b*e[k]),h=guess(M.D,x,cfg.a,Math.max(b,1e-3));
+    for(let k=0;k<K-1;k++){P.dl.set(k,Q(XS[k],U*x[k],.05),Q(XS[k+1],U*x[k+1],.05));P.gu.set(k,Q(XS[k],U*h[k],.045),Q(XS[k+1],U*h[k+1],.045))}P.dl.end(K-1);P.gu.end(K-1);for(let k=0;k<K;k++)P.dd.set(k,Q(XS[k],U*x[k],.07));P.dd.end(K);P.ar.end(0);P.old.end(0);E.g=h[MID]*U;
+    L.d.p.copy(Q(XS[3],U*x[3],.1)).add(V3(-.15,0,-.24));L.d.el.textContent=cfg.a===1?'':cfg.a?'添了乱的':'全是乱的';L.gu.p.copy(Q(XS[12],U*h[12],.1)).add(V3(.15,0,h[MID]>.05?-.3:.3));L.gu.el.textContent='它猜的'}
+}
+const zone=k=>({x0:k-5,x1:k+5,y:1,c:'#F43F5E',o:.16});
+const inset=(k,svg,el)=>{
+  if(k==='loss'){el.innerHTML='水壶旁边那个数，填几最划算？';const V=M.D.map(d=>d[MID]),R=[],n=61;for(let i=0;i<n;i++){const m=-12+24*i/(n-1);R.push([m,V.reduce((s,v)=>s+(v-m)**2,0)/40,V.reduce((s,v)=>s+Math.abs(v-m),0)/40])}const lo=j=>Math.min(...R.map(r=>r[j])),hi=j=>Math.max(...R.map(r=>r[j])),f=j=>R.map(r=>[r[0],.06+.86*(r[j]-lo(j))/(hi(j)-lo(j))]);
+    AV.chart(svg,{h:118,l:10,x:[-12,12],y:[0,1],xt:[[-9,'右 9'],[0,'水壶'],[9,'左 9']],bars:[zone(0)],lines:[{p:f(1),c:'#F0F9FF',w:cfg.who==='med'?1.2:2.2,o:cfg.who==='med'?.55:1},{p:f(2),c:'#F5B94A',w:cfg.who==='med'?2.2:1.2,o:cfg.who==='med'?1:.55}],dots:[{x:M.mean[MID],y:.06,c:'#F0F9FF',r:cfg.who==='med'?2.6:4.2},{x:M.med[MID],y:.06,c:'#F5B94A',r:cfg.who==='med'?4.2:2.6}]})}
+  if(k==='curve'){el.innerHTML='200 回撞几回，'+(cfg.push?'<b>水壶在动</b>':'<b>水壶不动</b>');const c=cfg.push?MOVE:STILL,o=cfg.push?STILL:MOVE,p=a=>NS.map((n,i)=>[n,a[i]]);AV.chart(svg,{h:118,x:[1,100],log:1,y:[0,200],yt:[0,100,200],xt:[1,2,4,10,30,[100,'100 轮']],grid:1,lines:[{p:p(o),c:'#64748B',w:1.3,dash:'4 3'},{p:p(c),c:'#F0F9FF',w:2}],dots:[...p(c).map(q=>({x:q[0],y:q[1],c:'#94A3B8',r:2.3})),{x:cfg.N,y:tally()[0],c:'#00F2A9',r:4.4}]})}
+};
+const NAME={mean:'取平均',med:'听多数',diffuse:'扩散',flow:'流匹配'},side=(k,l)=>k in HOW||Math.abs(M[k][MID])>4?`${l} / ${200-l}`:'正当中';
+function ui(){
+  const gen=cfg.who in HOW,d=X.is('dither'),r=X.is(1)||X.is(4)?null:d?null:tally(),Y=E.Y;
+  $('#n1').textContent=d?'一路上改主意':'走 200 回，撞了';$('#r1').textContent=d?(E.Y?replan(M.D,cfg.ex,cfg.seed)[1]:'—')+' 次':r?r[0]+' 回':'—';$('#r2').textContent=r?side(cfg.who,r[1]):'—';$('#r3').textContent=X.is(1)||X.is(4)?'—':gen?`${20*cfg.N} 毫秒`:'不用等';$('#r4').textContent=Y&&!X.is(4)?F1(gap(Y,ketOf()))+' 厘米':'—';
+  const set=(id,v,s,off)=>{const el=$(id);if(document.activeElement!==el)el.value=v;el.disabled=!!off;$(id.replace('#s','#v')).textContent=s};
+  set('#sP',cfg.p*100,Math.round(cfg.p*100)+'%',X.is(4));set('#sN',NS.indexOf(cfg.N)<0?5:NS.indexOf(cfg.N),cfg.N+' 轮',!gen||X.is(1)||X.is(4)||d);set('#sK',cfg.ky,cfg.ky?`${cfg.ky>0?'左':'右'} ${Math.abs(cfg.ky)}${cfg.ky%1?'':' 厘米'}`:'没挪',X.is(1)||X.is(4)||cfg.push||d);
+  $('#status').innerHTML=X.is(1)?'黄线是人走的。红圈是碰得到水壶的地方。':X.is(4)?'这一步只看它怎么猜，手臂不动。':`现在这只手臂：<b>${d?'边走边想':NAME[cfg.who]}</b>。红圈是碰得到水壶的地方。`;
+}
+
+/* ---------- 代码：四条示范，每条抄 5 个点，手算一遍 ---------- */
+const code=()=>{
+  const ix=[0,4,7,11,15],n=(v,k=1)=>{const r=+v.toFixed(k);return r===0?0:r},I=[1,6,22,30],D=I.map(i=>ix.map(k=>n(M.D[i][k]))),av=ix.map((_,k)=>D.reduce((s,d)=>s+d[k],0)/4),m=Math.round(20*cfg.p),V=[...Array(20-m).fill(-9),...Array(m).fill(9)],r=NV.rng(cfg.seed),x0=ix.map(()=>n(NV.gauss(r),2)),N=cfg.N;
+  let x=x0.slice();for(let j=0;j<N;j++){const t=j/N,s=(.05*t)**2+(1-t)**2,W=D.map(d=>Math.exp(-d.reduce((q,b,i)=>q+(x[i]-t*b/10)**2,0)/(2*s))),sw=W.reduce((a,b)=>a+b,0),g=.0025*t/s,h=ix.map((_,i)=>{const q=D.reduce((a,d,k)=>a+W[k]*d[i]/10,0)/sw;return q+g*(x[i]-t*q)});x=x.map((a,i)=>a+(h[i]-a)/(1-t)/N)}
+  const a=X.is(4)?cfg.a:.8,md=(V[9]+V[10])/2;
+  return [['import math'],['# 往左偏多少厘米。40 条里抄 4 条，每条抄 5 个点',null,0,'data'],['示范 = [',null,0,'data'],...D.map(d=>[`    (${d.join(', ')}),`,null,0,'data']),[']',null,0,'data'],
+  ['平均 = [sum(d[i] for d in 示范) / 4 for i in range(5)]','# 平方误差最小的答案',0,'mean'],['print(*[round(v, 3) for v in 平均])',`# → ${av.map(v=>n(v,3)).join(' ')}`,1,'mean'],[''],
+  [`旁边 = [-9] * ${20-m} + [9] * ${m}`,'# 水壶旁边那个数：20 个人，几个往右，几个往左',1,'vote'],['print(sum(旁边) / 20, (旁边[9] + 旁边[10]) / 2)',`# → ${n(V.reduce((s,v)=>s+v,0)/20,2)} ${n(md)}：平均，和站在最中间的那个`,1,'vote'],[''],
+  [`留 = ${a}`,'# 示范留几成',X.is(4)?1:0,'mix'],['print(round(留 * 0.4 + math.sqrt(1 - 留**2) * -1, 2))',`# → ${n(a*.4-Math.sqrt(1-a*a),2)}：0.4 混上一份 −1 的噪声`,1,'mix'],[''],
+  [`x = [${x0.join(', ')}]`,'# 一团乱线：5 个随手抽的数，1 就是 10 厘米',1,'noise'],[`N = ${N}`,'# 想几轮',1,'N'],['for n in range(N):',null,0,'loop'],['    t = n / N','# 擦到哪了：0 全是乱的，1 干净了',0,'loop'],['    s = (0.05 * t)**2 + (1 - t)**2','# 还剩多少乱',0,'loop'],
+  ['    像 = [math.exp(-sum((a - t*b/10)**2 for a, b in zip(x, d)) / (2*s)) for d in 示范]','# 像哪条，哪条说话就响',0,'guess'],['    猜 = [sum(w * d[i] / 10 for w, d in zip(像, 示范)) / sum(像) for i in range(5)]',null,0,'guess'],['    猜 = [m + 0.0025*t/s * (a - t*m) for a, m in zip(x, 猜)]','# 它猜原来是哪条',0,'guess'],
+  ['    x = [a + (m - a) / (1 - t) / N for a, m in zip(x, 猜)]','# 往那边挪一小步',0,'step'],['print(*[round(10 * v, 1) for v in x])',`# → ${x.map(v=>n(10*v)).join(' ')}`,1,'out']];
+};
+const two=()=>X.is(1)?{on:[1],n1:'同一个画面，人有两种走法'}:X.is(6)?{on:[1,2,3],n1:'想之前看的那一眼',n2:`想 ${cfg.N} 轮，${20*cfg.N} 毫秒`,n3:cfg.push?'做的时候，水壶已经不在老地方了':''}:X.is('dither')?{on:[1,2,3],n2:`每走 ${cfg.ex} 个点就重新想一遍`}:X.is('moved')?{on:[1,2],n1:'水壶换了地方',n2:'可示范里它从来没动过'}:{on:[2],n2:cfg.who==='mean'?'一步吐出一条路：所有示范的平均':cfg.who==='med'?'一步吐出一条路：听人多的那边':'从一团乱线里，一轮一轮擦出一条路'};
+
+/* ---------- 讲解 ---------- */
+const lv=v=>`<b>${v}</b>`,btn=(d,t,p)=>`<button type="button"${p?' class="pri"':''} data-do="${d}">${t}</button>`,sg=(k,cur,a)=>`<div class="seg">${a.map(([v,t])=>`<button type="button" class="${String(v)===String(cur)?'on':''}" data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div>`;
+const own={
+  rec:()=>`<div class="btns">${btn('rec','再录一条',1)}</div>`,go:()=>`<div class="btns">${btn('go','再走一回',1)}</div>`,
+  p:()=>sg('p',cfg.p,[[.5,'五五开'],[.55,'55%'],[.7,'七成'],[.85,'85%']])+sg('who',cfg.who,[['mean','平方'],['med','不平方']]),
+  a:()=>sg('a',cfg.a,[[1,'没添'],[.95,'一点点'],[.8,'留八成'],[.3,'留三成'],[0,'全是乱的']])+`<div class="btns">${btn('other','换条往右的')}</div>`,
+  r:()=>`<label class="row" for="xr"><span>第几轮</span><input type="range" id="xr" min="0" max="${cfg.N}" step="1" value="${cfg.r<0?cfg.N:cfg.r}"><output>${cfg.r<0?cfg.N:cfg.r}</output></label><div class="btns">${btn('go','换一团乱线',1)}</div>`,
+  N:()=>sg('N',cfg.N,[[1,'1 轮'],[2,'2 轮'],[4,'4 轮'],[10,'10 轮'],[30,'30 轮'],[100,'100 轮']])+sg('push',cfg.push,[[0,'水壶不动'],[1,'有人在推水壶']])+`<div class="btns">${btn('go','再走一回',1)}</div>`,
+  how:()=>sg('who',cfg.who,[['flow','问往哪边挪'],['diffuse','问原来是哪条']])+`<div class="btns">${btn('go','换一团乱线',1)}</div>`,
+  cmp:()=>sg('p',cfg.p,[[.5,'五五开'],[.6,'六四开'],[.9,'九一开']])+sg('who',cfg.who,[['mean','取平均'],['med','听多数'],['diffuse','扩散'],['flow','流匹配']])+`<div class="btns">${btn('go','再走一回',1)}</div>`,
+  ex:()=>sg('ex',cfg.ex,[[1,'走 1 个点就想'],[2,'2 个点'],[4,'4 个点'],[8,'8 个点']])+`<div class="btns">${btn('go','再走一回',1)}</div>`,
+  nine:()=>sg('who',cfg.who,[['mean','取平均'],['diffuse','从乱线擦']])+`<div class="btns">${btn('go','再走一回',1)}</div>`,
+  ky:()=>sg('ky',cfg.ky,[[0,'老地方'],[2,'挪 2 厘米'],[4,'挪 4 厘米'],[6,'挪 6 厘米']])+`<div class="btns">${btn('go','再走一回',1)}</div>`
+};
+const pass=v=>v<HITR?'撞':'绕开了',table=()=>({say:`<table><tr><th>怎么学的</th><th>200 回撞</th><th>左 / 右</th><th>想一次</th></tr>${['mean','med','diffuse','flow'].map(k=>{const [h,l]=tally(k,10);return `<tr${k===cfg.who?' class="on"':''}><td>${NAME[k]}</td><td>${h}</td><td>${side(k,l)}</td><td>${k in HOW?'200 毫秒':'一步'}</td></tr>`}).join('')}</table>`});
+const BD=['desk','demo','path'],STEPS=[
+ {t:'左绕还是右绕',on:[...BD,'draft'],cam:cam(one),code:['mean','step'],own:'go',m:'over',cfg:{who:'mean'},
+  d:'水壶挡在杯子前面。人来示范，有时从左边绕，有时从右边绕，都抓得到。可手臂要是把它们取个平均，就从正中间走过去，撞上水壶。这一层换个学法：给它一团乱线，让它一轮一轮地擦，擦到最后，每回都拿定主意走一边。',
+  f:()=>[{say:'取平均：走 200 回，撞 200 回'},{say:'擦 10 轮：走 200 回，一回没撞，左 101，右 99'}],fw:'从 ACT 换到扩散，再换到流匹配，换的就是这一件事：几种都对的时候，怎么挑定一种。'},
+ {t:'两种绕法都对',on:BD,cam:cam(one),code:['data'],own:'rec',m:'rec',cfg:{},
+  d:'请人录 40 条。水壶挡在正当中，他想往左就往左，想往右就往右，左右各 20 条，条条都抓到了杯子。一条路在这里就是 16 个数：从手臂跟前到杯子，隔一小段记一次，往左偏了几厘米；往右偏，就记成负的。',
+  f:()=>[{say:`左 ${lv(M.D.filter(d=>d[MID]>0).length)} 条，右 ${lv(M.D.filter(d=>d[MID]<0).length)} 条`},{say:`离水壶中心最近的 ${lv(F1(Math.min(...M.D.map(d=>gap(d)))))} 厘米，没有一条碰着`}],fw:'同一个画面，好几种做法都对，行话叫“多模态”。这里的“模态”说的是有好几个峰，和“又看图又听话”的那个多模态是两回事。'},
+ {t:'取个平均，撞上了',on:BD,cam:cam(one),code:['data','mean'],own:'go',m:'run',cfg:{who:'mean'},
+  d:'最省事的学法：每次只吐一条路，跟示范比，差得越少越好。差多少按平方算，最划算的答案就是平均。往左的偏出去 9 厘米，往右的也偏出去 9 厘米，加起来正好抵掉，剩下一条直线，从水壶身上穿过去。40 条示范里，没有一条是这么走的。',
+  f:()=>[`\\frac{20\\times 9 + 20\\times(-9)}{40} = ${NV.live(0,0)}`,{say:`平均出来的这条，离水壶中心只有 ${lv(F1(gap(M.mean)))} 厘米`}],fw:'第5层的毛病是没人教过。这回正好反过来：教得都对，是学的办法把它们搅在了一起。'},
+ {t:'误差怎么算，就听谁的',on:BD,cam:cam(one),code:['vote'],own:'p',inset:'loss',m:'run',cfg:{who:'med',p:.55},
+  d:'换个算法：差几厘米就是几厘米，不平方。这样最划算的答案，变成站在最中间的那个，也就是听人多的那边。左绕的一到 55%，它就整个倒向左边；按平方算的，要到 85% 才勉强绕得开。LeRobot 里的 ACT，用的正是不平方的这种。可要是真正五五开，谷底是一片平地，填哪个数都一样差，它还是悬。',
+  f:()=>[{say:`左绕占 ${lv(Math.round(cfg.p*100)+'%')}`},{say:`平方：离水壶 ${lv(F1(gap(M.mean)))} 厘米，${pass(gap(M.mean))}`},{say:`不平方：离水壶 ${lv(F1(gap(M.med)))} 厘米，${pass(gap(M.med))}`}],fw:'所以 ACT 碰到两种走法会不会撞，先看示范偏不偏心，别一上来就换模型。'},
+ {t:'故意添乱，让它猜',on:[...BD,'draft'],cam:cam(one),code:['mix'],own:'a',m:'mix',cfg:{a:.8},
+  d:'再换一种学法。拿一条示范，往里头添乱：原来的数留八成，混进六成随手抽的噪声。然后考它：看着这团乱线，猜原来是哪条路。乱得不厉害，一眼就认得出是左是右；全是乱的，它没有凭据，只好两边都押一点，猜在正当中。',
+  f:()=>{const b=Math.sqrt(1-cfg.a*cfg.a);return [`${F2(cfg.a)}\\times 0.4 + ${F2(b)}\\times(-1) = ${NV.live(cfg.a*.4-b,2)}`,`${F2(cfg.a)}^2+${F2(b)}^2 = 1`,{say:E.g===undefined?'':`水壶旁边那个数，它猜 ${lv(F1(E.g))} 厘米`}]},fw:'训练从头到尾就这一件事：随手挑一条示范，随手添点乱，让它猜。猜上几十万遍。'},
+ {t:'从一团乱线擦起',on:[...BD,'draft','fork'],cam:cam(two2),code:['noise','loop','guess','step'],own:'r',m:'run',cfg:{who:'diffuse',N:10},
+  d:'干活的时候手里没有示范，先抽 16 个随机数，就是一团乱线。让它猜原来是哪条，朝它猜的那条挪一点；再猜，再挪。头一轮它心里没数，猜的是正当中。可乱线总有一点点偏，偏的那边越看越像，猜得就越来越偏，几轮下来便倒向了一边。旁边这块板单看水壶旁边那个数，看它哪一轮拿定的主意。',
+  f:()=>{const T=E.T,r=T?(cfg.r>=0?cfg.r:Math.min(T.length-1,Math.floor(E.x||0))):0;return T?[{say:`第 ${lv(r)} 轮，水壶旁边那个数：草稿 ${lv(F1(U*T[r][0][MID]))}，它猜 ${lv(F1(U*T[r][1][MID]))}`}]:[]},fw:'手臂不会跟着草稿抖。这十轮全在脑子里，擦干净了才动。'},
+ {t:'想几轮才够',on:[...BD,'draft'],cam:cam(one),code:['N','loop','guess','step'],own:'N',inset:'curve',m:'run',cfg:{who:'diffuse',N:1},
+  d:'只想 1 轮，等于照它头一回猜的走，又回到正当中，撞 200 回。想 2 轮撞 65 回，4 轮就不撞了。那多想几轮总没坏处吧？可世界不等人。这里算它想一轮要 20 毫秒，100 轮就是 2 秒。这 2 秒里有人把水壶往左推开了 6 厘米，它想出来的还是老画面里的路，往左绕的全撞。',
+  f:()=>[`${cfg.N}\\times 20 = ${NV.live(20*cfg.N,0)}\\ \\text{毫秒}`,{say:`走 200 回，撞 ${lv(tally()[0])} 回`}],fw:'课里给的数是 8 到 16 轮。训练时分的那 100 级，干活时不用一级一级走。想着的时候手臂能不能接着动，第11层讲。'},
+ {t:'每个点往哪边挪',on:[...BD,'draft','fork','fan'],cam:cam(two2),code:['step'],own:'how',m:'run',cfg:{who:'flow',N:10},
+  d:'上面那套叫扩散。换一种问法，就叫流匹配：不问原来是哪条，只问每个点现在该往哪边挪、挪多快。16 个点，16 支箭头，照着挪一小步，再问。旁边放了 60 团乱线一起走：开头混成一片，走到半路分了岔，蓝的去左边，橙的去右边，没有一条停在当中。',
+  f:()=>[`x \\leftarrow x + \\frac{1}{N}\\,v`,{say:'v 就是那 16 支箭头'}],fw:'SmolVLA 用的就是流匹配，走 10 轮。它的钟是倒着走的：1 是全乱，0 是擦干净，正好和这里相反，看代码时别弄混。'},
+ {t:'换不换',on:[...BD,'draft'],cam:cam(one),code:['mean','vote','N'],own:'cmp',m:'run',cfg:{who:'med',p:.6},
+  d:'老老实实比一回：同一批示范，同一张桌子，各走 200 回。五五开的时候，取平均的、听多数的都撞，两种擦出来的几乎不撞，代价是每次多等 200 毫秒。换成六四开，听多数的也一回不撞，还不用等。所以先用简单的垫底，真看见它往两条路的当中走，再换。',
+  f:()=>[table()],fw:'三种学法的 loss 不能放在一起比：一个算厘米，一个算噪声，一个算箭头。要比，就比放手做成了几回。第9层讲怎么比才算数。'}
+];
+const EXPS={
+ dither:{no:1,step:5,t:'走一步，想一步',on:[...BD,'draft'],cam:cam(one),code:['N','loop'],own:'ex',m:'run',cfg:{who:'flow',ex:1,seed:503},
+  d:'既然它会挑边，那每走一个点就重新想一遍，岂不更稳？试试看：在离水壶还远的地方，它刚说往左，下一步又说往右，一条路上平均改一回主意。改成走 4 个点再想，主意就定住了，因为那时候已经偏出去一截，再想也还是这一边。',
+  f:()=>[{say:`<table><tr><th>走几个点想一次</th><th>平均改几回主意</th></tr>${[1,2,4,8].map(e=>`<tr${e===cfg.ex?' class="on"':''}><td>${e} 个</td><td>${F2(dith(e))}</td></tr>`).join('')}</table>`}],fw:'一次想一段、走几步再看，第6层专门讲。'},
+ nine:{no:2,step:7,t:'九比一',on:[...BD,'draft'],cam:cam(one),code:['mean','vote'],own:'nine',m:'run',cfg:{who:'diffuse',p:.9,seed:103},
+  d:'40 条里 36 条往左，只有 4 条往右。取平均，被多数拽过去，也绕开了。从乱线里擦的那个，200 回里 184 回往左，16 回往右：少的那一成，它也老老实实学到了手。要是那 4 条是录岔了的呢？它一样照学。',
+  f:()=>[{say:`走 200 回，撞 ${lv(tally()[0])} 回`},{say:`左 ${lv(tally()[1])}，右 ${lv(200-tally()[1])}`}],fw:'越会学各种样子的模型，越不能喂它脏东西。第4层讲哪些该删，哪些该留。'},
+ moved:{no:3,step:8,t:'水壶挪一挪',on:[...BD,'draft'],cam:cam(one),code:['data'],own:'ky',m:'run',cfg:{who:'diffuse',ky:4},
+  d:'水壶往左挪了 4 厘米，摆好了再让它想。200 回撞 101 回：往左的全撞了。换再会挑边的学法也没用，因为 40 条示范里水壶从来没动过，没人教过它挪了该怎么绕。水壶能拖，拖到哪儿都行。',
+  f:()=>[{say:`水壶挪开 ${lv(F1(Math.abs(cfg.ky)))} 厘米：200 回撞 ${lv(tally()[0])} 回`}],fw:'走两条路的毛病，换学法能治；没见过的毛病，只能回去补示范。先分清是哪一种。'}
+};
+X=AV.lesson({n:7,steps:STEPS,exps:EXPS,base:['desk'],delay:g=>({demo:.1,path:.2,draft:.2,fork:.1,fan:.4})[g]||0,groups:['desk','demo','path','draft','fork','fan'],build,draw,ui,code,two,own,inset,
+  enter(s){Object.assign(cfg,DEF,s.cfg);E.hist=[];E.Y=null;E.T=null;E.x=0;E.n=0;E.k=-1;E.g=undefined;E.shown=null;E.lr=-1;M=setOf();E.nx=s.m},
+  after(s){if(s.m==='rec')rec();else if(s.m==='mix'){E.m='mix'}else think({wait:.35})}});
+const DO={rec(){E.n=9;rec()},go(){if(X.is(0)){X.clear();over();return}cfg.seed++;X.clear();think()},other(){cfg.pick=cfg.pick<20?25:3}};
+M=setOf();X.start();
+
+/* ---------- 控件 ---------- */
+const redo=(keep)=>{M=setOf();if(!keep)E.hist=[];X.clear();if(!X.is(4)&&!X.is(1))think();X.refresh(true)};
+$('#own').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.do){DO[d.do]();X.refresh(true);return}cfg[d.k]=d.k==='who'?d.v:+d.v;redo()});
+$('#own').addEventListener('input',e=>{if(e.target.id==='xr'&&E.T){X.clear();cfg.r=+e.target.value;e.target.nextElementSibling.textContent=cfg.r;E.m='scrub';hidePath();rest();X.formulas()}});
+let tm=0;const slide=(id,f)=>$(id).addEventListener('input',e=>{f(+e.target.value);clearTimeout(tm);tm=setTimeout(()=>redo(),70);M=setOf();ui()});
+slide('#sP',v=>cfg.p=v/100);slide('#sN',v=>cfg.N=NS[v]);slide('#sK',v=>cfg.ky=v);
+const dump=()=>{const o=[],D=demos();for(const p of [.5,.55,.7,.85,.9]){const G=demos(p);o.push(...G.slice(0,3).flat(),...G.slice(-3).flat(),...mean(G),...median(G),...G.map(d=>gap(d)),gap(mean(G)),gap(median(G)))}
+  for(const how of [diffuse,flow]){for(const N of [1,2,4,10,20])o.push(...count(D,how,N,60));const T=[],Y=how(D,10,NV.rng(103),T);o.push(...Y,...T.flatMap(a=>[...a[0],...a[1]]))}
+  for(const ex of [1,2,4,8])for(let q=0;q<12;q++){const [Y,f]=replan(D,ex,500+q);o.push(...Y,f)}for(const N of [1,4,10,50])o.push(wait(D,diffuse,N,60),wait(D,flow,N,60));return o};
+window.L7={path,demos,gap,mean,median,guess,diffuse,flow,count,wait,replan,tally,dump,cfg,E,X,get M(){return M}};
+}
+</script>
+</body>
+</html>

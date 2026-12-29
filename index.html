@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>从一只杯子到具身 Agent</title>
+<meta name="description" content="一套能动手玩的具身智能入门课。一条桌面机械臂、一只纸杯、一个挡路的水壶，每一层只回答一个问题，从三行代码走到听得懂话、停得住手的具身 Agent。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=JetBrains+Mono:wght@400&family=Noto+Sans+SC:wght@400;600;900&family=Sofia+Sans+Condensed:wght@800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="nnviz/nnviz.css">
+<link rel="stylesheet" href="armviz/armviz.css">
+<style>
+html{scroll-behavior:smooth}
+.hero{position:relative;border-bottom:1px solid var(--bd)}
+.hero .stage{height:clamp(520px,86vh,860px);border:0;border-radius:0}
+@media(min-width:720px){.hero .load{padding-left:46%}}
+.ttl{position:absolute;z-index:2;left:max(5vw,16px,env(safe-area-inset-left,0px),calc((100vw - 1240px)/2));top:clamp(22px,4.4vw,60px);pointer-events:none}
+.ttl h1{font:900 clamp(34px,4.7vw,66px)/1.12 "Noto Sans SC",sans-serif;letter-spacing:-.02em;margin:0 0 12px;color:var(--ice)}
+.ttl p{margin:0;font-size:clamp(16px,1.35vw,19px);color:var(--mute)}
+.live{position:absolute;z-index:2;left:max(5vw,16px,env(safe-area-inset-left,0px),calc((100vw - 1240px)/2));bottom:clamp(20px,3.4vw,44px);width:min(430px,38vw);background:rgba(8,13,25,.86);border:1px solid var(--bd);border-radius:14px;padding:16px 18px 18px}
+.live ol{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:2px}
+.live li{border-left:3px solid transparent;margin-left:-18px;padding:5px 0 5px 15px;transition:border-color .15s}
+.live code{display:block;font:15px/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,"Noto Sans SC",monospace;color:#CBD5E1;background:none;padding:0}
+.live code i{font-style:normal;font-weight:600;color:var(--c)}
+.live span{display:block;font-size:13.5px;line-height:1.5;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live li.on{border-color:var(--c)}
+.live li.on code{color:var(--ice)}
+.live .btns{display:flex;flex-wrap:wrap;gap:8px}
+.live button{font-size:14px;padding:0 14px;background:rgba(8,13,25,.6)}
+.live button.on{border-color:var(--acc);color:var(--acc)}
+.down{position:absolute;z-index:2;right:max(5vw,16px,env(safe-area-inset-right,0px),calc((100vw - 1240px)/2));bottom:clamp(20px,3.4vw,44px);color:var(--mute);text-decoration:none;font-size:15px;min-height:44px;display:inline-flex;align-items:center}
+.down:hover{color:var(--ink)}
+.go .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:clamp(28px,5vw,80px);align-items:center}
+.go,.list,.foot{padding-block:clamp(36px,5vw,72px)}
+.go h2,.list h2{font:900 clamp(26px,3vw,38px)/1.2 "Noto Sans SC",sans-serif;margin:0 0 16px;letter-spacing:-.01em}
+.lead{color:var(--mute);font-size:17px;line-height:1.75;max-width:36em;margin:0 0 14px}
+.lead b{color:var(--ink);font-weight:600}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:10px;border:1px solid var(--bd2);text-decoration:none;font-weight:600;color:var(--ink)}
+.btn:hover{border-color:var(--mute)}
+.btn.p{background:var(--acc);color:#04120D;border-color:var(--acc)}
+#map{width:100%;height:auto;display:block;overflow:visible}
+#map text{font:600 14px "Noto Sans SC",sans-serif}
+#map a:hover rect{fill:rgba(255,255,255,.045)}
+.list{background:var(--band);border-top:1px solid var(--bd);border-bottom:1px solid var(--bd)}
+.list h3{margin:28px 0 10px;font:600 14px/1.6 "Noto Sans SC",sans-serif;letter-spacing:.06em;color:var(--mute)}
+.note{color:var(--mute);max-width:72ch;margin:0 0 8px}
+.rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.row{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:16px;align-items:center;padding:15px 18px;border:1px solid var(--bd);border-radius:12px;text-decoration:none;color:inherit;background:rgba(255,255,255,.015)}
+a.row{border-color:color-mix(in srgb,var(--c) 45%,var(--bd))}
+a.row:hover{border-color:var(--c)}
+.n{font:800 24px/1 "Sofia Sans Condensed","Noto Sans SC",sans-serif;color:var(--c);white-space:nowrap}
+.soon .n{color:#64748B}
+.t{font-weight:600;font-size:17px}
+.soon .t{color:var(--mute)}
+.d{color:var(--mute);font-size:15px}
+.soon .d{color:#8391A7}
+.d em{display:block;font-style:normal;font-size:14px;color:#7C8BA3}
+.foot p{margin:0 0 10px;max-width:80ch;color:var(--mute);font-size:15px}
+.foot a{color:var(--ink)}
+@media(max-width:1100px){.live{width:min(400px,46vw)}}
+@media(max-width:860px){.go .in,.rows{grid-template-columns:minmax(0,1fr)}#map{max-width:440px}}
+@media(max-width:719px){
+  .hero .stage{height:clamp(330px,54vh,480px)}
+  .ttl{position:static;padding:26px max(5vw,16px) 6px}
+  .ttl h1{margin-bottom:6px}
+  .live{position:static;width:auto;margin:14px max(5vw,16px) 26px}
+  .live span{white-space:normal}
+  .down{display:none}
+  .row{grid-template-columns:3.8em minmax(0,1fr);gap:12px;padding:13px 14px}.n{font-size:20px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<section class="hero" aria-label="开场：一条机械臂在抓杯子">
+  <div class="ttl"><h1>从一只杯子<br>到具身 Agent</h1><p>能动手玩的具身智能入门课</p></div>
+  <div class="stage" id="stage"><div class="load" id="load">正在搭桌子…</div></div>
+  <div class="live">
+    <ol>
+      <li id="l1" style="--c:#A78BFA"><code>o = <i>看</i>()</code><span id="c1">画面，加上六个关节各在几度</span></li>
+      <li id="l2" style="--c:#00F2A9"><code>a = <i>想</i>(o)</code><span id="c2">接下来六个关节各去几度</span></li>
+      <li id="l3" style="--c:#F0F9FF"><code><i>做</i>(a)</code><span id="c3">手臂动了，回到第一行</span></li>
+    </ol>
+    <div class="btns"><button type="button" id="bEye">让它闭上眼</button><button type="button" id="bMat">换成它看到的</button></div>
+  </div>
+  <a class="down" href="#course">往下看这门课 ↓</a>
+</section>
+
+<section class="band go" id="course"><div class="in">
+  <div>
+    <h2>整门课，三行代码，一个圈</h2>
+    <p class="lead">看一眼，想好接下来怎么动，动一下，再回到第一行。上面那条手臂一秒转一圈半，真的机器一秒转三十圈。把杯子拖走，它照样追得上，因为它一直在看；让它闭上眼再拖，它就抓个空。</p>
+    <p class="lead">难的都藏在这三行里：看见的是不是真的，几种走法都对的时候选哪种，走偏了会不会拐回来，叫停停不停得住。<b>每一层只回答一个问题，只多一两个零件</b>，画面能转、能拖、能弄坏，数和代码跟着一起变。</p>
+    <div class="cta">
+      <a class="btn p" href="layer0-loop.html">从第0层开始</a>
+      <a class="btn" href="plan.html">教学方案</a>
+    </div>
+  </div>
+  <svg id="map" viewBox="0 0 440 390" role="img" aria-label="路线图：十四层和一个汇总层，各自盯着看、想、做里的哪几行"></svg>
+</div></section>
+
+<section class="band list"><div class="in">
+  <h2>路线</h2>
+  <p class="note">带颜色的已经做好，能点进去；灰的还在方案里。每一层最后一行，是对应极客时间 Leo《具身智能从原理到真机实战》的第几讲。</p>
+  <div id="rows"></div>
+</div></section>
+
+<section class="band foot"><div class="in">
+  <p>不需要基础，每一页自己讲完整。内容范围参照 Leo 的《具身智能从原理到真机实战》（极客时间，26 讲），讲法、画面和代码是重新写的，有几个数沿用了课里的例子，没上过那门课也能看。</p>
+  <p>手臂是 SO-101 的真尺寸，量自官方图纸 <a href="https://github.com/TheRobotStudio/SO-ARM100">SO-ARM100</a>（Apache-2.0）。几处默认设置查的是 <a href="https://github.com/huggingface/lerobot">LeRobot</a> 的源码。页面里的数都和 Python 参考实现对过。</p>
+  <p>同一套风格的另外几门：<a href="https://wuliubao.github.io/kxb-to-transformer/">从 y = kx + b 到 Transformer</a>、<a href="https://wuliubao.github.io/bandit-to-rlhf/">从多臂老虎机到 RLHF</a>、<a href="https://wuliubao.github.io/coin-to-graph/">从一枚硬币到概率图</a>。</p>
+</div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="nnviz/nnviz.js"></script>
+<script src="mvworld/mvworld.js"></script>
+<script src="pleintoon/pleintoon.js"></script>
+<script src="wireframe/wireframe.js"></script>
+<script src="matrix/matrix-code.js"></script>
+<script src="armviz/lesson.js"></script>
+<script src="armviz/armviz.js"></script>
+<script src="armviz/route.js"></script>
+<script>
+{
+'use strict';
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- 路线：名单和那张图 ---------- */
+$('#rows').innerHTML=[...ROUTE,{h:'支线：可以穿插着做',c:'#F5B94A',items:BRANCH}].map(g=>`<h3>${esc(g.h)}</h3><div class="rows">`+g.items.map(i=>{
+  const n=typeof i.n==='number'?`第${i.n}层`:i.n,b=`<span class="n">${n}</span><span><span class="t">${esc(i.t)}</span><br><span class="d">${esc(i.q)}<em>${esc(i.d)}</em><em>${esc(i.l)}</em></span></span>`;
+  return i.href?`<a class="row" href="${i.href}" style="--c:${g.c}">${b}</a>`:`<div class="row soon">${b}</div>`}).join('')+'</div>').join('');
+{ // 哪一层盯着三行里的哪几行
+  const on={0:[0,1,2],1:[1,2],2:[2],3:[0],4:[1],5:[0,1],6:[1,2],7:[1],8:[0,1],9:[0,1,2],10:[0,1,2],11:[0,2],12:[0,2],13:[1]},X=[300,352,404],Y0=52,DY=23,C=['#A78BFA','#00F2A9','#E2E8F0'],all=ROUTE.flatMap(g=>g.items.map(i=>({...i,c:g.c})));
+  let s=['看','想','做'].map((t,i)=>`<text x="${X[i]}" y="22" text-anchor="middle" fill="${C[i]}" style="font-size:16px;font-weight:900">${t}</text><line x1="${X[i]}" x2="${X[i]}" y1="34" y2="${Y0+14*DY+8}" stroke="#1E293B" stroke-width="2"/>`).join('');
+  all.forEach((i,k)=>{const y=Y0+k*DY,a=on[i.n]||[0,1,2],live=!!i.href,lab=typeof i.n==='number'?`${i.n}　${i.t}`:`汇总　${i.t}`;let q=`<rect x="0" y="${y-DY/2}" width="440" height="${DY}" fill="transparent"/><text x="262" y="${y+4.5}" text-anchor="end" fill="${live?'#F0F9FF':'#8391A7'}">${esc(lab)}</text>`;
+    if(a.length>1)q+=`<line x1="${X[a[0]]}" x2="${X[a[a.length-1]]}" y1="${y}" y2="${y}" stroke="${live?i.c:'#334155'}" stroke-width="3" stroke-opacity=".7"/>`;
+    a.forEach(j=>q+=`<circle cx="${X[j]}" cy="${y}" r="6.5" fill="${live?C[j]:'#0A1222'}" stroke="${live?C[j]:'#475569'}" stroke-width="1.6"/>`);
+    s+=live?`<a href="${i.href}" aria-label="第${i.n}层 ${esc(i.t)}">${q}</a>`:`<g>${q}</g>`});
+  $('#map').innerHTML=s;
+}
+
+/* ---------- 开场：一条手臂，一只杯子。杯子能拖 ---------- */
+const {V3,clamp}=AV,RM=NV.RM,wrap=$('#stage'),small=()=>wrap.clientWidth<720,touch=matchMedia('(pointer:coarse)').matches;
+let S,A,G,C,K,cam,inBox=false,eye=true,look=null,ph='reach',pt=0,P=[22,0,13],T=[24,0,13],g=45,gT=60,cyc=0,line=-1,drag=null,held=false,wait=0,miss=0,code=null,mat=false,spot=[25,4];
+const BOX=[14,21],EYE=small()?V3(2.7,4.3,-.5):V3(4.7,3.7,.4),rnd=NV.rng(11),rad=(x,y)=>Math.hypot(x-3.9,y),pitch=(x,y)=>-78+30*clamp((rad(x,y)-13)/18,0,1),hi=(x,y)=>clamp(9.6+(rad(x,y)-13.5)*1.6,9.6,13),ik=(p,j)=>AV.ik(p[0],p[1],p[2],pitch(p[0],p[1]),{grip:true,g:j});
+// 手臂够得着的一圈：拖到外头就贴着边
+const keep=(x,y)=>{const R=clamp(rad(x,y),13.8,31),a=clamp(Math.atan2(y,x-3.9),-1.75,1.75);let q=[clamp(3.9+R*Math.cos(a),-6,37),clamp(R*Math.sin(a),-17.5,27)];if(Math.abs(q[0]-BOX[0])<10.6&&Math.abs(q[1]-BOX[1])<10.6)q=Math.abs(x-BOX[0])<6.5&&Math.abs(y-BOX[1])<6.5?[BOX[0],BOX[1],.7]:[BOX[0]+10.6*(q[0]>=BOX[0]?1:-1),q[1]];return q};
+const okSpot=(x,y)=>{const R=Math.hypot(x-3.9,y);return x>6&&R>13.5&&R<31&&!(Math.abs(x-BOX[0])<11&&Math.abs(y-BOX[1])<11)};
+const go=(p,w=0)=>{ph=p;pt=NV.clock();wait=w};
+function build(){
+  MV.theme('dusk');S=NV.stage(wrap,{floor:-2.8,maxParticles:60});MV.view(S,'raised',{fov:28});S.controls.enableZoom=false;S.controls.enablePan=false;if(touch){S.controls.enabled=false;S.renderer.domElement.style.touchAction='pan-y'}
+  AV.desk(S,{group:'a',x0:-10,x1:40,y0:-20,y1:30,marks:false});A=AV.arm(S,{group:'a'});G=AV.arm(S,{group:'g',ghost:true,width:1.15});G.g.children.forEach(m=>{if(m.isMesh)m.visible=false});C=AV.cup(S,{group:'a',p:[spot[0],spot[1],0]});K=AV.crate(S,{group:'a',p:BOX,w:14,d:14,h:5});
+  cam=AV.cam(S,{group:'a',cone:'see',at:EYE,to:V3(2.2,0,-.5),hw:1.55,hd:1.9});cam.g.scale.setScalar(1.5);L.cup=S.label('拖我',[0,0,0],{group:'a',cls:'ac'});L.eye=S.label('看',EYE.clone().add(V3(0,.42,0)),{group:'see',cls:'see'});L.plan=S.label('想',[0,0,0],{group:'g',cls:'yes'});
+  S.show('a',true,-1);S.show('g',true,-1);S.show('see',true,-1);
+  const box=AV.b3(-1.1,4.15,-.3,2.9,-3.1,2.12);S.refit=()=>AV.fit(S,[box],AV.dir(.32,.92,1),small()?{l:.02,r:.02,t:.03,b:.05}:{l:wrap.clientWidth>1100?.32:.2,r:.03,t:.03,b:.06});S.fly(S.refit(),0);S.onFrame(tick);
+}
+const L={};
+const at=e=>{const p=AV.on(S,e,4);return p};
+const near=e=>{if(held)return false;const r=wrap.getBoundingClientRect(),v=C.g.position.clone().add(V3(0,.4,0)).project(S.camera);return Math.hypot((v.x+1)/2*r.width-(e.clientX-r.left),(1-v.y)/2*r.height-(e.clientY-r.top))<(touch?58:46)};
+const down=new Set();
+function hook(){
+  const el=S.renderer.domElement;
+  el.addEventListener('touchstart',e=>{if(near(e.touches[0]))e.preventDefault()},{passive:false});
+  wrap.addEventListener('pointerdown',e=>{if(e.target!==el||!near(e))return;drag=true;S.controls.enabled=false;S.moved=S.moved||false;if(el.setPointerCapture)try{el.setPointerCapture(e.pointerId)}catch(_){}el.style.cursor='grabbing'},true);
+  wrap.addEventListener('pointermove',e=>{if(drag){const p=at(e);if(p){const q=keep(p[0],p[1]);inBox=q.length>2;spot=[q[0],q[1]];C.put(q[0],q[1],q[2]||0);if(!['reach','grab'].includes(ph))go('reach')}}else if(e.target===el&&!e.buttons)el.style.cursor=near(e)?'grab':''},true);
+  const up=()=>{if(!drag)return;drag=null;if(inBox){inBox=false;go('rise')}S.controls.enabled=!touch;el.style.cursor=''};addEventListener('pointerup',up);addEventListener('pointercancel',up);
+}
+const dist=()=>Math.hypot(P[0]-C.p[0],P[1]-C.p[1]);
+// 每 0.6 秒转一圈：看一眼，想好去哪，走一截
+const PER=.66;
+function plan(){
+  const c=eye||!look?[C.p[0],C.p[1]]:look;if(eye||!look)look=[C.p[0],C.p[1]];
+  if(ph==='reach'){const d=Math.hypot(P[0]-c[0],P[1]-c[1]);T=[c[0],c[1],d<1.4&&!inBox?4.6:hi(c[0],c[1])];gT=60;if(d<.5&&P[2]<5.2&&!drag)go('grab')}
+  else if(ph==='out'){T=[BOX[0],BOX[1],Math.hypot(P[0]-BOX[0],P[1]-BOX[1])<1?5.3:13];gT=60;if(P[2]<5.9)go('grab2')}
+}
+function tick(now,dt){
+  dt=Math.min(dt||.016,.05);const t=now-pt,k=1-Math.exp(-dt*(eye?3.6:3.2)),c=(now-cyc)/PER;
+  if(c>=1){cyc=now;plan();line=-1}const ln=RM?0:Math.min(2,Math.floor(((now-cyc)/PER)*3));if(ln!==line){line=ln;show()}
+  if(ph==='grab'||ph==='grab2'){gT=38;if(t>.45&&!held){const m=[C.p[0]-P[0],C.p[1]-P[1]];if(Math.hypot(...m)<1.8||ph==='grab2'){held=true;A.hold(C);miss=0;go(ph==='grab'?'lift':'lift2')}else{miss=now;go('empty')}}}
+  else if(ph==='empty'){T=[P[0],P[1],hi(P[0],P[1])];if(t>1.5){look=null;go('home')}}
+  else if(ph==='lift'){T=[T[0],T[1],hi(T[0],T[1])];if(P[2]>T[2]-.8)go('carry')}
+  else if(ph==='carry'){T=[BOX[0],BOX[1],14];if(Math.hypot(P[0]-BOX[0],P[1]-BOX[1])<.4)go('put')}
+  else if(ph==='put'){T=[BOX[0],BOX[1],5.35];if(P[2]<5.7&&t>.4)go('let')}
+  else if(ph==='let'||ph==='let2'){gT=60;if(held&&t>.2){held=false;A.drop();C.put(C.p[0],C.p[1],ph==='let'?.7:0)}if(t>.5)go(ph==='let'?'rise':'home')}
+  else if(ph==='rise'){T=[BOX[0],BOX[1],14];if(t>1.6)go('out')}
+  else if(ph==='lift2'){T=[BOX[0],BOX[1],14];if(P[2]>13){let a,b;do{a=9+24*rnd();b=-17+31*rnd()}while(!okSpot(a,b));spot=[a,b];go('move')}}
+  else if(ph==='move'){T=[...spot,hi(...spot)];if(Math.hypot(P[0]-spot[0],P[1]-spot[1])<.4)go('down')}
+  else if(ph==='down'){T=[...spot,4.7];if(P[2]<4.95&&t>.4)go('let2')}
+  else if(ph==='home'){T=[23,0,13];gT=45;if(t>1.3){look=null;go('reach')}}
+  const j=ph==='grab'||ph==='grab2'?1-Math.exp(-dt*9):1-Math.exp(-dt*7);g+=(gT-g)*j;
+  if(ph==='grab'&&!held){const q=AV.smooth(t/.45)*.12;if(dist()<1.8)C.put(C.p[0]+(P[0]-C.p[0])*q,C.p[1]+(P[1]-C.p[1])*q,0)}
+  P=P.map((v,i)=>v+(T[i]-v)*(ph==='reach'&&i<2?k:1-Math.exp(-dt*4.4)));A.set(ik(P,g));G.set(ik(T,gT));
+  const far=Math.hypot(T[0]-P[0],T[1]-P[1],T[2]-P[2]);S.show('g',far>1.4,-1);const e=A.mid();L.plan.p.copy(AV.w(...T)).add(V3(0,1.1,0));
+  L.cup.p.copy(C.top());const s=now-miss<2.6?'抓空了':drag?'':held?'':C.p[2]>.3?'':'拖我',cl='lb '+(s==='抓空了'?'bad':'ac');if(L.cup.el.textContent!==s)L.cup.el.textContent=s;if(L.cup.el.className!==cl)L.cup.el.className=cl;
+  if(!S.moved&&!RM&&!S.tw&&S.refit){const f=S._f||(S._f=[0,null]);if(f[0]!==S.W+S.H){f[0]=S.W+S.H;f[1]=S.refit()}const a=.09*Math.sin(now*.22),d=f[1].p.clone().sub(f[1].t),x=d.x*Math.cos(a)+d.z*Math.sin(a),z=-d.x*Math.sin(a)+d.z*Math.cos(a);S.camera.position.set(f[1].t.x+x,f[1].p.y,f[1].t.z+z);S.controls.target.copy(f[1].t)}
+}
+const say={reach:()=>`离杯子还有 ${NV.fmt(dist(),1)} 厘米`,grab:()=>'合上夹爪',grab2:()=>'合上夹爪',lift:()=>'夹住了，抬起来',carry:()=>'送去盒子那边',put:()=>'往下放',let:()=>'松开',rise:()=>'放进盒子了',out:()=>'再拿出来',lift2:()=>'夹住了，抬起来',move:()=>'换个地方放',down:()=>'往下放',let2:()=>'松开',home:()=>'回到上面，重来一回',empty:()=>'夹了个空'};
+function show(){
+  const p=look&&!eye?look:[C.p[0],C.p[1]],q=ik(T,gT),n=v=>(v<0?'−':'')+Math.abs(Math.round(v));
+  $('#c1').textContent=eye?`杯子在前 ${NV.fmt(p[0],1)}、${p[1]>=0?'左':'右'} ${NV.fmt(Math.abs(p[1]),1)} 厘米`:look?`闭着眼，还记着前 ${NV.fmt(p[0],1)}、${p[1]>=0?'左':'右'} ${NV.fmt(Math.abs(p[1]),1)}`:'只看一眼，就闭上';
+  $('#c2').textContent=`六个关节去 ${q.map(n).join('  ')}`;$('#c3').textContent=(say[ph]||(()=>''))();
+  [1,2,3].forEach(i=>$('#l'+i).classList.toggle('on',!RM&&line===i-1));S.show('see',eye,-1);
+}
+try{if(window.THREE&&THREE.OrbitControls){build();hook();show();$('#load').remove()}}catch(e){console.error(e);S=null}
+if(!S){$('#load').textContent='3D 画面没加载出来。下面的课照样能看。'}
+$('#bEye').addEventListener('click',()=>{eye=!eye;look=null;$('#bEye').textContent=eye?'让它闭上眼':'让它睁开眼';$('#bEye').classList.toggle('on',!eye);if(S){if(!held&&!['rise','out','let'].includes(ph))go('home');show()}});
+$('#bMat').addEventListener('click',()=>{if(!S||!window.MatrixCode)return;mat=!mat;$('#bMat').textContent=mat?'换回人看到的':'换成它看到的';$('#bMat').classList.toggle('on',mat);
+  if(!code){code=MatrixCode.stage(S,{mode:'all',size:small()?6:6.6,colors:'ice',chars:'0123456789.-',mirror:false,glow:.8,speed:RM?0:1,amount:0});}
+  code.to(mat?1:0)});
+window.HOME={go,C,A,keep,get P(){return P},get ph(){return ph},get S(){return S},get code(){return code},put(x,y){spot=[x,y];C.put(x,y,0)}};
+}
+</script>
+</body>
+</html>

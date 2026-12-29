@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>具身智能 第0层 一个圈</title>
+<meta name="description" content="把杯子放进盒子，闭着眼照念一串角度，杯子挪开 5 厘米就抓空了。看一眼、想一想、走一点，再看一眼：整门课都从这个圈出发。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=JetBrains+Mono:wght@400&family=Noto+Sans+SC:wght@400;600;900&family=Sofia+Sans+Condensed:wght@800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="nnviz/nnviz.css">
+<link rel="stylesheet" href="armviz/armviz.css">
+<style>@media(max-width:600px){.inset{left:auto;right:8px;top:auto;bottom:8px}}</style>
+</head>
+<body>
+<header class="band"><div class="in">
+<h1>第0层：一个圈</h1>
+<p>把杯子放进盒子，谁都觉得闭着眼就能做。真闭上眼，杯子挪开 5 厘米，手里就是空的。这一层只讲一件事：看一眼，想一想，动一点，再看一眼。整门课都是这个圈，后面每一层，换掉圈里的一段，或者故意把它弄坏。</p>
+</div></header>
+
+<section class="band main"><div class="in">
+<div class="viz">
+  <div class="stage" id="stage"><div class="load" id="load">正在加载 3D 视图…</div><div class="inset" id="inset" hidden><p id="insetT"></p><svg id="insetSvg" viewBox="0 0 280 130" role="img" aria-label="小图"></svg></div></div>
+  <div class="bar">
+    <button type="button" id="prev">← 上一步</button>
+    <button type="button" id="play" class="pri">播放讲解</button>
+    <button type="button" id="next">下一步 →</button>
+    <button type="button" id="ov">总览</button>
+    <div class="dots" id="dots"></div>
+  </div>
+  <p class="key"><i style="background:#A78BFA"></i>紫是看见的：紫圈是它以为杯子在哪。<i style="background:#00F2A9"></i>薄荷绿是机器打算的、正在做的：箭头是这一圈要走的路，小绿圈是夹爪正下方。<i style="background:#F0F9FF"></i>白是真的。桌上一格 5 厘米。第 3、4、5 步的杯子能拖。拖空白处转镜头，滚轮缩放。</p>
+  <div class="ctrl">
+    <div class="rd"><div class="big"><span id="n1">还差</span><output id="r1">—</output></div><div><span>第几圈</span><output id="r2">—</output></div><div><span>每圈走</span><output id="r3">—</output></div><div><span id="n4">够不够下手</span><output id="r4">—</output></div></div>
+    <div>
+      <label class="row" for="sK"><span>每圈走几成</span><input type="range" id="sK" min="2" max="220" step="1" value="30" aria-label="剩下的路，每圈走百分之几"><output id="vK">—</output></label>
+      <label class="row" for="sL"><span>晚几圈看到</span><input type="range" id="sL" min="0" max="30" step="1" value="0" aria-label="看到的是几圈以前的画面"><output id="vL">—</output></label>
+    </div>
+    <div>
+      <label class="row" for="sS"><span>看得多晃</span><input type="range" id="sS" min="0" max="40" step="1" value="0" aria-label="看一眼，横竖各晃几厘米"><output id="vS">—</output></label>
+      <label class="row" for="sE"><span>隔几圈看</span><input type="range" id="sE" min="1" max="20" step="1" value="1" aria-label="隔几圈才看一眼"><output id="vE">—</output></label>
+      <div class="btns"><button type="button" class="pri" id="bReset">放回原样</button></div>
+      <p class="status" id="status"></p>
+    </div>
+  </div>
+  <div class="code">
+    <div class="ch"><b>代码</b><span>最上面三行是整门课的底子，亮着的是这一层盯着的。下面的 Python 复制出去就能跑，高亮的是这一步对应的行，绿色注释是现在算出来的数</span><button type="button" id="copy">复制</button></div>
+    <div class="two" id="two"></div>
+    <pre id="code" aria-label="看、想、做一圈一圈走的 Python 代码"></pre>
+  </div>
+</div>
+<aside class="panel">
+  <div class="cnt" id="cnt">总览</div>
+  <h2 id="st">全程总览</h2>
+  <p id="sd"></p>
+  <div class="fx" id="sf"></div>
+  <div class="own" id="own" hidden></div>
+  <p class="fw" id="fw"></p>
+</aside>
+</div></section>
+
+<section class="band flow"><div class="in">
+<div class="cols2">
+<div>
+  <h2>三个小实验</h2>
+  <ol class="tries">
+    <li><span><b>有人推一把</b>走到一半，杯子被推开 8.5 厘米。睁着眼的追得回来，闭着眼的不知道出了事。</span><button type="button" data-try="bump">设好这个场景</button></li>
+    <li><span><b>追一条传送带</b>杯子一直往前走，手臂一直追，总差那么一点。差多少，一个除法就算得出来。</span><button type="button" data-try="belt">设好这个场景</button></li>
+    <li><span><b>隔几圈才睁一次眼</b>看一眼，闭着眼走十圈再看。平时一点不差，出了岔子就晚知道。</span><button type="button" data-try="blink">设好这个场景</button></li>
+  </ol>
+  <p class="note">看得多晃、杯子怎么挪，都用固定的随机数，刷新以后还是同一局。一圈算三十分之一秒，和 LeRobot 默认的 30 赫兹一样。偏出 2 厘米算抓空，是这一页自己定的：夹爪张开约 10.5 厘米，杯子在夹的那个高度粗 5.9 厘米，一边留 2.3 厘米，再扣一点余量。</p>
+</div>
+<div>
+  <h2>这些零件后面去哪了</h2>
+  <div class="parts">
+    <div><b>看</b><span>第3层打开一帧，看画面、关节、动作怎么对齐；错开半拍会怎样。</span></div>
+    <div><b>想：走几成</b><span>第4层起不再由人定，从示范里学。第5层看它为什么学不会往回走。</span></div>
+    <div><b>做</b><span>第2层跟着一个数走到底：模型吐出的 −0.2，怎么变成电机的 1968。</span></div>
+    <div><b>晚几圈</b><span>第6层一次想一段，把等的时间盖过去；第11层画面太旧就不许动。</span></div>
+    <div><b>算不算做成</b><span>第9层拿它数成功率，再说清楚十回够不够。</span></div>
+  </div>
+</div>
+</div>
+<div class="wrong">
+  <h2>容易想错的地方</h2>
+  <div class="g">
+    <div><b>看得越准越好，别的不要紧</b>看得准、看得晚，照样冲过头。第 7 步里眼睛一点不晃，晚 10 圈就追不上了。</div>
+    <div><b>走得越大步，到得越快</b>当场看得到的时候是这样，一步就到。只要晚 3 圈，最快的走法就变成每圈 10.5%，再大反而更慢。</div>
+    <div><b>大模型更聪明，让它直接管关节</b>一秒想一次，稳稳追上一只 18 厘米外的杯子要 3.5 秒；当场看到的笨办法只要 0.23 秒。聪明的该去定“拿哪只、放哪儿”。</div>
+    <div><b>闭着眼就一定不行</b>东西钉死在一个地方，照着念最快也最稳。睁眼是为了对付会变的东西。</div>
+    <div><b>晚看到就没救了</b>手臂要是记得这几圈自己走了多少，把它从旧画面里扣掉，就敢走大步。真机也这么做，不过杯子自己动了，它还是不知道。</div>
+  </div>
+</div>
+<div class="route">
+  <h2>整条路线</h2>
+  <p>从一只杯子开始，到一个听得懂话、停得住手的具身 Agent 结束。每一层只回答一个问题，只多一两个零件；支线可以穿插着看。后面写的讲次，指极客时间 Leo 的《具身智能从原理到真机实战》。</p>
+  <div class="crs" id="route"></div>
+</div>
+</div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="nnviz/nnviz.js"></script>
+<script src="mvworld/mvworld.js"></script>
+<script src="pleintoon/pleintoon.js"></script>
+<script src="wireframe/wireframe.js"></script>
+<script src="armviz/lesson.js"></script>
+<script src="armviz/armviz.js"></script>
+<script src="armviz/route.js"></script>
+<script>
+{
+'use strict';
+const $=s=>document.querySelector(s),{V3,clamp,w}=AV,F1=v=>NV.fmt(v,1),F2=v=>NV.fmt(v,2);
+
+/* ---------- 算：和 ref/layer0.py 逐行对着写 ---------- */
+const TOL=2,START=[16,10],CUP=[24,-6],PX=AV.GEO.px,R0=13.5,R1=32,BOX=[11,21];
+const reach=g=>{const dx=g[0]-PX,R=Math.hypot(dx,g[1]),k=Math.min(Math.max(R,R0),R1)/Math.max(R,1e-9);return [PX+dx*k,g[1]*k]};
+const fresh=o=>({r:NV.rng(o.seed||1),G:[(o.start||START).slice()],C:[(o.cup||CUP).slice()],S:[],left:null,i:0});
+const lap=(E,o)=>{                                                            // 一圈：看、想、做
+  const t=E.i,k=o.k,s=o.s||0,ev=o.every||1;
+  if(t%ev===0){const q=Math.max(0,t-(o.late||0));E.left=[0,1].map(i=>E.C[q][i]-E.G[q][i]+(s?s*NV.gauss(E.r):0))}      // 看
+  E.S.push(E.left.slice());const st=E.left.map(v=>k*v);                                                                  // 想
+  E.G.push(reach([E.G[t][0]+st[0],E.G[t][1]+st[1]]));if(ev>1)E.left=E.left.map((v,i)=>v-st[i]);                          // 做
+  const c=E.C[t].slice();c[1]+=o.belt||0;if(o.bump&&t+1===o.bump[0]){c[0]+=o.bump[1];c[1]+=o.bump[2]}E.C.push(c);E.i++;return E;
+};
+const loop=(T,k,o={})=>{const E=fresh(o);for(let i=0;i<T;i++)lap(E,{...o,k});return E};
+const err=(g,c)=>Math.hypot(g[0]-c[0],g[1]-c[1]),hit=sd=>1-Math.exp(-TOL*TOL/(2*sd*sd)),steady=k=>Math.sqrt(k/(2-k));
+const kmax=d=>2*Math.sin(Math.PI/(2*(2*d+1))),kbest=d=>d?d**d/(d+1)**(d+1):1;
+const once=(q,s)=>{const r=NV.rng(1000+q);return [s*NV.gauss(r),s*NV.gauss(r)]},many=(q,s,k)=>{const E=loop(40,k,{s,seed:50000+q});return [E.G[40][0]-E.C[40][0],E.G[40][1]-E.C[40][1]]};
+
+/* ---------- 设置和正在放的动画 ---------- */
+const DEF={k:.3,s:0,late:0,every:1,belt:0,bump:null,cup:CUP,start:START,T:16,seed:1,blind:false,auto:true};
+const cfg={...DEF},E={m:'',live:null,u:0,t0:0,lap:.5,keys:null,ev:-1,say:'',res:'',grab:0};let CL=null,X;
+const pol=(x,y)=>{const dx=x-PX;return [Math.hypot(dx,y),Math.atan2(y,dx)]},crt=(R,a)=>[PX+R*Math.cos(a),R*Math.sin(a)];
+const sim=o=>({k:cfg.k,s:cfg.s,late:cfg.late,every:cfg.every,belt:cfg.belt,bump:cfg.bump,cup:cfg.cup,start:cfg.start,seed:cfg.seed,...o});
+// 一次抓放的六段：手臂以为杯子在 c
+const SEG=['靠近','对准','合爪','抬起','搬过去','松开'];
+const keysOf=c=>{const [R,a]=pol(...c),[Rb,ab]=pol(...BOX);return [{n:-1,R:15,a:0,z:13,g:30,d:0},{n:0,R,a,z:13,g:78,d:1.3},{n:1,R,a,z:4.6,g:78,d:1},{n:2,R,a,z:4.6,g:40,d:.6},{n:3,R,a,z:14,g:40,d:.9},{n:4,R:Rb,a:ab,z:14,g:40,d:1.5},{n:5,R:Rb,a:ab,z:8.6,g:40,d:.7},{n:5,R:Rb,a:ab,z:8.6,g:78,d:.4},{n:-1,R:15,a:0,z:13,g:30,d:1.4}]};
+const cum=K=>{let s=0;return K.map(k=>s+=k.d)};
+
+/* ---------- 画面 ---------- */
+let S,A,C,L={},P={};
+const box=(a,b,c)=>new THREE.BoxGeometry(a,b,c),TALL=AV.tall(),deskB=AV.b3(-.9,3.9,-.2,TALL?2.6:2.9,-2.9,1.9),near=AV.b3(-.4,3.7,-.2,2.2,-1.9,1.7),wheelB=TALL?AV.b3(-.2,3.4,3.2,6.1,-2.6,-2.4):AV.b3(4.55,7.5,.1,3.2,-1,-.8);
+const cam=(b,d=[.22,.72,1],m)=>()=>AV.fit(S,b,AV.dir(...d),m||{l:.04,r:.04,t:.07,b:TALL&&X.sc().inset?.3:.05});
+function build(){
+  MV.theme('dusk');S=NV.stage($('#stage'),{floor:-2.4,maxParticles:200});MV.view(S,'raised',{fov:30});
+  P.desk=AV.desk(S,{group:'desk',x0:-10,x1:40,y0:-20,y1:30});P.box=AV.crate(S,{group:'desk',p:BOX,w:13,d:13,h:6});
+  A=AV.arm(S,{group:'desk'});C=AV.cup(S,{group:'cup',p:[...CUP,0]});P.cam=AV.cam(S,{group:'eye',at:w(27,-4,44),to:w(23,0,0),hw:1.55,hd:1.5});
+  P.wheel=AV.wheel(S,{group:'wheel',at:TALL?V3(1.6,4.6,-2.5):V3(5.85,1.55,-.9),r:TALL?.85:1.02,off:TALL?[[0,.46],[1.35,.05],[-1.35,.05]]:undefined});
+  P.old=AV.ring(S,{group:'old',color:0x94A3B8});P.tol=AV.ring(S,{group:'tol',color:AV.C.bot});P.seen=AV.ring(S,{group:'loop',color:AV.C.see});P.foot=AV.ring(S,{group:'loop',color:AV.C.bot});P.gap=AV.bars(S,{group:'loop',n:2,size:.022,color:AV.C.see,opacity:.8});P.step=AV.arrow(S,{group:'loop',color:AV.C.bot,r:.03});P.plumb=AV.bars(S,{group:'loop',n:1,size:.012,color:0x94A3B8,opacity:.7});
+  P.trail=AV.balls(S,{group:'loop',n:140,r:.04,seg:10,glow:true,color:AV.C.bot});
+  P.path=AV.trail(S,{group:'path',n:220,size:.028,color:AV.C.bot,opacity:.75});P.pin=AV.balls(S,{group:'path',n:8,r:.055,glow:true,color:AV.C.bot});
+  // 两块靶子：绿圈是 2 厘米，点是 200 回各落在哪
+  P.aim=[0,1].map(i=>{const c=TALL?V3(.55+2.1*i,4.35,-2.5):V3(5.35+2.15*i,1.55,-.9),b=new THREE.Mesh(new THREE.CylinderGeometry(.98,.98,.1,48).rotateX(Math.PI/2),MV.mat('body')),r=new THREE.Mesh(new THREE.TorusGeometry(TOL*.24,.014,8,60),new THREE.MeshBasicMaterial({color:0xF0F9FF})),x=[box(.3,.012,.01),box(.012,.3,.01)].map(g=>new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0x64748B})));
+    b.position.copy(c);[r,...x].forEach(m=>m.position.set(c.x,c.y,c.z+.06));S.add('cloud',b,r,...x);return {c,dots:AV.balls(S,{group:'cloud',n:200,r:.026,seg:8,glow:true,color:i?AV.C.bot:AV.C.see}),lab:S.label('',[c.x,c.y-(TALL?1.35:1.4),c.z],{group:'cloud'})}});
+  P.belt=AV.arrow(S,{group:'belt',color:0x94A3B8,r:.03});
+  L.arm=S.label('',[0,0,0],{group:'desk',cls:'ac'});L.cup=S.label('',[0,0,0],{group:'cup'});L.old=S.label('录的时候在这儿',[0,0,0],{group:'old',cls:'sm'});L.belt=S.label('一直往里头走',[3.4,.1,1.72],{group:'belt',cls:'sm'});
+  // 做完了算不算：三只盒子
+  P.judge=[[29,21],[29,3],[29,-14]].map((p,i)=>{const b=AV.crate(S,{group:'judge',p,w:11,d:11,h:5}),c=AV.cup(S,{group:'judge',p:[p[0],p[1],.7]});if(i===1){c.put(p[0]-5.2,p[1],4.4);c.lay(-38,0)}return {b,c}});
+  P.man=AV.arm(S,{group:'judge',at:w(2,-19,0),jaw:AV.C.man,body:0xE9D9B0,scale:.72});P.man.set(AV.ik(36.4,6.6,8.6,-42,{grip:true,g:52}));
+  [['整个在里头，爪子松开了','yes','算'],['卡在盒沿上','bad','不算'],['人扶了一把才进去','man','不算，单记一笔']].forEach(([a,c,b],i)=>{const q=P.judge[i].b.g.position,l=S.label(TALL?`<b>${b}</b><br>${['在里头','卡在沿上','人扶过'][i]}`:`<b>${b}</b><br>${a}`,TALL?[q.x-.3,1.35,q.z]:[q.x+1.75,.3,q.z],{group:'judge',cls:c});if(TALL)l.el.style.textAlign='center'});
+  S.onFrame(tick);
+  AV.drag(S,{pick:e=>{if(!X||!dragOK())return null;const h=S.pick(e,C.g.children);return h?{off:[0,0]}:null},start:()=>{E.hold=true;if(E.m==='grab'||A.held)redo()},
+    move:(h,e)=>{const p=AV.on(S,e,3);if(!p)return;const [R,a]=pol(...p),r=clamp(R,14.5,30.5),q=crt(r,clamp(a,-1.15,.62));cfg.cup=q;if(E.live)E.live.C[E.live.C.length-1]=q.slice();C.put(...q,0);recalc();X.refresh()},
+    end:()=>{E.hold=false;if(E.m==='track'&&E.live){cfg.T=E.live.i+18;E.fin=false}else if(E.m==='script')play('script');X.refresh(true)}});
+  return S;
+}
+const dragOK=()=>X.is(3)||X.is(4)||X.is(5)||X.is(0);
+const setArm=(x,y,z,g)=>{const q=AV.ik(x,y,z,-65,{grip:true,g});A.set(q);return q};
+const place=()=>{A.drop();C.put(...cfg.cup,0)};
+
+/* ---------- 照着念：录好的一串角度 ---------- */
+function script(t,quiet){                                                      // t 秒时手臂该在哪
+  const K=E.keys,T=E.T,i=Math.min(K.length-1,Math.max(1,T.findIndex(v=>t<v)<0?K.length-1:T.findIndex(v=>t<v))),a=K[i-1],b=K[i],u=AV.smooth((t-T[i-1])/Math.max(b.d,1e-6)),m=k=>a[k]+(b[k]-a[k])*u;
+  const off=err(E.at,cfg.cup),ok=off<TOL,g=!ok&&i>=3&&i<8?(i===3?a.g+(4-a.g)*u:i===7?4+(78-4)*u:4):m('g');
+  const [x,y]=crt(m('R'),m('a'));
+  if(ok&&i===3&&!A.held)C.put(cfg.cup[0]+(E.at[0]-cfg.cup[0])*u,cfg.cup[1]+(E.at[1]-cfg.cup[1])*u,0);
+  setArm(x,y,m('z'),g);
+  if(ok&&i>=4&&i<7&&!A.held&&E.ev<4){A.hold(C);E.ev=4}
+  if(ok&&(i>7||i===7&&u>.5)&&A.held){A.drop();E.fall=[...C.p,NV.clock()];E.ev=7}
+  if(E.fall){const h=Math.max(.7,E.fall[2]-490*(NV.clock()-E.fall[3])**2);C.put(E.fall[0],E.fall[1],NV.RM?.7:h)}
+  if(E.seg!==b.n){E.seg=b.n;if(X&&X.is(1))X.formulas()}E.res=i>=4?(ok?'yes':'no'):'';return t>=T[T.length-1];
+}
+function pathOf(c){                                                            // 夹爪走过的路
+  const K=keysOf(c),pts=[],pin=[];for(let i=1;i<7;i++)for(let j=i===1?0:1;j<=16;j++){const u=AV.smooth(j/16),a=K[i-1],b=K[i],m=k=>a[k]+(b[k]-a[k])*u,[x,y]=crt(m('R'),m('a'));pts.push(w(x,y,m('z')));if(j===16&&i!==3)pin.push(pts[pts.length-1])}
+  return {pts,pin};
+}
+function play(m){
+  E.m=m;E.t0=NV.clock();E.ev=-1;E.fall=null;E.res='';E.u=0;E.fin=false;
+  if(m==='script'){place();E.at=cfg.blind?CUP:cfg.cup;E.keys=keysOf(E.at);E.T=cum(E.keys);if(NV.RM){script(E.T[4]-.01);script(E.T[4]+.3)}}
+  if(m==='track'){place();E.live=fresh(sim());E.lap=X.is(4)||X.is(6)?.8:.34;if(NV.RM){while(E.live.i<cfg.T)lap(E.live,sim());show(1)}else show(0)}
+  if(m==='wander'){A.drop();E.live=fresh(sim());E.lap=.5}
+}
+const redo=()=>{A.drop();const g=E.live?E.live.G[E.live.G.length-1].slice():START;C.put(...cfg.cup,0);E.m='track';E.live=fresh(sim({start:g}));E.u=0;cfg.T=18;E.fin=false;E.lap=.34};
+
+/* ---------- 一圈一圈走 ---------- */
+function show(u){                                                              // 正在走第 i 圈，u 走到几成
+  const v=E.live,i=v.i,slow=E.lap>.5,q=slow?AV.smooth((u-.46)/.54):AV.smooth(u),G=v.G[Math.max(0,i-1)],H=v.G[i],c0=v.C[Math.max(0,i-1)],c1=v.C[i],g=[G[0]+(H[0]-G[0])*q,G[1]+(H[1]-G[1])*q];
+  E.g=g;if(!E.hold){const b=cfg.bump&&i===cfg.bump[0]?AV.ease(u*2.2):u;C.put(c0[0]+(c1[0]-c0[0])*b,c0[1]+(c1[1]-c0[1])*b,0)}
+  setArm(g[0],g[1],12,78);const s=i?v.S[i-1]:[0,0],seen=[G[0]+s[0],G[1]+s[1]],z=.35;E.seenAt=seen;
+  P.seen.set(...seen,2.9);P.foot.set(...g,1.3);const a=w(G[0],G[1],z),b=w(H[0],H[1],z),e=w(seen[0],seen[1],z);
+  if(i&&u<1&&(!slow||u>.2)){P.gap.set(0,b,e);P.gap.end(1)}else P.gap.end(0);const on=i&&u<1&&a.distanceTo(b)>.03&&(!slow||u>.24);P.step.set(on?a:V3(0,-50,0),on?b:V3(0,-50.1,0));
+  P.plumb.set(0,w(g[0],g[1],.3),w(g[0],g[1],11));P.plumb.end(1);
+  const n=Math.min(139,i);for(let k=0;k<n;k++){const p=v.G[Math.max(0,i-n)+k];P.trail.set(k,w(p[0],p[1],.35),AV.C.bot,.7)}P.trail.end(n);
+  const vis=i?(slow?(u<.22?u/.22:u<.46?1+(u-.22)/.24:2+(u-.46)/.54):u*3):0;P.wheel.go(vis,!i||u>=1);
+  P.wheel.say(`杯子在夹爪${s[0]>=0?'前':'后'} <em>${F1(Math.abs(s[0]))}</em>、${s[1]>=0?'左':'右'} <em>${F1(Math.abs(s[1]))}</em>`,`还差 <em>${F1(Math.hypot(...s))}</em><br>走 <em>${F1(cfg.k*100).replace('.0','')}%</em>`,`这一圈走<br><em>${F1(Math.hypot(H[0]-G[0],H[1]-G[1]))}</em> 厘米`).mid(i?`第 <em>${i}</em> 圈`:'');
+}
+function tick(now,dt){
+  if(!X)return;const t=now-E.t0;
+  if(E.m==='script'){const done=script(Math.min(t,E.T[E.T.length-1]));if(done&&t>E.T[E.T.length-1]+1.4&&(X.is(1)||X.is(2)))play('script')}
+  else if(E.m==='wander'&&!NV.RM){                                             // 总览：杯子慢慢挪，手臂一圈一圈追
+    const a=now*.42;if(!E.hold){cfg.cup=crt(21.5+3.5*Math.sin(a*1.7),-.22+.5*Math.sin(a))}E.u+=dt/E.lap;while(E.u>=1){E.u-=1;E.live.C[E.live.C.length-1]=cfg.cup.slice();lap(E.live,sim());if(E.live.i>400)E.live=fresh(sim({start:E.live.G[E.live.i]}));ui()}show(E.u);C.put(...cfg.cup,0)}
+  else if(E.m==='track'&&!NV.RM){
+    if(E.live.i<cfg.T||E.u<1&&E.live.i){
+      if(!E.live.i){lap(E.live,sim());E.u=0}E.u+=dt/E.lap;
+      if(E.u>=1){if(E.live.i<cfg.T&&!E.one){E.u=0;const c=E.live.C.length-1;if(E.hold||dragOK())E.live.C[c]=cfg.cup.slice();lap(E.live,sim());if(E.live.i>3&&cfg.fast)E.lap=cfg.fast;live()}else{E.u=1;if(!E.fin){E.fin=true;live(true)}}}
+      show(Math.min(1,E.u))}
+    if(E.fin&&!E.one&&!E.hold&&cfg.grab&&err(E.live.G[E.live.i],E.live.C[E.live.i])<TOL&&E.m==='track'){E.m='grab';E.t0=now;E.a0=E.g.slice();P.wheel.go(0,true);E.c0=C.p.slice()}
+  }
+  else if(E.m==='grab'){const u=t;setArm(...E.a0,12-7.4*AV.smooth(u/.8)+(u>1.5?7.4*AV.smooth((u-1.5)/.9):0),u<.9?78:78-38*AV.smooth((u-.9)/.5));if(u>.9&&u<1.5&&!A.held){const k=AV.smooth((u-.9)/.5);C.put(E.c0[0]+(E.a0[0]-E.c0[0])*k,E.c0[1]+(E.a0[1]-E.c0[1])*k,0)}if(u>=1.45&&!A.held&&E.ev<9){A.hold(C);E.ev=9;E.res='yes';X.refresh(true)}}
+  else if(NV.RM&&(E.m==='track'||E.m==='wander')&&E.live)show(1);
+  const m=A.mid();L.arm.p.set(m.x,m.y+.62,m.z);const ht=E.m==='script'?(E.seg>=0?SEG[E.seg]:''):E.m==='grab'?(t<.8?'够近了，下手':t<1.5?'合爪':'抬起'):'';if(L.arm.el.textContent!==ht)L.arm.el.textContent=ht;
+  L.cup.p.copy(C.top());let cs='',cc='';if(E.m==='script'&&X.is(3)){const d=err(CUP,cfg.cup);cs=E.res==='yes'?'抓到了':E.res==='no'?'抓空了':`挪了 ${F1(d)} 厘米`;cc=E.res==='yes'?'yes':E.res==='no'?'bad':''}else if((E.m==='track'||E.m==='grab')&&dragOK()&&!A.held)cs='拖我试试',cc='sm';
+  if(L.cup.el.textContent!==cs)L.cup.el.textContent=cs;if(L.cup.cc!==cc){L.cup.cc=cc;L.cup.el.className='lb '+cc}
+}
+const live=(force)=>{X.inset();ui();X.formulas();if(force)X.panel()};
+
+/* ---------- 重算、重画 ---------- */
+function recalc(){if(cfg.s&&(X&&X.is(6)))CL={a:[...Array(200)].map((_,q)=>once(q,cfg.s)),b:[...Array(200)].map((_,q)=>many(q,cfg.s,cfg.k))}}
+const cnt=a=>a.filter(p=>Math.hypot(...p)<TOL).length;
+function draw(){
+  if(!S)return;P.old.set(...CUP,3.3);L.old.p.copy(w(CUP[0],CUP[1]-5.2,0));const tc=X.is(3)?CUP:cfg.cup;P.tol.set(...tc,TOL,X.is(3)?0x00F2A9:0xF0F9FF);
+  if(CL&&X.is(6))[CL.a,CL.b].forEach((D,j)=>{const q=P.aim[j];D.forEach((p,i)=>{const R=Math.hypot(...p),k=Math.min(1,3.85/R)*.24;q.dots.set(i,V3(q.c.x+p[0]*k,q.c.y+p[1]*k,q.c.z+.09))});q.dots.end(200);q.lab.el.innerHTML=`<b>${j?'边走边看':'看一眼就下手'}</b><br>中 <em>${cnt(D)}</em> / 200`;q.lab.el.style.textAlign='center'});
+  const q=pathOf(cfg.blind?CUP:cfg.cup);P.path.set(q.pts);q.pin.forEach((p,i)=>P.pin.set(i,p));P.pin.end(q.pin.length);
+  P.belt.set(w(34,-14,.4),w(34,8,.4));P.wheel.only();
+}
+function inset(k,svg,el){
+  if(k==='err'){const v=E.live,T=Math.max(cfg.T,16),e=v?v.G.map((g,i)=>[i,err(g,v.C[i])]):[],top=Math.max(20,...e.map(p=>p[1]));el.innerHTML='每一圈，还差几厘米';
+    AV.chart(svg,{h:112,x:[0,T],y:[0,top],yt:[0,Math.round(top/2),Math.round(top)],xt:[0,[Math.round(T/2),Math.round(T/2)],[T,T+' 圈']],grid:1,segs:[{x0:0,x1:T,y:TOL,c:'#00F2A9',w:1}],lines:[{p:e,c:'#F0F9FF',w:2}],dots:e.length&&e.length<34?e.map(p=>({x:p[0],y:p[1],c:p[1]<TOL?'#00F2A9':'#F0F9FF',r:2.6})):[]})}
+}
+function ui(){
+  const v=E.live,i=v?v.i:0,e=v&&(E.m==='track'||E.m==='grab'||E.m==='wander')?err(v.G[i],v.C[i]):err(CUP,cfg.cup),scr=E.m==='script'||X.is(8);
+  $('#n1').textContent=X.is(3)?'杯子挪了':'还差';$('#r1').textContent=X.is(8)||X.is(1)?'—':F1(e)+' 厘米';$('#r2').textContent=scr||!v?'—':i;$('#r3').textContent=scr?'—':F1(cfg.k*100).replace('.0','')+'%';
+  $('#r4').textContent=X.is(8)?'—':X.is(6)?(CL?Math.round(cnt(CL.b)/2)+'%':'—'):e<TOL?'够':'不够';$('#n4').textContent=X.is(6)?'边走边看，中':'够不够下手';
+  const set=(id,val,txt,off)=>{const el=$(id);if(document.activeElement!==el)el.value=val;el.disabled=!!off;$(id.replace('#s','#v')).textContent=txt};
+  set('#sK',cfg.k>=.05?Math.round(cfg.k*100):cfg.k*100,F1(cfg.k*100).replace('.0','')+'%',scr);set('#sS',cfg.s*10,F1(cfg.s),scr);set('#sL',cfg.late,cfg.late+' 圈',scr);set('#sE',cfg.every,cfg.every+' 圈',scr);
+  const d=cfg.late;$('#status').innerHTML=scr?'这几步是照着念，用不上滑块。从第 4 步起，它睁着眼走。':cfg.k>kmax(d)?`<b>走得太猛了：</b>晚 ${d} 圈才看到，每圈最多走 ${F1(kmax(d)*100)}%，再多就越甩越开。`:cfg.k>kbest(d)+1e-9?`晚 ${d} 圈看到，走 ${F1(kbest(d)*100)}% 以内不会冲过头；再大些会先冲过去再回来。`:`每圈走 ${F1(cfg.k*100)}%，稳稳地靠过去，不会冲过头。`;$('#status').classList.toggle('bad',!scr&&cfg.k>kmax(d));
+}
+
+/* ---------- 代码 ---------- */
+const code=()=>{
+  const E1=loop(12,cfg.k,sim({s:0,belt:0,bump:null,every:1})),n=v=>+v.toFixed(2),c=cfg.cup,s=cfg.s||1.5,sh=s*steady(Math.min(cfg.k,1.99));
+  return [
+  ['import math'],
+  [`杯, 夹 = [${n(c[0])}, ${n(c[1])}], [${cfg.start.map(n).join(', ')}]`,'# 往前、往左多少厘米',0,'set'],
+  [`k, 晚 = ${+cfg.k.toFixed(5)}, ${cfg.late}`,'# 每圈走几成；看到的是几圈以前的画面',0,'k'],
+  ['def 够得着(p):','# 手臂就这么长，离转轴 13.5 到 32 厘米'],
+  ['    dx = p[0] - 3.8835; R = math.hypot(dx, p[1]); q = min(max(R, 13.5), 32) / R'],
+  ['    return [3.8835 + dx * q, p[1] * q]'],
+  ['画面 = [[杯[i] - 夹[i] for i in (0, 1)]]','# 画面里，杯子离夹爪还差多少'],
+  ['for 圈 in range(12):',null,0,'loop'],
+  ['    看 = 画面[max(0, 圈 - 晚)]','# 看：可能是旧的',0,'see'],
+  ['    想 = [k * v for v in 看]','# 想：走剩下的几成',0,'think'],
+  ['    夹 = 够得着([夹[i] + 想[i] for i in (0, 1)])','# 做：动一点，回到上面再看',0,'act'],
+  ['    画面.append([杯[i] - 夹[i] for i in (0, 1)])'],
+  ['print(round(math.dist(杯, 夹), 2))',`# → ${n(err(E1.G[12],E1.C[12]))}`,1,'out'],
+  [''],
+  [`σ = ${n(s)}`,'# 看一眼，横竖各晃几厘米',0,'noise'],
+  ['晃 = σ * math.sqrt(min(k, 1.99) / (2 - min(k, 1.99)))','# 边走边看，看歪的互相抵掉',0,'noise'],
+  ['中 = lambda s: round(1 - math.exp(-2**2 / (2 * s * s)), 3)','# 落在 2 厘米以内的机会',0,'noise'],
+  ['print(round(晃, 2), 中(σ), 中(晃))',`# → ${n(sh)} ${+hit(s).toFixed(3)} ${+hit(sh).toFixed(3)}`,1,'noise'],
+  ['最多 = 2 * math.sin(math.pi / (2 * (2 * 晚 + 1)))','# 再大就越甩越开',0,'late'],
+  ['正好 = 晚**晚 / (晚 + 1)**(晚 + 1)','# 追得最快，又不冲过头',0,'late'],
+  ['print(round(最多, 4), round(正好, 4))',`# → ${+kmax(cfg.late).toFixed(4)} ${+kbest(cfg.late).toFixed(4)}`,1,'late']];
+};
+const two=()=>X.is(1)||X.is(2)||X.is(3)?{on:[3],n3:'照着念：不看，也不想'}:X.is(5)?{on:[2],n2:'这一步只管走几成'}:X.is(6)?{on:[1],n1:'看到的每次都晃一两厘米'}:X.is(7)?{on:[1,2],n1:'看到的是旧画面',n2:'想得越久，越得走小步'}:X.is(8)?{on:[],n3:'什么时候停，算不算成'}:{on:[1,2,3]};
+
+/* ---------- 讲解 ---------- */
+const btn=(d,t,p)=>`<button type="button"${p?' class="pri"':''} data-do="${d}">${t}</button>`,seg=(k,cur,a,n)=>`<div class="seg">${n?`<span>${n}</span>`:''}${a.map(([v,t])=>`<button type="button" class="${String(v)===String(cur)?'on':''}" data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div>`;
+const own={
+  again:()=>`<div class="btns">${btn('again','再放一遍',1)}</div>`,
+  blind:()=>`<div class="btns">${btn('again','再抓一次',1)}${btn('back','杯子放回老地方')}</div>`,
+  lap:()=>`<div class="btns">${btn('one','走一圈',1)}${btn('run','自己跑')}${btn('zero','从头来')}</div>`,
+  k:()=>seg('k',cfg.k,[[.1,'1 成'],[.3,'3 成'],[1,'一步到'],[1.9,'19 成'],[2.1,'21 成']]),
+  late:()=>seg('late',cfg.late,[[0,'当场看到'],[3,'晚 3 圈'],[10,'晚 10 圈'],[30,'晚 30 圈']])+`<div class="btns">${btn('fit','步子调到正好',1)}${btn('bold','还是走三成')}</div>`,
+  bump:()=>seg('blind',cfg.blind?1:0,[[0,'睁着眼'],[1,'闭着眼']])+`<div class="btns">${btn('again','再来一遍',1)}</div>`,
+  belt:()=>seg('k',cfg.k,[[.3,'每圈走 3 成'],[.6,'每圈走 6 成']])+`<div class="btns">${btn('again','再来一遍',1)}</div>`,
+  blink:()=>seg('every',cfg.every,[[1,'圈圈都看'],[5,'隔 5 圈'],[10,'隔 10 圈']])+`<div class="btns">${btn('again','再来一遍',1)}</div>`
+};
+const lv=v=>`<b>${v}</b>`,ALL=['desk','cup','wheel','eye','loop'];
+const STEPS=[
+ {t:'一个圈',on:ALL,cam:cam([deskB,wheelB]),code:['loop','see','think','act'],cfg:{k:.3},m:'wander',
+  d:'杯子一直在挪，手臂一直在追。它没有背路线，只是反复做三件事：看一眼杯子在哪，想想还差多少，走过去一点，然后从头再来。右边那个圈转一圈，手臂就动一下。',
+  f:()=>[{say:'看：从相机里量，杯子离夹爪还差多少'},{say:'想：剩下的路，这一圈走几成'},{say:'做：关节转过去，回到看'}],fw:'后面每一层，都是把这个圈里的一段换掉，或者故意弄坏。'},
+ {t:'一句话，六段',on:['desk','cup','path'],cam:cam([deskB]),code:['set'],own:'again',m:'script',
+  d:'“把杯子放进盒子”是一句话，手臂要做六段：靠近、对准、合爪、抬起、搬过去、松开。一段接着一段，前头歪一点，后头全歪。画面里的手臂按 SO-101 的真尺寸搭，五个会转的关节，加一个夹爪。',
+  f:()=>[{say:SEG.map((s,i)=>i===E.seg?lv(s):s).join(' → ')}],fw:'六个电机各管哪一节，第1层一个一个转给你看。'},
+ {t:'闭着眼',on:['desk','cup','path','old'],cam:cam([deskB]),code:['set'],own:'again',m:'script',cfg:{blind:true},
+  d:'把刚才那一串角度录下来，原样再放一遍。手臂不看杯子，只照着念。杯子没动过，一次就中。流水线上有很多手臂就是这么干的，又快又稳，前提是东西每次都摆在同一个地方。',
+  f:()=>[{say:'录下来的是角度，不是杯子在哪'}],fw:'第8 讲采集完示范，也要这样回放一遍，看电机转得对不对。回放能成，不等于它自己会做。'},
+ {t:'挪开 5 厘米',on:['desk','cup','old','tol'],cam:cam([near],[.16,.8,1]),code:['set'],own:'blind',m:'script',cfg:{blind:true,cup:[24+3,-6+4]},
+  d:'还是那一串角度，杯子往边上挪了 5 厘米。手臂照样伸到老地方，合爪，抬起，搬过去，松开，样样做完，手里是空的。拖一拖杯子试试：绿圈里头还拢得住，出了圈就抓空。',
+  f:()=>[{say:`杯子挪了 ${lv(F1(err(CUP,cfg.cup)))} 厘米`},{say:`夹爪张开 10.5，杯子粗 5.9，偏出 ${lv('2')} 厘米就拢不住`}],fw:'程序每一行都跑完了，也没报错。做完了和做成了是两回事，第8 步再说。'},
+ {t:'睁开眼',on:ALL,cam:cam([near,wheelB]),code:['loop','see','think','act','out'],own:'lap',inset:'err',m:'track',cfg:{T:9,grab:true,fast:.45},
+  d:'这回每走一点就看一眼。看：杯子还差多远。想：剩下的路走三成。做：走过去，再看。起头差 18 厘米，七圈以后剩 1.5 厘米，够近了，下手。跑着的时候拖杯子，它会掉头追过来。',
+  f:()=>{const v=E.live,i=v?v.i:0;return [`e_{t+1} = (1-k)\\,e_t`,{say:`第 ${lv(i)} 圈，还差 ${lv(F1(v?err(v.G[i],v.C[i]):0))} 厘米`}]},fw:'“走三成”是人定的死规矩。第4层起，这一段换成从示范里学出来的。'},
+ {t:'走几成',on:ALL,cam:cam([near,wheelB]),code:['k','think','out'],own:'k',inset:'err',m:'track',cfg:{T:20,k:1.9,cup:CUP},
+  d:'想这一段，先只管一个数：剩下的路，一圈走几成。走一成，稳，就是慢，20 圈了还差 2 厘米。走三成，利索。走过了头，比如十九成，就在杯子两边来回甩；过了二十成，越甩越远，回不来了。',
+  f:()=>{const q=Math.abs(1-cfg.k);return [`|1-k| = ${NV.live(q)}`,{say:q<1?`每圈剩 ${lv(F2(q))} 倍，${q<.02?'一步就到':cfg.k>1?'左右来回甩，越甩越小':'一直往杯子靠'}`:`每圈变成 ${lv(F2(q))} 倍，越甩越远`}]},fw:'真机上抖个不停，常常就是这个数太大，或者看到得太晚。第10层教怎么分。'},
+ {t:'看不准',on:['desk','cup','eye','loop','cloud'],cam:cam([near,TALL?AV.b3(-.4,3.7,3,5.4,-2.6,-2.4):AV.b3(4.35,8.5,-.1,2.7,-1,-.8)]),code:['noise'],own:'again',m:'track',cfg:{T:90,s:1.5,fast:.3},
+  d:'眼睛也不准：反光、挡住一块、相机晃一晃，量出来每次差一两厘米。看一眼就下手，十回大约中六回。边走边看，每次只走三成，看歪的互相抵掉，一百回中九十九回。右边两块靶子，是两种做法各 200 回最后落在哪，白圈是 2 厘米。',
+  f:()=>[`\\sigma\\sqrt{\\tfrac{k}{2-k}} = ${NV.live(cfg.s*steady(Math.min(cfg.k,1.99)))}`,{say:CL?`看一眼就下手，200 回中 ${lv(cnt(CL.a))} 回`:''},{say:CL?`边走边看，200 回中 ${lv(cnt(CL.b))} 回`:''}],fw:'第3层看它从画面里到底拿到了什么；第9层说清 200 回和 10 回差在哪。'},
+ {t:'想太久',on:ALL,cam:cam([near,wheelB]),code:['late','see'],own:'late',inset:'err',m:'track',cfg:{T:60,late:10,k:.3,fast:.12},
+  d:'看见、想好、动起来，都要花时间。手臂一秒走三十圈，要是大模型一秒才想好一次，它看见的就是三十圈以前的画面：以为还差那么远，其实早到了，于是冲过头，再甩回来。想稳，就只能走小步。',
+  f:()=>[`k_{\\max} = 2\\sin\\frac{\\pi}{2(2d+1)} = ${NV.live(kmax(cfg.late),3)}`,{say:`正好的步子：每圈走 ${lv(F1(kbest(cfg.late)*100)+'%')}`},{say:`从 18 厘米追到 2 厘米：${lv(settle(cfg.late))} 圈，${lv(F1(settle(cfg.late)/30))} 秒`}],fw:'所以真机器人把快的和慢的分开：慢的定去哪，快的管眼前。第6层一次想一段，第11层专门盯着画面旧不旧，第13层把大模型请到最上头。'},
+ {t:'做完，不等于做成',on:['desk','judge'],cam:cam([AV.b3(-.9,TALL?4:5.6,-.2,2.2,-2.6,2.1)],[.24,1.05,1]),code:[],m:'judge',
+  d:'这个圈什么时候停？程序跑完、没报错，都不算数。动手之前先写清楚：20 秒以内，杯子整个在盒子里，夹爪松开，中间没人帮忙。卡在盒沿上，不算；人扶了一把才进去，也不算它自己做成，要另记一笔。',
+  f:()=>[{say:'成功 = 时间内 + 整个在里头 + 爪子松开 + 没人插手'}],fw:'这一条写不清楚，后面说“十回成九回”就没人能信。第9层接着算。'}
+];
+const settle=d=>{const k=d?kbest(d):.3,E1=loop(400,k,{late:d}),e=E1.G.map((g,i)=>err(g,E1.C[i]));let i=400;while(i>0&&e[i-1]<TOL)i--;return i};
+const EXPS={
+ bump:{no:1,step:4,t:'有人推一把',on:ALL,cam:cam([deskB,wheelB]),code:['loop','see'],own:'bump',inset:'err',m:'track',cfg:{T:26,bump:[12,3,8],lapv:.34,fast:.34},
+  d:'第 12 圈，有人把杯子推开 8.5 厘米。睁着眼的不用谁告诉它，下一圈就看见了，五圈以后又追到 2 厘米以内。换成闭着眼的，它压根不知道，照样去抓老地方。',f:()=>{const v=E.live,i=v?v.i:0;return cfg.blind?[{say:'闭着眼：杯子被推开 8.5 厘米，它不知道'}]:[{say:`第 ${lv(i)} 圈，还差 ${lv(F1(v?err(v.G[i],v.C[i]):0))} 厘米`}]},fw:'第5层，这一推会把学出来的手臂推到它没见过的地方去。'},
+ belt:{no:2,step:5,t:'追一条传送带',on:[...ALL,'belt'],cam:cam([deskB,wheelB]),code:['loop','think'],own:'belt',inset:'err',m:'track',cfg:{T:42,belt:.6,cup:[27,-16],start:[24,4],fast:.2},
+  d:'杯子放在传送带上，一圈往前走 0.6 厘米。手臂一直追，一直差那么一点：每圈走三成，总落后 2 厘米；走六成，落后 1 厘米。不是它看不清，是只盯着现在，没想杯子下一步去哪。',f:()=>[`\\frac{v}{k} = \\frac{0.6}{${cfg.k}} = ${NV.live(cfg.belt/cfg.k)}`,{say:'落后多少 = 杯子一圈走多远 ÷ 每圈走几成'}],fw:'要不落后，就得猜它接下来往哪走。第6层一次想出后面一整段。'},
+ blink:{no:3,step:4,t:'隔几圈才睁一次眼',on:ALL,cam:cam([deskB,wheelB]),code:['see'],own:'blink',inset:'err',m:'track',cfg:{T:34,every:10,bump:[12,3,8],fast:.26},
+  d:'看一眼，把后面十圈的路都想好，闭着眼走完，再看下一眼。东西不动，这么干一点不差，还省力气。第 12 圈有人一推，它要等到第 20 圈睁眼才发现，13 圈才追回来；圈圈都看的，只要 5 圈。',f:()=>{const q=[0,1].map(()=>0),E1=loop(40,.3,{every:cfg.every,bump:[12,3,8]});let n=null;for(let t=13;t<=40&&n===null;t++)if(err(E1.G[t],E1.C[t])<TOL)n=t-12;return [{say:`隔 ${lv(cfg.every)} 圈看一眼，推完以后 ${lv(n)} 圈追回来`}]},fw:'这就是动作块的好处和代价，第6层细讲：一次想三十步，走几步就该再看一眼？'}
+};
+X=AV.lesson({n:0,steps:STEPS,exps:EXPS,base:['desk'],delay:g=>({cup:.1,eye:.2,loop:.2,wheel:.1,cloud:.8,tol:.2,old:.2,judge:.2})[g]||0,groups:['desk','cup','eye','wheel','loop','path','old','tol','cloud','belt','judge'],build,draw,ui,code,two,own,inset,
+  enter(s){Object.assign(cfg,DEF,{grab:false,fast:0},s.cfg);cfg.cup=cfg.cup.slice();E.one=false;E.hold=false;E.m='';recalc();if(!S)return;if(s.m==='judge'){A.drop();A.set(AV.HOME);E.live=null;return}play(s.m);if(cfg.fast&&!X.is(4))E.lap=cfg.fast},stop(){E.one=false}});
+recalc();X.start();
+
+/* ---------- 控件 ---------- */
+const again=()=>{E.one=false;recalc();if(!S){X.refresh(true);return}if(cfg.blind&&X.is('bump')){cfg.cup=[27,2];play('script');X.shows(true)}else play(cfg.blind||X.is(1)?'script':'track');if(cfg.fast&&!X.is(4))E.lap=cfg.fast;X.refresh(true)};
+const DO={again,back(){cfg.cup=CUP.slice();again()},zero:again,
+  one(){if(!S)return;if(E.m!=='track')play('track');const v=E.live;if(v.i>=cfg.T)cfg.T=v.i+1;E.one=true;E.fin=false;E.lap=1.1;v.C[v.C.length-1]=cfg.cup.slice();lap(v,sim());E.u=0;live(true)},
+  run(){E.one=false;if(E.m!=='track'){again();return}cfg.T=E.live.i+10;E.fin=false;E.lap=.45},
+  fit(){cfg.k=kbest(cfg.late);if(!cfg.late)cfg.k=.3;cfg.T=cfg.late===30?130:60;again()},bold(){cfg.k=.3;cfg.T=60;again()}};
+$('#own').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.do){DO[d.do]();return}const v=d.v;
+  if(d.k==='blind'){cfg.blind=v==='1';cfg.cup=CUP.slice();again();return}cfg[d.k]=+v;if(d.k==='late'){cfg.k=.3;cfg.T=60}again()});
+const slide=(id,f)=>$(id).addEventListener('input',e=>{f(+e.target.value);again()});
+slide('#sK',v=>cfg.k=v/100);slide('#sS',v=>cfg.s=v/10);slide('#sL',v=>cfg.late=v);slide('#sE',v=>cfg.every=v);
+window.L0={loop,err,hit,steady,kmax,kbest,once,many,settle,cfg,E,X,CUP,START};
+}
+</script>
+</body>
+</html>

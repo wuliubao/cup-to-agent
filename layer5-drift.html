@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>具身智能 第5层 偏一厘米</title>
+<meta name="description" content="十遍漂亮的示范，考卷上每步只差零点几毫米，被推开两厘米就再也抓不着。再录五十遍一样的没用，从走偏的地方补三段就够。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=JetBrains+Mono:wght@400&family=Noto+Sans+SC:wght@400;600;900&family=Sofia+Sans+Condensed:wght@800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="nnviz/nnviz.css">
+<link rel="stylesheet" href="armviz/armviz.css">
+<style>@media(max-width:600px){.inset{left:auto;right:8px;top:auto;bottom:8px}}</style>
+</head>
+<body>
+<header class="band"><div class="in">
+<h1>第5层：偏一厘米</h1>
+<p>前面学出来的手臂，考卷上几乎全对。真放它自己去抓，被轻轻推开一点，就一路偏到底。毛病不在它学得不像，在示范太漂亮：没有一遍教过，偏了以后怎么走回来。</p>
+</div></header>
+
+<section class="band main"><div class="in">
+<div class="viz">
+  <div class="stage" id="stage"><div class="load" id="load">正在加载 3D 视图…</div><div class="inset" id="inset" hidden><p id="insetT"></p><svg id="insetSvg" viewBox="0 0 280 130" role="img" aria-label="小图"></svg></div></div>
+  <div class="bar">
+    <button type="button" id="prev">← 上一步</button>
+    <button type="button" id="play" class="pri">播放讲解</button>
+    <button type="button" id="next">下一步 →</button>
+    <button type="button" id="ov">总览</button>
+    <div class="dots" id="dots"></div>
+  </div>
+  <p class="key"><i style="background:#F5B94A"></i>黄是人：录的示范、接手的那一段。<i style="background:#00F2A9"></i>薄荷绿是学出来的手臂：它走的路，和它站在各处会往哪走。<i style="background:#FB7185"></i>发红的箭头，是走偏了却不往回拐。白圈是杯子，两根长条是两片夹爪，中间空 8 厘米，杯子粗 5.9。第 2 步的夹爪能拖。拖空白处转镜头，滚轮缩放。</p>
+  <div class="ctrl">
+    <div class="rd"><div class="big"><span id="n1">放 200 回，成了</span><output id="r1">—</output></div><div><span>考卷上每步差</span><output id="r2">—</output></div><div><span>示范一共</span><output id="r3">—</output></div><div><span>刚才这回</span><output id="r4">—</output></div></div>
+    <div>
+      <label class="row" for="sB"><span>推开多远</span><input type="range" id="sB" min="0" max="40" step="1" value="0" aria-label="走到第 8 步，往旁边推开几厘米"><output id="vB">—</output></label>
+      <label class="row" for="sN"><span>录几遍顺的</span><input type="range" id="sN" min="5" max="60" step="5" value="10" aria-label="录几遍顺顺当当的示范"><output id="vN">—</output></label>
+    </div>
+    <div>
+      <label class="row" for="sF"><span>补几段</span><input type="range" id="sF" min="0" max="40" step="1" value="0" aria-label="从走偏的地方接手，补录几段"><output id="vF">—</output></label>
+      <div class="btns"><button type="button" class="pri" id="bReset">放回原样</button></div>
+      <p class="status" id="status"></p>
+    </div>
+  </div>
+  <div class="code">
+    <div class="ch"><b>代码</b><span>最上面三行是整门课的底子，亮着的是这一层盯着的。下面的 Python 复制出去就能跑，高亮的是这一步对应的行，绿色注释是现在算出来的数</span><button type="button" id="copy">复制</button></div>
+    <div class="two" id="two"></div>
+    <pre id="code" aria-label="找最像的几帧、照着做的 Python 代码"></pre>
+  </div>
+</div>
+<aside class="panel">
+  <div class="cnt" id="cnt">总览</div>
+  <h2 id="st">全程总览</h2>
+  <p id="sd"></p>
+  <div class="fx" id="sf"></div>
+  <div class="own" id="own" hidden></div>
+  <p class="fw" id="fw"></p>
+</aside>
+</div></section>
+
+<section class="band flow"><div class="in">
+<div class="cols2">
+<div>
+  <h2>三个小实验</h2>
+  <ol class="tries">
+    <li><span><b>一步错一点点</b>每步 99% 走对，走一百步还剩几个在路上？学会拐回来，又剩几个？</span><button type="button" data-try="mob">设好这个场景</button></li>
+    <li><span><b>不顺的示范，别急着删</b>十遍里三遍半路被碰过，又救了回来。留着，还是删掉？</span><button type="button" data-try="rough">设好这个场景</button></li>
+    <li><span><b>倒着找第一处</b>录像停在抓空的一刻。往回拖，找到它第一次离开黄线的那一步。</span><button type="button" data-try="back">设好这个场景</button></li>
+  </ol>
+  <p class="note">示范、推开的方向、手抖多少，都用固定的随机数，刷新以后还是同一批。“成几回”是用当前这套示范当场放 200 回数出来的，每回往左还是往右推由硬币定。真的策略是一张网络，这里换成“找最像的几帧加权平均”，几毫秒就算完，毛病是同一个毛病。课里建议补的示范占 15% 到 25%；在这个小模型里补多了没看出坏处，大概因为它只看附近的帧，不会被别处的带偏，真网络未必。</p>
+</div>
+<div>
+  <h2>这些零件后面去哪了</h2>
+  <div class="parts">
+    <div><b>没见过的地方</b><span>第4层先讲怎么铺开录：杯子换位置，也是一种没见过。</span></div>
+    <div><b>走一步看一步</b><span>第6层一次想一段：想得越远，中间越没机会改主意。</span></div>
+    <div><b>人接手</b><span>第11层讲怎么安全地把手臂交到人手里，再交回去。</span></div>
+    <div><b>放 200 回</b><span>真机上放不起 200 回。第9层讲十回、二十回能说明什么。</span></div>
+    <div><b>第一处</b><span>第10层从画面到电机，一节一节往后找第一处不对。</span></div>
+  </div>
+</div>
+</div>
+<div class="wrong">
+  <h2>容易想错的地方</h2>
+  <div class="g">
+    <div><b>loss 降下来，就是学会了</b>loss 只在老手走过的路上打分。这一层里 loss 更低的那版，推一下就倒。</div>
+    <div><b>失败了就多录点</b>先看失败的时候它站在哪。那个地方一帧示范都没有，别处录一万帧也没用。</div>
+    <div><b>走偏了，就复位重录</b>每次都摆正了从头来，录到的还是那条直线。要录的恰恰是偏着的时候怎么办。</div>
+    <div><b>把它失败的录像也喂给它</b>那一段里，蹭杯子的动作会被当成标准答案。失败的录像留着查原因，喂给它的，只要人接手以后那一段。</div>
+    <div><b>示范越干净越好</b>手抖、走神当然要删。为了重新对准而退开的那一步，看着不顺，恰恰是它最缺的。</div>
+  </div>
+</div>
+<div class="route">
+  <h2>整条路线</h2>
+  <p>从一只杯子开始，到一个听得懂话、停得住手的具身 Agent 结束。每一层只回答一个问题，只多一两个零件；支线可以穿插着看。后面写的讲次，指极客时间 Leo 的《具身智能从原理到真机实战》。</p>
+  <div class="crs" id="route"></div>
+</div>
+</div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="nnviz/nnviz.js"></script>
+<script src="mvworld/mvworld.js"></script>
+<script src="pleintoon/pleintoon.js"></script>
+<script src="wireframe/wireframe.js"></script>
+<script src="armviz/lesson.js"></script>
+<script src="armviz/armviz.js"></script>
+<script src="armviz/route.js"></script>
+<script>
+{
+'use strict';
+const $=s=>document.querySelector(s),{V3,clamp,w}=AV,F1=v=>NV.fmt(v,1),F2=v=>NV.fmt(v,2);
+
+/* ---------- 算：和 ref/layer5.py 逐行对着写 ---------- */
+const TOL=1,START=-14,H=.5,TMAX=60,clip=clamp;
+const human=(u,v)=>{                                                          // 老手怎么做：先对准，再靠近；很近了还偏着，先退开一点
+  if(Math.hypot(u,v)<.3)return [0,0,1];const dv=clip(-.4*v,-.5,.5);
+  if(Math.abs(v)>.8&&u>-4)return [-.5,dv,0];if(Math.abs(v)>.8)return [.2,dv,0];return [clip(-.4*u,-.6,.6),dv,0];
+};
+const demo=(seed,bump)=>{const r=NV.rng(seed);let u=START+.4*NV.gauss(r),v=.12*NV.gauss(r),hold=0;const D=[];for(let t=0;t<TMAX;t++){if(bump&&t===bump[0])v+=bump[1];const a=human(u,v);D.push([u,v,...a]);if(a[2])hold++;if(hold===3)break;u+=a[0]+.02*NV.gauss(r);v+=a[1]+.02*NV.gauss(r)}return D};
+const policy=(D,u,v)=>{let s=0,a=0,b=0,c=0;for(let i=0;i<D.length;i++){const d=D[i],w=Math.exp(-((d[0]-u)**2+(d[1]-v)**2)/(2*H*H));s+=w;a+=w*d[2];b+=w*d[3];c+=w*d[4]}return s>0?[a/s,b/s,c/s]:[0,0,0]};
+const roll=(act,seed,bump=0,when=8,noise=.02)=>{const r=NV.rng(seed);let u=START+.4*NV.gauss(r),v=.12*NV.gauss(r),a;const P=[[u,v]];for(let t=0;t<TMAX;t++){if(bump&&t===when){v+=bump;P[P.length-1]=[u,v]}a=act(u,v);if(a[2]>.5)break;u+=a[0]+noise*NV.gauss(r);v+=a[1]+noise*NV.gauss(r);P.push([u,v])}const e=P[P.length-1];return [P,Math.abs(e[0])<TOL&&Math.abs(e[1])<TOL&&a[2]>.5]};
+const side=(r,lo=1,hi=3.5)=>{const b=lo+(hi-lo)*r();return r()<.5?b:-b};
+const takeover=(D,seed,lo=1,hi=3.5,at=.8)=>{const r=NV.rng(seed),b=side(r,lo,hi),[P]=roll((u,v)=>policy(D,u,v),seed+7,b),i=P.findIndex(p=>Math.abs(p[1])>at);if(i<0)return [P,[]];let [u,v]=P[i],hold=0;const N=[];for(let t=0;t<TMAX;t++){const a=human(u,v);N.push([u,v,...a]);if(a[2])hold++;if(hold===3)break;u+=a[0]+.02*NV.gauss(r);v+=a[1]+.02*NV.gauss(r)}return [P.slice(0,i+1),N]};
+const base=(n,s0=100)=>[...Array(n)].flatMap((_,k)=>demo(s0+k)),BUMPED={2:[9,1.8],5:[12,-2.4],8:[7,2.8]};
+const score=(D,bump,n=200,s0=5000)=>{const act=(u,v)=>policy(D,u,v);let c=0;for(let k=0;k<n;k++){const r=NV.rng(s0+k),b=r()<.5?bump:-bump;c+=roll(act,s0+1000+k,b)[1]?1:0}return c};
+const EXAM=[...Array(5)].flatMap((_,k)=>demo(300+k)),offline=D=>EXAM.reduce((s,d)=>{const p=policy(D,d[0],d[1]);return s+Math.hypot(p[0]-d[2],p[1]-d[3])},0)/EXAM.length;
+
+/* ---------- 一套示范：n 遍顺的，补 f 段接手的；或者 10 遍里有 3 遍不顺 ---------- */
+const memo={},DEMO=[...Array(60)].map((_,k)=>demo(100+k)),A10=base(10),FIX=[];
+const fix=k=>FIX[k]||(FIX[k]=takeover(A10,900+k));
+const setOf=()=>{const key=cfg.kind+cfg.n+'/'+cfg.f;if(memo[key])return memo[key];const L=[];if(cfg.kind==='all'||cfg.kind==='clean'){for(let k=0;k<10;k++){const bad=k in BUMPED;if(cfg.kind==='all'||!bad)L.push({d:demo(100+k,cfg.kind==='all'?BUMPED[k]:undefined),fix:bad})}}else{for(let k=0;k<cfg.n;k++)L.push({d:DEMO[k]});for(let k=0;k<cfg.f;k++)L.push({d:fix(k)[1],fix:true})}
+  const D=L.flatMap(q=>q.d);return memo[key]={L,D,off:offline(D),sc:{},share:L.filter(q=>q.fix).reduce((s,q)=>s+q.d.length,0)/D.length}};
+const won=(M,b)=>{const k=b.toFixed(1);return M.sc[k]===undefined?M.sc[k]=score(M.D,b):M.sc[k]};
+// 参考实现放 200 回数出来的：补几段，推开 2 厘米成几回
+const CURVE=[[0,0],[1,102],[2,165],[3,187],[5,185],[10,180],[20,200],[40,200]];
+
+/* ---------- 设置和动画 ---------- */
+const DEF={kind:'',n:10,f:0,b:0,q:[-7,0],seed:5001,T:100,rec:0,at:24,shown:99},cfg={...DEF},E={m:'',t0:0,P:null,ok:null,i:0,hist:[],res:''},DT=.13;let X,S,A,C,B,P={},L={},M=null;
+const TALL=AV.tall(),CX=31;
+
+/* ---------- 画面 ---------- */
+const armB=TALL?AV.b3(-.4,3.9,-.1,1.9,-1.1,1.1):AV.b3(-.4,3.9,-.15,2,-1.5,1.6),cam=(b,d,m)=>()=>AV.fit(S,b(),AV.dir(...(d||(TALL?[0,1.25,1]:[.03,1.45,1]))),m||{l:.03,r:.03,t:.06,b:TALL&&X.sc().inset?.3:.04}),both=()=>[armB,B.box],only=()=>[B.box];
+function build(){
+  MV.theme('dusk');S=NV.stage($('#stage'),{floor:-2.4,maxParticles:200});MV.view(S,'raised',{fov:30});
+  AV.desk(S,{group:'desk',x0:-5,x1:40,y0:-15,y1:15,marks:false});A=AV.arm(S,{group:'desk'});C=AV.cup(S,{group:'desk',p:[CX,0,0]});
+  B=AV.board(S,TALL?{group:'board',x:1.75,z:4.3,k:.27,u0:-16,u1:4,v0:-8,v1:8}:{group:'board',x:8.55,z:0,k:.4,u0:-16,u1:4,v0:-8,v1:8});
+  // 杯子的俯视图、一边只留 1 厘米
+  const flat=(r0,r1,c,o,h)=>{const m=new THREE.Mesh(r0?new THREE.RingGeometry(r0*B.k,r1*B.k,60).rotateX(-Math.PI/2):new THREE.CircleGeometry(r1*B.k,60).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false,side:THREE.DoubleSide}));m.position.copy(B.at(0,0,h));S.add('aim',m);return m};flat(0,2.95,0xF0F9FF,.16,.012);flat(2.75,2.95,0xF0F9FF,.9,.016);
+  L.cup=S.label('杯子',B.at(2.6,3.4,.05),{group:'aim',cls:'sm'});L.t1=S.label('手臂跟前这一小块，放大了看。一格 1 厘米',B.at(-6,-8,0).add(V3(0,0,.3)),{group:'aim',cls:'sm'});
+  // 夹爪的俯视图：两片，中间空 8 厘米
+  P.jaw=[1,-1].map(s=>{const m=new THREE.Mesh(new THREE.BoxGeometry(3.4*B.k,.16,.62*B.k),AV.mat(S,AV.C.bot));S.add('puck',m);return {m,s}});P.pk=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.12,24),AV.mat(S,AV.C.bot));S.add('puck',P.pk);L.pk=S.label('',[0,0,0],{group:'puck'});
+  P.demo=AV.bars(S,{group:'demo',n:2600,size:.022,color:AV.C.man,opacity:.75});P.fix=AV.bars(S,{group:'demo',n:1400,size:.034,color:0xFFD27A});P.fdot=AV.balls(S,{group:'demo',n:60,r:.05,glow:true,color:0xFFD27A});
+  P.field=AV.flow(S,{group:'field',board:B,n:160,size:B.k*.82});P.run=AV.bars(S,{group:'run',n:70,size:.05,color:AV.C.bot});P.old=AV.bars(S,{group:'run',n:900,size:.018,color:AV.C.bot,opacity:.35});
+  P.near=AV.balls(S,{group:'near',n:300,r:.075,glow:true,color:AV.C.man});P.want=AV.arrow(S,{group:'near',color:AV.C.bot,r:.045});P.man=AV.arrow(S,{group:'near',color:AV.C.man,r:.028});L.want=S.label('',[0,0,0],{group:'near',cls:'ac'});L.man=S.label('',[0,0,0],{group:'near',cls:'man'});
+  P.push=AV.arrow(S,{group:'run',color:AV.C.bad,r:.04});L.push=S.label('',[0,0,0],{group:'run',cls:'bad'});
+  P.mob=AV.balls(S,{group:'mob',n:100,r:.075,seg:10,glow:true});
+  S.onFrame(tick);
+  AV.drag(S,{pick:e=>{if(!X||!X.is(2))return null;const p=AV.hit(S,e,0);if(!p)return null;const [u,v]=B.un(p);return Math.hypot(u-cfg.q[0],v-cfg.q[1])<2.2||S.pick(e,P.jaw.map(j=>j.m))?{}:null},move:(h,e)=>{const p=AV.hit(S,e,0);if(!p)return;const [u,v]=B.un(p);cfg.q=[clamp(u,-15,1),clamp(v,-4.5,4.5)];X.refresh()},end:()=>X.refresh(true)});
+  return S;
+}
+const pose=(u,v,z,g)=>A.set(AV.ik(CX+u,v,z,-65,{grip:true,g}));
+const puck=(u,v,man,gap=4.31)=>{const c=man?AV.C.man:AV.C.bot;P.jaw.forEach(j=>{j.m.position.copy(B.at(u-.9,v+j.s*gap,.1));if(P.pc!==c)AV.paint(j.m,c)});if(P.pc!==c){AV.paint(P.pk,c);A.ms.forEach(m=>{});P.pc=c}P.pk.position.copy(B.at(u,v,.08));L.pk.p.copy(B.at(u,v,.1)).add(V3(0,.34,0))};
+const upright=()=>{A.drop();C.put(CX,0,0)};
+const start=(m,o={})=>{E.m=m;E.t0=NV.clock()+(o.wait||0);E.i=0;E.res='';E.done=false;Object.assign(E,o);upright();if(NV.RM){E.t0=-1e6}};
+function runOnce(o={}){const act=(u,v)=>policy(M.D,u,v),r=NV.rng(cfg.seed),b=cfg.b*(r()<.5?1:-1),[Q,ok]=roll(o.human?human:act,cfg.seed+1000,b);start('run',{P:Q,ok,b,man:!!o.human,wait:o.wait||0});P.push.b=b}
+function ending(P0,ok,t){                                                      // 走到头以后：合爪、抬起；没对准就碰倒杯子
+  const [u,v]=P0[P0.length-1],k=AV.smooth(t/.5),up=AV.smooth((t-.6)/.8);
+  if(ok){if(t<.55)C.put(CX+u*k,v*k,0);else if(!A.held)A.hold(C);pose(u,v,4.6+7*up,55-15*k)}
+  else{const hit=Math.abs(v)<4.6;if(hit)C.lay(74*AV.smooth((t-.1)/.6),v>0?-Math.PI/2:Math.PI/2);pose(u,v,4.6+5*up,55-50*k)}
+  puck(u,v,E.man,4.31-(ok?1.2:4)*k*(ok?1:.9));
+}
+function tick(now){
+  if(!X)return;const t=now-E.t0;
+  if(E.m==='run'||E.m==='teach'){
+    const Q=E.P,n=Q.length-1,x=clamp(t/DT,0,n),i=Math.min(n-1,Math.floor(x)),f=x-i,a=Q[Math.max(0,i)],b=Q[Math.min(n,i+1)],jump=E.b&&i===7,u=a[0]+(b[0]-a[0])*f,v=a[1]+(b[1]-a[1])*(jump?AV.ease(f):f);
+    const man=E.man||E.m==='teach'&&x>=E.cut;E.x=x;if(t<n*DT){puck(u,v,man);pose(u,v,4.6,55);const s=man&&E.m==='teach'?'人接手了':E.b&&x>=8&&x<11?`被推开 ${F1(Math.abs(E.b))} 厘米`:'';if(L.pk.el.textContent!==s){L.pk.el.textContent=s;L.pk.el.className='lb '+(man?'man':'bad')}}
+    else{ending(Q,E.ok,t-n*DT);if(!E.done){E.done=true;E.res=E.ok?'yes':'no';if(E.m==='teach'){E.next=now+(E.k<3?1.1:.25)}else{E.hist.push(Q);if(E.hist.length>24)E.hist.shift()}ui();X.formulas()}const s=E.ok?'抓到了':Math.abs(Q[n][1])<4.6?'蹭到杯子了':'抓空了';if(L.pk.el.textContent!==s){L.pk.el.textContent=s;L.pk.el.className='lb '+(E.ok?'yes':'bad')}}
+    const kx=Math.min(n,Math.floor(x));let c=0;for(let j=0;j<kx;j++)P.run.set(c++,B.at(...Q[j],.05),B.at(...Q[j+1],.05),E.man||E.m==='teach'&&j>=E.cut?AV.C.man:AV.C.bot);P.run.end(c);
+    const sh=E.b&&x>=7.6&&E.m==='run';P.push.set(sh?B.at(Q[7][0],Q[7][1],.12):V3(0,-50,0),sh?B.at(Q[8][0],Q[8][1],.12):V3(0,-50.1,0));
+    if(E.m==='teach'&&E.done&&now>E.next){if(E.k+1<cfg.want){cfg.f=E.k+1;remodel();X.refresh(true);teach(E.k+1)}else{cfg.f=cfg.want;E.m='idle';remodel();X.refresh(true);X.at(()=>{cfg.b=2;runOnce()},.6)}}
+    if(E.m==='run'&&E.done&&X.is(0)&&t>n*DT+2.4)overview();
+    if(E.m==='run'&&E.done&&X.is(4)&&t>n*DT+1.3&&E.hist.length<12){cfg.seed++;runOnce()}
+  }else if(E.m==='hold'){puck(...cfg.q);pose(cfg.q[0],cfg.q[1],4.6,55);P.run.end(0);P.push.set(V3(0,-50,0),V3(0,-50.1,0));if(L.pk.el.textContent!=='拖我'){L.pk.el.textContent='拖我';L.pk.el.className='lb sm'}}
+  else if(E.m==='scrub'){const Q=E.P,i=clamp(cfg.at,0,Q.length-1),q=Q[i];puck(...q);upright();pose(q[0],q[1],4.6,55);let c=0;for(let j=0;j<Q.length-1;j++)P.run.set(c++,B.at(...Q[j],.05),B.at(...Q[j+1],.05),j<i?AV.C.bot:0x475569);P.run.end(c);P.push.set(V3(0,-50,0),V3(0,-50.1,0));const s=`第 ${i} 步，偏 ${F1(Math.abs(q[1]))} 厘米`;if(L.pk.el.textContent!==s){L.pk.el.textContent=s;L.pk.el.className='lb '+(Math.abs(q[1])>.8?'bad':'yes')}}
+  else if(E.m==='mob'){const T=cfg.T,x=clamp(t/3.2,0,1)*T;if(NV.RM||Math.abs((E.mx||0)-x)>.4||!E.md){E.mx=x;E.md=1;let c=0;MOB().forEach((q,i)=>{const s=Math.min(Math.floor(x),T),on=q[s];const last=cfg.rec?s:Math.min(s,q.fell);P.mob.set(i,B.at(-15+last/T*17,-7.4+14.8*(i+.5)/100,.09),on?AV.C.bot:AV.C.bad);c+=on?1:0});P.mob.end(100);E.alive=c;live()}}
+}
+// 一百个小点各走一百步，每步 1% 走岔；rec 是走岔以后每步有几成把握自己走回来
+let mobK='',mobV=null;const MOB=()=>{const k=cfg.T+'/'+cfg.rec;if(k!==mobK){mobK=k;const r=NV.rng(80);mobV=[...Array(100)].map(()=>{let on=true;const q=[true];q.fell=1e9;for(let t=1;t<=cfg.T;t++){const z=r();if(on){if(z<.01){on=false;if(q.fell>1e8)q.fell=t}}else if(z<cfg.rec)on=true;q.push(on)}return q})}return mobV};
+const live=()=>{X.formulas();ui()};
+function teach(k){const [Q,N]=fix(k),cut=Q.length-1;E.P=[...Q,...N.slice(1).map(d=>[d[0],d[1]])];start('teach',{P:E.P,cut,k,ok:true,man:false,b:0});draw()}
+function overview(){cfg.seed=5001+Math.floor(Math.random()*400);cfg.b=cfg.b?0:2;cfg.kind='';cfg.f=0;remodel();E.hist=[];draw();X.panel();runOnce();ui()}
+const remodel=()=>{M=setOf()};
+
+function draw(){
+  if(!S||!M)return;let c=0,f=0,d=0;const vis=X.is(1)?cfg.shown:99;M.L.slice(0,vis).forEach(q=>{for(let j=0;j<q.d.length-1;j++){const a=B.at(q.d[j][0],q.d[j][1],.03),b=B.at(q.d[j+1][0],q.d[j+1][1],.03);if(q.fix){if(f<1400)P.fix.set(f++,a,b)}else if(c<2600)P.demo.set(c++,a,b)}if(q.fix&&d<60&&cfg.kind==='')P.fdot.set(d++,B.at(q.d[0][0],q.d[0][1],.05))});P.demo.end(c);P.fix.end(f);P.fdot.end(d);
+  if(X.vis('field')||NV.clock()<1e9){let k=0;const g=new THREE.Color(),lo=new THREE.Color(0x55627D),hi=new THREE.Color(AV.C.bot),bad=new THREE.Color(0xFB7185);for(let u=-15;u<=1;u+=1.25)for(let v=-5;v<=5;v+=1){const a=policy(M.D,u,v);let near=9;for(const e of M.D){const r=Math.hypot(e[0]-u,e[1]-v);if(r<near)near=r}const seen=clamp(1.35-near/1.1,0,1),z=Math.hypot(a[0],a[1]);if(z<.02)continue;const wrong=Math.abs(v)>1&&a[1]*v>-.05*Math.abs(v)&&Math.abs(a[1])<.12;g.copy(wrong?bad:lo).lerp(hi,wrong?seen*.6:Math.max(seen,.25));P.field.set(k++,u,v,a[0],a[1],g,.62+.5*Math.min(1,z/.6))}P.field.end(k)}
+  let h=0;E.hist.slice(0,-1).forEach(Q=>{for(let j=0;j<Q.length-1&&h<900;j++)P.old.set(h++,B.at(...Q[j],.04),B.at(...Q[j+1],.04))});P.old.end(h);
+  if(X.is(2)){const [u,v]=cfg.q,W=M.D.map(e=>Math.exp(-((e[0]-u)**2+(e[1]-v)**2)/(2*H*H))),m=Math.max(...W),I=W.map((v,i)=>[v/m,i]).filter(a=>a[0]>.03).sort((a,b)=>b[0]-a[0]).slice(0,300);I.forEach(([k,i],j)=>P.near.set(j,B.at(M.D[i][0],M.D[i][1],.06),AV.C.man,.35+1.1*k));P.near.end(I.length);
+    const a=policy(M.D,u,v),q=human(u,v),o=B.at(u,v,.16),k=3.6;P.want.set(o,B.at(u+a[0]*k,v+a[1]*k,.16));P.man.set(o,B.at(u+q[0]*k,v+q[1]*k,.16));L.want.p.copy(B.at(u+a[0]*k,v+a[1]*k,.16)).add(V3(.42,0,.12));L.want.el.textContent='它往这走';const same=Math.hypot(a[0]-q[0],a[1]-q[1])<.12;L.man.p.copy(B.at(u+q[0]*k,v+q[1]*k,.16)).add(V3(.36,0,-.2));L.man.el.textContent=same?'':'老手往这走'}
+}
+const inset=(k,svg,el)=>{
+  if(k==='exam'){el.innerHTML=`考卷：没学过的 ${EXAM.length} 帧，每帧差几毫米`;const e=EXAM.map(d=>{const p=policy(M.D,d[0],d[1]);return 10*Math.hypot(p[0]-d[2],p[1]-d[3])});AV.chart(svg,{h:104,x:[0,EXAM.length],y:[0,3],yt:[0,1,2,3],xt:[[0,'第 1 帧'],[EXAM.length,EXAM.length+'']],grid:1,bars:e.map((y,i)=>({x0:i,x1:i+1,y,c:'#F5B94A'}))})}
+  if(k==='curve'){el.innerHTML='推开 2 厘米，200 回成几回';AV.chart(svg,{h:112,x:[0,40],y:[0,200],yt:[0,100,200],xt:[0,10,20,[40,'40 段']],grid:1,lines:[{p:CURVE,c:'#F0F9FF',w:2}],dots:[...CURVE.map(p=>({x:p[0],y:p[1],c:'#94A3B8',r:2.4})),{x:cfg.f,y:won(M,2),c:'#00F2A9',r:4.4}]})}
+  if(k==='off'){const Q=E.P||[[0,0]];el.innerHTML='每一步偏几厘米';AV.chart(svg,{h:104,x:[0,Q.length-1],y:[0,3],yt:[0,1,2,3],xt:[0,[Q.length-1,'抓空']],grid:1,lines:[{p:Q.map((p,i)=>[i,Math.abs(p[1])]).slice(clamp(cfg.at,0,Q.length-1)),c:'#F43F5E',w:2}],vs:[{x:clamp(cfg.at,0,Q.length-1),c:'#00F2A9'}]})}
+  if(k==='mob'){el.innerHTML='走到第几步，还有几个没走岔';const T=cfg.T,f=t=>cfg.rec?100*(cfg.rec+.01*Math.pow(1-.01-cfg.rec,t))/(cfg.rec+.01):100*Math.pow(.99,t),p=[];for(let t=0;t<=T;t+=T/60)p.push([t,f(t)]);const m=Math.round(E.mx||0),q=[];for(let t=0;t<=m;t+=Math.max(1,Math.floor(T/60)))q.push([t,MOB().filter(a=>a[t]).length]);AV.chart(svg,{h:112,x:[0,T],y:[0,100],yt:[0,50,100],xt:[0,[T,T+' 步']],grid:1,lines:[{p,c:'#64748B',w:1.4,dash:'4 3'},{p:q,c:'#00F2A9',w:2}]})}
+};
+function ui(){
+  const mob=X.is('mob');$('#n1').textContent=mob?'还在路上的':'放 200 回，成了';$('#r1').textContent=mob?(E.alive===undefined?'—':E.alive)+' / 100':won(M,cfg.b)+' 回';$('#r2').textContent=mob?'—':F2(M.off*10)+' 毫米';$('#r3').textContent=mob?'—':M.D.length+' 帧';$('#r4').textContent=mob||!E.res?'—':E.res==='yes'?'抓到了':'没抓到';
+  const set=(id,v,s,off)=>{const el=$(id);if(document.activeElement!==el)el.value=v;el.disabled=!!off;$(id.replace('#s','#v')).textContent=s},lock=mob||X.is('back')||cfg.kind!=='';set('#sB',cfg.b*10,F1(cfg.b)+' 厘米',mob||X.is('back')||X.is(1)||X.is(2)||X.is(3));set('#sN',cfg.n,cfg.n+' 遍',lock);set('#sF',cfg.f,cfg.f+' 段',lock);
+  $('#status').innerHTML=mob?'这个小实验不用手臂，只数数。':cfg.kind?`这一套里有 ${M.L.length} 遍示范，其中 ${M.L.filter(q=>q.fix).length} 遍中途被碰过。`:cfg.f?`${cfg.n} 遍顺的，加 ${cfg.f} 段从走偏处接手的，后者占 <b>${Math.round(M.share*100)}%</b>。`:`${cfg.n} 遍，遍遍都顺，走到半路时最多偏 1 毫米左右。`;
+}
+
+/* ---------- 代码：把最像的六帧抄出来，手算一遍 ---------- */
+const code=()=>{
+  const [u,v]=X.is(2)?cfg.q.map(a=>+a.toFixed(1)):[-7,X.is(1)||X.is(3)||X.is(4)?0:+(cfg.b||2).toFixed(1)],R=M.D.map(d=>[Math.hypot(d[0]-u,d[1]-v),d]).sort((a,b)=>a[0]-b[0]).slice(0,6).map(a=>[+a[1][0].toFixed(2),+a[1][1].toFixed(2),+a[1][2].toFixed(2),+a[1][3].toFixed(3)]),W=R.map(d=>Math.exp(-((d[0]-u)**2+(d[1]-v)**2)/(2*.25))),s=W.reduce((a,b)=>a+b,0),g=[2,3].map(i=>R.reduce((a,d,k)=>a+W[k]*d[i],0)/s),n=(x,k=2)=>+x.toFixed(k),h=human(u,v),bad=Math.abs(v)>.8,far=bad&&u<=-4;
+  return [['import math'],['# 在哪（离杯子多远、偏多少），当时怎么动（往前、往旁边），都是厘米',null,0,'data'],['最像的 = [',`# ${M.D.length} 帧示范里，离现在最近的 6 帧`,1,'data'],...R.map(d=>[`    (${d.join(', ')}),`,null,0,'data']),[']',null,0,'data'],
+  [`u, v, h = ${u}, ${v}, 0.5`,'# 夹爪现在在哪；多近才算像',1,'q'],['w = [math.exp(-((d[0]-u)**2 + (d[1]-v)**2) / (2*h*h)) for d in 最像的]','# 越像，说话越响',0,'w'],['往前, 往旁 = [sum(k * d[i] for k, d in zip(w, 最像的)) / sum(w) for i in (2, 3)]','# 照它们当时的动作走',0,'act'],['print(round(往前, 2), round(往旁, 2))',`# → ${n(g[0])} ${n(g[1])}`,1,'act'],[''],
+  ['老手 = max(-0.5, min(0.5, -0.4 * v))','# 老手会往回挪多少',0,'man'],['print(round(老手, 2))',`# → ${n(h[2]?0:clip(-.4*v,-.5,.5))}`,1,'man'],[''],['T, 会回来 = '+cfg.T+', '+cfg.rec,'# 走多少步；走岔以后，每步几成把握走得回来',0,'mob'],['还在 = (会回来 + 0.01 * (0.99 - 会回来)**T) / (会回来 + 0.01)','# 每步有 1% 走岔',0,'mob'],['print(round(还在, 3))',`# → ${n(cfg.rec?(cfg.rec+.01*Math.pow(.99-cfg.rec,cfg.T))/(cfg.rec+.01):Math.pow(.99,cfg.T),3)}`,1,'mob']];
+};
+const two=()=>X.is(1)||X.is(3)?{on:[2],n2:'从示范里学出来的'}:X.is(5)||X.is(6)?{on:[1,2],n1:'被推了一下，看见的是没见过的样子',n2:'翻遍示范，没人教过这种时候怎么办'}:X.is(7)||X.is(8)?{on:[2],n2:'补上：走偏了该怎么走回来'}:{on:[1,2,3],n2:'找示范里最像的几帧，照着做'};
+
+/* ---------- 讲解 ---------- */
+const lv=v=>`<b>${v}</b>`,btn=(d,t,p)=>`<button type="button"${p?' class="pri"':''} data-do="${d}">${t}</button>`,seg=(k,cur,a)=>`<div class="seg">${a.map(([v,t])=>`<button type="button" class="${String(v)===String(cur)?'on':''}" data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div>`;
+const own={
+  demo:()=>`<div class="btns">${btn('demos','再录十遍看看',1)}</div>`,q:()=>`<div class="btns">${btn('q0','站在路上')}${btn('q1','往旁边挪 2 厘米',1)}</div>`,
+  go:()=>`<div class="btns">${btn('go','再放一回',1)}</div>`,b:()=>seg('b',cfg.b,[[0,'不推'],[1,'推 1 厘米'],[2,'推 2 厘米'],[3,'推 3 厘米']])+`<div class="btns">${btn('go','再放一回',1)}${btn('man','换老手来')}</div>`,
+  n:()=>seg('n',cfg.n,[[10,'10 遍'],[30,'30 遍'],[60,'60 遍']])+`<div class="btns">${btn('go','再放一回',1)}</div>`,teach:()=>`<div class="btns">${btn('teach','从头教一遍',1)}${btn('go','考考它')}</div>`,
+  f:()=>seg('f',cfg.f,[[0,'不补'],[1,'1 段'],[3,'3 段'],[10,'10 段'],[20,'20 段'],[40,'40 段']])+`<div class="btns">${btn('go','考考它',1)}</div>`,
+  kind:()=>seg('kind',cfg.kind,[['all','留着'],['clean','删掉不顺的']])+`<div class="btns">${btn('go','考考它',1)}</div>`,
+  back:()=>`<label class="row" for="xat"><span>第几步</span><input type="range" id="xat" min="0" max="${E.P?E.P.length-1:24}" step="1" value="${cfg.at}"><output>${cfg.at}</output></label><div class="btns">${btn('found','就是这一步',1)}</div>`,
+  mob:()=>seg('T',cfg.T,[[25,'25 步'],[100,'100 步'],[300,'300 步']])+seg('rec',cfg.rec,[[0,'走岔就回不来'],[.3,'每步三成把握回来']])
+};
+const BD=['desk','board','aim','puck'],STEPS=[
+ {t:'偏一厘米',on:[...BD,'demo','field','run'],cam:cam(both),code:['w','act'],m:'over',cfg:{},
+  d:'左边是真手臂去抓杯子，右边是它跟前那一小块桌面，放大了看。黄线是人录的示范，小箭头是学出来的手臂站在每个地方会往哪走：薄荷绿的，附近有人教过；发红的，它走偏了也不知道往回拐。',
+  f:()=>[{say:'考卷上每步只差零点几毫米'},{say:'被推开两厘米，200 回一回也抓不着'}],fw:'这一层是全课的坎。过了它，后面讲采数据、讲评测、讲补救，都是在对付这一件事。'},
+ {t:'十遍示范',on:[...BD,'demo'],cam:cam(both),code:['data'],own:'demo',m:'demos',cfg:{shown:0},
+  d:'请老手来录十遍：从 14 厘米外伸过去，对准，合爪。老手手稳，十遍几乎叠成一条线，走到半路最多偏 1 毫米。看着真漂亮。每走一步，存下两样：当时在哪，接着怎么动。十遍一共 278 帧。',
+  f:()=>[{say:`录了 ${lv(Math.min(cfg.shown,10))} 遍，${lv(M.L.slice(0,Math.min(cfg.shown,10)).reduce((s,q)=>s+q.d.length,0))} 帧`}],fw:'第3层讲一帧里到底存了什么，第4层讲录在哪儿比录多少要紧。'},
+ {t:'找最像的照着做',on:[...BD,'demo','near'],cam:cam(both),code:['data','q','w','act'],own:'q',m:'hold',cfg:{q:[-7,.05]},
+  d:'它怎么学？最省事的办法：现在站在哪，就翻一翻示范，找出当时站得最像的几帧，照着它们的动作走，越像的说话越响。黄点越大，说话越响。拖一拖夹爪：站在路上，它学得有模有样；往旁边挪两厘米，最像的还是那条直线上的帧，它就接着直着走。',
+  f:()=>{const a=policy(M.D,...cfg.q);return [`w_i = e^{-d_i^2/2h^2},\\quad a=\\frac{\\sum w_i a_i}{\\sum w_i}`,{say:`它：往前 ${lv(F2(a[0]))}，往旁边 ${lv(F2(a[1]))}`},{say:`老手：往旁边 ${lv(F2(human(...cfg.q)[1]))}`}]},fw:'真的模型是一张大网络，不是翻示范，可是毛病一样：没见过的地方，只能照见过的猜。'},
+ {t:'考卷上几乎全对',on:[...BD,'demo'],cam:cam(both),code:['act'],inset:'exam',m:'human',cfg:{},
+  d:'先考一考。另录五遍它没学过的示范，一帧一帧地问：站在这儿，你往哪走？再和老手当时的动作比。136 帧，平均每步只差 0.3 毫米。可是这张考卷有个毛病：不管它答成什么样，下一题还是照老手走过的地方出。',
+  f:()=>[{say:`平均每步差 ${lv(F2(M.off*10))} 毫米`}],fw:'这个数就是训练时盯着看的 loss。它小，只说明在老手走过的路上学得像。'},
+ {t:'放它自己走',on:[...BD,'demo','run'],cam:cam(both),code:['act'],own:'go',m:'run',cfg:{b:0},
+  d:'这回没有老手带路。它走一步，下一步就从它自己走到的地方出发。没人打扰的时候，200 回成 200 回。到这儿，任谁都会觉得学成了。',
+  f:()=>[{say:`放 200 回，成 ${lv(won(M,cfg.b))} 回`}],fw:'别急着庆功。真桌子上，杯子会被碰，相机会歪，电机有缝，哪天都不会这么太平。'},
+ {t:'推它一下',on:[...BD,'demo','run','field'],cam:cam(both),code:['q','w','act','man'],own:'b',m:'run',cfg:{b:2},
+  d:'走到第 8 步，把它往旁边推开 2 厘米。它没有往回拐，就这么偏着，直直走到头，合爪，蹭到杯子。看箭头：离开那条黄线，它们还是一律朝前，没有一支往回指。不是它笨，是十遍示范里，压根没有“偏了以后怎么走回来”。',
+  f:()=>[{say:`推开 ${lv(F1(cfg.b))} 厘米，200 回成 ${lv(won(M,cfg.b))} 回`}],fw:'这叫分布偏移：它自己的动作，把它带到了示范里没有的地方。换老手来，推多远都走得回来。'},
+ {t:'再录五十遍',on:[...BD,'demo','run','field'],cam:cam(both),code:['data'],own:'n',m:'run',cfg:{b:2,n:60},
+  d:'是不是示范太少？再请老手录五十遍，凑够六十遍，1,651 帧。再推，还是 200 回一回不成。箭头也没变：多出来的一千多帧，全叠在那条线上，旁边照样是空的。练得再多，练的都是它本来就会的。',
+  f:()=>[{say:`${lv(cfg.n)} 遍，${lv(M.D.length)} 帧`},{say:`推开 ${lv(F1(cfg.b))} 厘米，200 回成 ${lv(won(M,cfg.b))} 回`}],fw:'模型总在同一个地方失败，第一反应往往是“多录点”。先看看录的是不是那个地方。'},
+ {t:'从走偏的地方教',on:[...BD,'demo','run','field'],cam:cam(both),code:['data','act'],own:'teach',m:'teach',cfg:{b:2,want:10},
+  d:'换个教法。让它自己走，一看它偏了，人就接手，从偏着的那个地方开始，做给它看怎么走回来：离得远，边走边拐；已经挨着杯子了，先退一步，对准，再往前。这样只补十段，箭头就都学会往回拐了。',
+  f:()=>[{say:`补了 ${lv(cfg.f)} 段`},{say:`推开 ${lv(F1(cfg.b))} 厘米，200 回成 ${lv(won(M,cfg.b))} 回`}],fw:'这个办法叫 DAgger，LeRobot 里叫“人在环”。真机上接手，得先停稳、对齐两条手臂，再交过来，第11层讲。'},
+ {t:'补几段才够',on:[...BD,'demo','run','field'],cam:cam(both),code:['data'],own:'f',inset:'curve',m:'run',cfg:{b:2,f:3},
+  d:'只补 1 段，成 102 回；补 3 段，占全部示范的两成，就成 187 回。再看一眼考卷：补过的这版，每步反而差得多了一点点。按考卷挑，会挑中那个一推就倒的。老地方也别忘了再考：没人推的时候，它还是 200 回全成。',
+  f:()=>[{say:`补 ${lv(cfg.f)} 段，占 ${lv(Math.round(M.share*100)+'%')}`},{say:`考卷：每步差 ${lv(F2(M.off*10))} 毫米（不补是 0.32）`},{say:`不推：${lv(won(M,0))} / 200；推 2 厘米：${lv(won(M,2))} / 200`}],fw:'第9层讲怎么比两版才算公平，第10层讲怎么确定真的是缺这种示范，而不是相机歪了。'}
+];
+const EXPS={
+ mob:{no:1,step:3,t:'一步错一点点',on:['board','mob'],cam:cam(only),code:['mob'],own:'mob',inset:'mob',m:'mob',cfg:{T:100,rec:0},
+  d:'每一步都有 99% 的把握走对，听着很高了。一百个小点一起走，走岔了就回不来：走一百步，只剩 36 个还在路上；走三百步，只剩 6 个。可只要走岔以后，每步有三成把握自己拐回来，走多远都有九十七八个在路上。',
+  f:()=>[cfg.rec?`\\frac{0.3}{0.3+0.01} = ${NV.live(.3/.31,3)}`:`0.99^{${cfg.T}} = ${NV.live(Math.pow(.99,cfg.T),3)}`,{say:`走到头，还在路上的 ${lv(E.alive===undefined?'—':E.alive)} 个`}],fw:'每步再准一点，不如学会一样本事：错了能回来。'},
+ rough:{no:2,step:8,t:'不顺的示范，别急着删',on:[...BD,'demo','run','field'],cam:cam(both),code:['data'],own:'kind',m:'run',cfg:{kind:'all',b:2},
+  d:'十遍里有三遍，半路被碰了一下，老手退开、对准，又抓着了。自动质检嫌它们不顺，全标红了。留着这三遍，推开 2 厘米，200 回成 199 回；手一快删掉，只剩七遍干净的，一回也不成。',
+  f:()=>[{say:`${lv(M.L.length)} 遍，${lv(M.D.length)} 帧`},{say:`推开 ${lv(F1(cfg.b))} 厘米，200 回成 ${lv(won(M,cfg.b))} 回`}],fw:'要删的是犹豫、手抖、走神。为了躲开、为了重新对准而退的那一步，是最值钱的几帧。'},
+ back:{no:3,step:5,t:'倒着找第一处',on:[...BD,'demo','run'],cam:cam(both),code:['act'],own:'back',inset:'off',m:'scrub',cfg:{b:2,at:24},
+  d:'录像停在抓空的那一刻。毛病出在这儿吗？往回拖，一步一步看，找到它第一次离开黄线的那一步。真正的原因总在前头，越往后看，看到的越是后果。',
+  f:()=>[{say:E.say||'拖到它刚开始不对的那一步，按一下按钮'}],fw:'第10层把这招用到整条链路上：画面、数、角度、电机，从头往后找第一处不对。'}
+};
+X=AV.lesson({n:5,steps:STEPS,exps:EXPS,base:['desk','board'],delay:g=>({demo:.1,field:.5,run:.1,near:.3,puck:.1,mob:.2})[g]||0,groups:['desk','board','aim','puck','demo','field','run','near','mob'],build,draw,ui,code,two,own,inset,
+  enter(s){Object.assign(cfg,DEF,s.cfg);cfg.q=cfg.q.slice();E.hist=[];E.res='';E.say='';E.alive=undefined;E.md=0;E.P=null;remodel();if(!S){if(s.m==='scrub')E.P=roll((u,v)=>policy(M.D,u,v),6001,2)[0];return}P.old.end(0);
+    if(s.m==='over'){cfg.f=0;cfg.b=2;runOnce()}else if(s.m==='demos')demos();else if(s.m==='hold'){upright();E.m='hold'}else if(s.m==='human'){runOnce({human:true})}else if(s.m==='run')runOnce({wait:.5});else if(s.m==='teach')DO.teach();else if(s.m==='mob'){E.m='mob';E.t0=NV.RM?-1e6:NV.clock()+.4;MOB()}else if(s.m==='scrub'){E.P=roll((u,v)=>policy(M.D,u,v),6001,2)[0];cfg.at=E.P.length-1;E.m='scrub'}}});
+function demos(){cfg.shown=NV.RM?10:0;const one=k=>{if(!X.is(1))return;cfg.shown=k+1;start('run',{P:DEMO[k].map(d=>[d[0],d[1]]),ok:true,b:0,man:true});draw();X.formulas();if(k<2)X.at(()=>one(k+1),4.6);else if(k<9)X.at(()=>one(k+1),.35)};one(NV.RM?9:0)}
+const DO={demos(){demos()},q0(){cfg.q=[-7,.05]},q1(){cfg.q=[-7,2]},go(){cfg.seed++;runOnce()},man(){cfg.seed++;runOnce({human:true})},
+  teach(){cfg.f=0;cfg.b=2;remodel();E.hist=[];if(NV.RM){cfg.f=10;remodel();draw();runOnce()}else{draw();teach(0)}},
+  found(){const i=cfg.at,q=E.P[i],p=E.P[Math.max(0,i-1)];E.say=Math.abs(q[1])>.8?Math.abs(p[1])>.8?`第 ${i} 步已经偏了，可上一步也偏着。再往前。`:`对了，就是第 ${i} 步：上一步还在线上，这一步偏出去 ${F1(Math.abs(q[1]))} 厘米。`:`第 ${i} 步还好好的，走过头了，往后拖一点。`}};
+remodel();X.start();
+
+/* ---------- 控件 ---------- */
+$('#own').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.do){DO[d.do]();X.refresh(true);return}cfg[d.k]=d.k==='kind'?d.v:+d.v;if(d.k==='T'||d.k==='rec'){E.t0=NV.RM?-1e6:NV.clock();E.md=0}remodel();E.hist=[];if(S){draw();if(!X.is('mob'))runOnce()}X.refresh(true)});
+$('#own').addEventListener('input',e=>{if(e.target.id==='xat'){cfg.at=+e.target.value;e.target.nextElementSibling.textContent=cfg.at;X.inset()}});
+let tm=0;const slide=(id,f)=>$(id).addEventListener('input',e=>{f(+e.target.value);clearTimeout(tm);tm=setTimeout(()=>{remodel();E.hist=[];if(S){draw();runOnce()}X.refresh(true)},60);ui()});
+slide('#sB',v=>cfg.b=v/10);slide('#sN',v=>cfg.n=v);slide('#sF',v=>cfg.f=v);
+const dump=()=>{const o=[],K=[...Array(10)].map((_,k)=>demo(100+k,BUMPED[k]));for(const D of [A10.slice(0,120),...K.map(k=>k)])o.push(...D.flat());for(let k=0;k<12;k++){const [Q,N]=takeover(A10,900+k);o.push(...Q.flat(),...N.flat())}
+  const C=A10.concat(...[...Array(10)].map((_,k)=>takeover(A10,900+k)[1])),B60=base(60);for(const D of [A10,B60,C]){o.push(offline(D));for(const b of [0,1,1.5,2,3])o.push(score(D,b,60))}for(let u=-15;u<=1;u+=2)for(let v=-4;v<=4;v+=1)o.push(...policy(C,u,v));for(let k=0;k<6;k++){const [Q,ok]=roll((u,v)=>policy(C,u,v),7000+k,k-2.5);o.push(...Q.flat(),ok?1:0)}return o};
+window.L5={human,demo,policy,roll,score,offline,takeover,dump,cfg,E,X,get M(){return M}};
+}
+</script>
+</body>
+</html>
