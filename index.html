@@ -59,7 +59,7 @@ a.row:hover{border-color:var(--c)}
 .d em{display:block;font-style:normal;font-size:14px;color:#7C8BA3}
 .foot p{margin:0 0 10px;max-width:80ch;color:var(--mute);font-size:15px}
 .foot a{color:var(--ink)}
-@media(max-width:1100px){.live{width:min(400px,46vw)}}
+@media(max-width:1100px){.live{width:320px}}
 @media(max-width:860px){.go .in,.rows{grid-template-columns:minmax(0,1fr)}#map{max-width:440px}}
 @media(max-width:719px){
   .hero .stage{height:clamp(330px,54vh,480px)}
@@ -156,7 +156,14 @@ function build(){
   AV.desk(S,{group:'a',x0:-10,x1:40,y0:-20,y1:30,marks:false});A=AV.arm(S,{group:'a'});G=AV.arm(S,{group:'g',ghost:true,width:1.15});G.g.children.forEach(m=>{if(m.isMesh)m.visible=false});C=AV.cup(S,{group:'a',p:[spot[0],spot[1],0]});K=AV.crate(S,{group:'a',p:BOX,w:14,d:14,h:5});
   cam=AV.cam(S,{group:'a',cone:'see',at:EYE,to:V3(2.2,0,-.5),hw:1.55,hd:1.9});cam.g.scale.setScalar(1.5);L.cup=S.label('拖我',[0,0,0],{group:'a',cls:'ac'});L.eye=S.label('看',EYE.clone().add(V3(0,.42,0)),{group:'see',cls:'see'});L.plan=S.label('想',[0,0,0],{group:'g',cls:'yes'});
   S.show('a',true,-1);S.show('g',true,-1);S.show('see',true,-1);
-  const box=AV.b3(-1.1,4.15,-.3,2.9,-3.1,2.12);S.refit=()=>AV.fit(S,[box],AV.dir(.32,.92,1),small()?{l:.02,r:.02,t:.03,b:.05}:{l:wrap.clientWidth>1100?.32:.2,r:.03,t:.03,b:.06});S.fly(S.refit(),0);S.onFrame(tick);
+  const box=AV.b3(-1.1,4.15,-.3,2.9,-3.1,2.12),eyeBox=AV.b3(EYE.x-.4,EYE.x+.4,EYE.y-.4,EYE.y+.4,EYE.z-.4,EYE.z+.4),fit=(b,m)=>AV.fit(S,b,AV.dir(.32,.92,1),m),far=f=>f.p.distanceTo(f.t);
+  const sx=(f,v)=>{const c=S.camera.clone();c.position.copy(f.p);c.lookAt(f.t);c.updateMatrixWorld();return (v.project(c).x+1)/2*wrap.clientWidth};   // 用 f 这个镜头看，v 落在屏幕上多靠右
+  // 桌子不能被代码板压住，相机也不能出画面。宽屏本来就这样；窄一点的，把桌子放到代码板右边，或者放到它上面，哪种显得大用哪种
+  S.refit=()=>{
+    if(small())return fit([box],{l:.02,r:.02,t:.03,b:.05});
+    const w=fit([box],{l:.32,r:.03,t:.03,b:.06}),s=wrap.getBoundingClientRect(),k=$('.live').getBoundingClientRect();if(sx(w,V3(box.x0,box.y0,box.z1))>k.right-s.left-4&&sx(w,V3(EYE.x+.3,EYE.y,EYE.z))<s.width)return w;
+    const a=fit([box,eyeBox],{l:(k.right-s.left+8)/s.width,r:.02,t:.03,b:.06}),b=fit([box,eyeBox],{l:.03,r:.02,t:.05,b:(s.bottom-k.top+8)/s.height});return far(a)<far(b)?a:b};
+  S.fly(S.refit(),0);S.onFrame(tick);
 }
 const L={};
 const at=e=>{const p=AV.on(S,e,4);return p};
