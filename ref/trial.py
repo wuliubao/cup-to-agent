@@ -1,5 +1,5 @@
 """还没做的几层，先把要讲的现象试算一遍，方案里写的数都从这里来。做到哪一层，就把那一层搬成 layerN.py，再逐个核对。
-python3 trial.py 4 6 8 …  只算某几层；不写就全算。"""
+python3 trial.py 6 8 9 …  只算某几层；不写就全算。"""
 import math, sys
 import numpy as np
 from common import rng, gauss
@@ -17,27 +17,6 @@ def mlp(X, Y, hid=32, steps=3000, lr=5e-3, seed=0, wd=0.0, loss='mse'):
         for i in range(6):
             q = G[i] + (wd * P[i] if i < 3 else 0); M[i] = .9 * M[i] + .1 * q; V[i] = .999 * V[i] + .001 * q * q; P[i] -= lr * (1 - .9 * t / steps) * (M[i] / (1 - .9 ** t)) / (np.sqrt(V[i] / (1 - .999 ** t)) + 1e-8)
     return fwd
-
-
-def t4():
-    lo, hi = np.array([16., -12.]), np.array([32., 12.]); mid = (lo + hi) / 2; g = np.random.default_rng(3); ang = lambda p: layer1.ik(p[0], p[1], 6.0, -75)[0][:4]
-    pts = {'50 条全在正中': [mid + g.normal(0, .4, 2) for _ in range(50)],
-           '5 个地方各 10 条': [c + g.normal(0, .4, 2) for c in [mid, (19, -8), (19, 8), (29, -8), (29, 8)] for _ in range(10)],
-           '10 个地方各 5 条': [c + g.normal(0, .4, 2) for c in [(18, -10), (18, 0), (18, 10), (24, -11), (24, -4), (24, 4), (24, 11), (30, -10), (30, 0), (30, 10)] for _ in range(5)],
-           '50 个地方各 1 条': [lo + (hi - lo) * g.random(2) for _ in range(50)]}
-    grid = [(x, y) for x in np.arange(16, 32.1, 1) for y in np.arange(-12, 12.1, 1)]; q0 = [20, 0, 0, 0]
-    for name, L in pts.items():
-        L = np.array([np.asarray(p, float) for p in L]); lab = np.array([ang(p + g.normal(0, .15, 2)) for p in L]); s = (hi - lo) / 2; ms, ss = lab.mean(0), lab.std(0) + 1e-3; r = []
-        for sd in range(5):
-            f = mlp((L - mid) / s, (lab - ms) / ss, seed=sd); e = [math.dist(layer1.fk([*(f(((np.array(p) - mid) / s)[None])[0] * ss + ms), 0])[:2], p) for p in grid]; tr = [math.dist(layer1.fk([*(f(((p - mid) / s)[None])[0] * ss + ms), 0])[:2], p) for p in L]; r.append((np.mean(np.array(e) < 1), np.mean(tr)))
-        print('%s：桌上 %d 个位置，抓得着的占 %.0f%%；在学过的位置上平均差 %.1f 毫米' % (name, len(grid), 100 * np.mean([a for a, _ in r]), 10 * np.mean([b for _, b in r])))
-    # 考卷怎么分：同一段里前后两帧几乎一样，按帧打散等于漏题
-    r = rng(5); X = []; Y = []; ep = []
-    for k in range(20):
-        c = (24 + 8 * (r() - .5) * 2, 11 * (r() - .5) * 2); d = [0.6 * gauss(r), 0.6 * gauss(r)]; p = [15.0, 0.0]          # d：这一遍人的习惯，或者相机那天歪了一点
-        for t in range(30): a = [.15 * (c[i] + d[i] - p[i]) for i in (0, 1)]; X.append([*p, *c]); Y.append(a); ep.append(k); p = [p[i] + a[i] for i in (0, 1)]
-    X, Y, ep = np.array(X), np.array(Y), np.array(ep); knn = lambda tr, te: np.mean([np.linalg.norm(Y[tr][np.argsort(np.linalg.norm(X[tr] - X[i], axis=1))[:2]].mean(0) - Y[i]) for i in te])
-    o = np.random.default_rng(1).permutation(600); print('按帧打散分：考卷每步差 %.2f 毫米；按整段分：%.2f 毫米' % (10 * knn(o[120:], o[:120]), 10 * np.mean([knn(np.where(ep % 5 != j)[0], np.where(ep % 5 == j)[0]) for j in range(5)])))
 
 
 def t6():
@@ -155,6 +134,6 @@ def b4():
     H = 100; near = lambda d: max(0, 1 - d / 10); go = sum(near(14 - .6 * t) for t in range(23)); print('越近分越高、抓到加 10 分：23 步抓完 %.1f 分；停在 1 厘米外耗满 %d 步 %.1f 分' % (go + 10, H, go + (H - 23) * near(1))); print('只给“比刚才近了多少”：抓完 %.1f 分，停着不动 %.1f 分' % (14 / 10 + 10, 13 / 10))
 
 
-T = {'4': t4, '6': t6, '8': t8, '9': t9, '10': t10, '11': t11, '12': t12, '13': t13, 'b2': b2, 'b3': b3, 'b4': b4}
+T = {'6': t6, '8': t8, '9': t9, '10': t10, '11': t11, '12': t12, '13': t13, 'b2': b2, 'b3': b3, 'b4': b4}
 if __name__ == '__main__':
     for k in sys.argv[1:] or T: print('———', k); T[k]()

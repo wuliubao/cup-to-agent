@@ -1,4 +1,4 @@
-/* lesson.js v0.3 — 「从一只杯子到具身 Agent」一页课的骨架
+/* lesson.js v0.4 — 「从一只杯子到具身 Agent」一页课的骨架
  * 步骤、小实验、讲解面板、代码面板、镜头、小图表、光带、小球、箭头、猜的画成网、路线。
  * 从 pgviz v0.4（「从一枚硬币到概率图」）抽出来的通用部分，名字从 PG 改成 AV；顶上常驻的代码换成三行（AV.loop）。
  * 依赖：three.js r128、nnviz.js、mvworld.js；画网用 wireframe.js，动画画法用 pleintoon.js，没加载也能用。
@@ -6,7 +6,7 @@
 (function(root){
 'use strict';
 const AV=root.AV=root.AV||{};
-AV.version='0.3.0';
+AV.version='0.4.0';
 const V3=root.THREE?(x,y,z)=>new THREE.Vector3(x,y,z):(x,y,z)=>({x,y,z});      // three.js 没下载下来，文字和数照样能用
 const ease=k=>k<=0?0:k>=1?1:1-(1-k)**3;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;

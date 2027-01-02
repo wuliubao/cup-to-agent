@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>具身智能 第4层 照着学</title>
+<meta name="description" content="五十遍示范，就是五十道带答案的题。一张小网络照着学两千轮，教过的地方只差一两毫米，整张桌子却可能只有一半抓得着。录在哪儿，比录多少要紧；考卷怎么出，决定你看见的是真本事还是死背。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=JetBrains+Mono:wght@400&family=Noto+Sans+SC:wght@400;600;900&family=Sofia+Sans+Condensed:wght@800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wuliubao/skills@nnviz--v1.1.0/plugins/nnviz/skills/nnviz-teaching-style/assets/nnviz.css">
+<link rel="stylesheet" href="armviz/armviz.css">
+<style>.stage .lb.bad,.stage .lb.yes,.stage .lb.man{background:rgba(6,10,20,.66);border-radius:5px;padding:2px 6px}.stage .lb.bad:empty,.stage .lb.yes:empty,.stage .lb.man:empty{display:none}
+.inset{left:auto;right:12px}.stage.nr .inset{width:48%;right:8px}
+.ctrl .row{grid-template-columns:4.6em minmax(0,1fr) 5.2em}.row output{white-space:nowrap}
+.stage .lb.cl{font-size:13px;line-height:1.25;text-align:center;background:none;padding:0}.stage .lb.cl .rg{font-size:11px;font-weight:400;color:#94A3B8;font-variant-numeric:tabular-nums}
+.stage.nr .lb.cl .rg{font-size:9px}
+.own .lbl{font-size:13px;color:#64748B;margin:0 0 6px}.own .seg+.lbl,.own .btns+.lbl{margin-top:12px}</style>
+</head>
+<body>
+<header class="band"><div class="in">
+<h1>第4层：照着学</h1>
+<p>示范录好了，存对了，该教了。怎么教？笨办法：人怎么做，它就照着做。那么五十遍教完，它到底学到了什么？把杯子放遍整张桌子，一块一块地考它。</p>
+</div></header>
+
+<section class="band main"><div class="in">
+<div class="viz">
+  <div class="stage" id="stage"><div class="load" id="load">正在加载 3D 视图…</div><div class="inset" id="inset" hidden><p id="insetT"></p><svg id="insetSvg" viewBox="0 0 280 130" role="img" aria-label="小图"></svg></div></div>
+  <div class="bar">
+    <button type="button" id="prev">← 上一步</button>
+    <button type="button" id="play" class="pri">播放讲解</button>
+    <button type="button" id="next">下一步 →</button>
+    <button type="button" id="ov">总览</button>
+    <div class="dots" id="dots"></div>
+  </div>
+  <p class="key"><i style="background:#F5B94A"></i>黄的是人教过的，<i style="background:#00F2A9"></i>绿的是它学出来的。桌面上，<i style="background:#149A72"></i>绿块抓得着，<i style="background:#84364D"></i>红块抓空，越暗差得越远。点桌面任何一处，杯子就放到那儿，左右两张桌子都能点。拖空白处转镜头，滚轮缩放。</p>
+  <div class="ctrl">
+    <div class="rd"><div class="big"><span id="n1">桌上抓得着</span><output id="r1">—</output></div><div><span id="n2">教过的地方差</span><output id="r2">—</output></div><div><span id="n3">这只杯子差</span><output id="r3">—</output></div><div><span id="n4">学了</span><output id="r4">—</output></div></div>
+    <div>
+      <label class="row" for="s_x"><span>杯子往前</span><input type="range" id="s_x" min="16" max="32" step="0.5" value="24" aria-label="杯子往前"><output id="v_x">—</output></label>
+      <label class="row" for="s_y"><span>杯子往左</span><input type="range" id="s_y" min="-12" max="12" step="0.5" value="5" aria-label="杯子往左"><output id="v_y">—</output></label>
+    </div>
+    <div>
+      <label class="row" for="s_r"><span>学几轮</span><input type="range" id="s_r" min="0" max="22" step="1" value="22" aria-label="学几轮"><output id="v_r">—</output></label>
+      <label class="row" for="s_k"><span>手抖</span><input type="range" id="s_k" min="0" max="8" step="0.5" value="1.5" aria-label="手抖"><output id="v_k">—</output></label>
+      <div class="btns"><button type="button" class="pri" id="bGo">换地方接着试</button><button type="button" id="bReset">放回原样</button></div>
+      <p class="status" id="status"></p>
+    </div>
+  </div>
+  <div class="code">
+    <div class="ch"><b>代码</b><span>最上面三行是整门课的底子，亮着的是这一层盯着的。下面的 Python 复制出去就能跑，高亮的是这一步对应的行，绿色注释是现在算出来的数</span><button type="button" id="copy">复制</button></div>
+    <div class="two" id="two"></div>
+    <pre id="code" aria-label="照着示范学的 Python 代码"></pre>
+  </div>
+</div>
+<aside class="panel">
+  <div class="cnt" id="cnt">总览</div>
+  <h2 id="st">全程总览</h2>
+  <p id="sd"></p>
+  <div class="fx" id="sf"></div>
+  <div class="own" id="own" hidden></div>
+  <p class="fw" id="fw"></p>
+</aside>
+</div></section>
+
+<section class="band flow"><div class="in">
+<div class="cols2">
+<div>
+  <h2>三个小实验</h2>
+  <ol class="tries">
+    <li><span><b>自己摆十个点</b>五十遍，只许摆十个地方。怎么摆，桌上绿得最多？</span><button type="button" data-try="own">设好这个场景</button></li>
+    <li><span><b>手滑了三遍</b>五十遍里混进三遍手滑的。它会学成什么样？让程序自动删，行不行？</span><button type="button" data-try="slip">设好这个场景</button></li>
+    <li><span><b>学过了头</b>两千轮就差不多了。接着学到两万轮，会更好吗？</span><button type="button" data-try="over">设好这个场景</button></li>
+  </ol>
+  <p class="note">进去的是杯子在哪，两个数，当它已经从画面里认出来了；真的 ACT 看的是画面，一次吐 100 步，旋钮有八千万个左右，算误差用的是差的绝对值，不平方。学法是一个意思。示范是页面里现造的：手抖 1.5 毫米，杯子每回摆得差几毫米。夹爪离该在的地方不到 1 厘米，算抓得着。页面上放的是其中一回；换四十回重录重学，平均是：摆 1、5、10、25 处和随手摆 50 处，各抓得着 5%、51%、88%、99%、94%。</p>
+</div>
+<div>
+  <h2>这些零件后面去哪了</h2>
+  <div class="parts">
+    <div><b>杯子摆在哪</b><span>第5层：杯子摆得好好的，它自己走偏了，站到了没教过的地方。</span></div>
+    <div><b>一次吐一个姿势</b><span>第6层：一次吐一小段动作，走几步再看。</span></div>
+    <div><b>误差取平方</b><span>第7层：两种走法都对的时候，平方偏要取当中，撞上水壶。</span></div>
+    <div><b>题目是两个数</b><span>第8层：题目里再加一句话，拿红的还是拿蓝的。</span></div>
+    <div><b>留几道题考</b><span>第9层：一回一回上手考，考几回才算数。</span></div>
+  </div>
+</div>
+</div>
+<div class="wrong">
+  <h2>容易想错的地方</h2>
+  <div class="g">
+    <div><b>50 遍有 7,500 帧，见得够多了</b>杯子只摆过五个地方。真正不一样的，是那五个地方。</div>
+    <div><b>教过的地方差得少，就是学会了</b>全摆正中那回，教过的只差一两毫米，桌上九成多的地方抓空。</div>
+    <div><b>三遍手滑混在五十遍里，冲淡了就没事</b>它不会替你挑。三遍手滑，桌上少两成多。</div>
+    <div><b>差得离谱的，让程序删掉</b>圈出来的一多半是冤枉的：挨着手滑的那遍，被它带歪了。</div>
+    <div><b>按整段分考卷，就不漏题了</b>还差一步。考题得摆到没教过的地方，不然考的还是课本。</div>
+    <div><b>ACT 和 PPO，哪个好？</b>不在一层上。ACT 说的是怎么吐动作，PPO 说的是怎么按分数变好。</div>
+  </div>
+</div>
+<div class="route">
+  <h2>整条路线</h2>
+  <p>从一只杯子开始，到一个听得懂话、停得住手的具身 Agent 结束。每一层只回答一个问题，只多一两个零件；支线可以穿插着看。后面写的讲次，指极客时间 Leo 的《具身智能从原理到真机实战》。</p>
+  <div class="crs" id="route"></div>
+</div>
+</div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/wuliubao/skills@nnviz--v1.1.0/plugins/nnviz/skills/nnviz-teaching-style/assets/nnviz.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/wuliubao/skills@mvworld--v2.0.0/plugins/mvworld/skills/mvworld-env-style/assets/mvworld/mvworld.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/wuliubao/skills@pleintoon--v1.1.0/plugins/pleintoon/skills/pleintoon-render-style/assets/pleintoon/pleintoon.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/wuliubao/skills@wireframe--v1.0.0/plugins/wireframe/skills/wireframe-render-style/assets/wireframe/wireframe.js"></script>
+<script src="armviz/lesson.js"></script>
+<script src="armviz/armviz.js"></script>
+<script src="armviz/route.js"></script>
+<script>
+{
+'use strict';
+const $=s=>document.querySelector(s),{V3,clamp,smooth}=AV,F1=v=>NV.fmt(v,1),th=v=>String(Math.round(v)).replace(/\B(?=(\d{3})+$)/g,','),pc=v=>Math.round(100*v)+'%',lerp=AV.lerp;
+
+/* ---------- 算：和 ref/layer4.py 逐行对着写。网络里只有加减乘除和开方，加的顺序也一样，所以一位都不差 ---------- */
+const Z=4.6,PITCH=-65,TOL=1,H=16,ROUNDS=2000,RATE=.01,KNOBS=388,SLIP=[8,23,37],GRID=[],SPOT={1:[[24,0]],5:[[24,0],[19,-8],[19,8],[29,-8],[29,8]],10:[[18,-10],[18,0],[18,10],[24,-11],[24,-4],[24,4],[24,11],[30,-10],[30,0],[30,10]],25:[],50:[]};
+for(let x=16;x<=32;x++)for(let y=-12;y<=12;y++)GRID.push([x,y]);
+for(let i=0;i<5;i++)for(let j=0;j<5;j++)SPOT[25].push([17.5+3.25*i,-10.5+5.25*j]);
+{const r=NV.rng(77);for(let i=0;i<50;i++){const x=16+16*r();SPOT[50].push([x,-12+24*r()])}}
+const rnd=(v,k)=>Math.floor(v*k+.5)/k,answer=(x,y)=>AV.ik(x,y,Z,PITCH,{grip:true}).slice(0,4),hand=a=>AV.grip([a[0],a[1],a[2],a[3],90,70]),far3=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2]),off=(a,x,y)=>far3(hand(a),[x,y,Z]),mean=a=>{let s=0;for(const v of a)s+=v;return s/a.length},share=E=>{let c=0;for(const e of E)if(e<TOL)c++;return c/E.length};
+// 录示范：摆几个地方，一共录几遍；shake 手抖几厘米，slip 哪几遍手滑了
+const demos=(spots,n=50,seed=1,shake=.15,jit=.4,slip=[],far=5)=>{const r=NV.rng(400+seed),g=()=>NV.gauss(r),D=[];for(let k=0;k<n;k++){const c=spots[k%spots.length],x=c[0]+jit*g(),y=c[1]+jit*g(),u=x+shake*g(),v=y+shake*g();D.push([rnd(x,100),rnd(y,100),...answer(u,v+(slip.includes(k)?far:0)).map(a=>rnd(a,10))])}return D};
+const many=(spots,n=50,F=5,seed=1,s0=0,shake=.15,jit=.4)=>{const r=NV.rng(500+seed+s0),g=()=>NV.gauss(r),D=[];for(let k=0;k<n;k++){const c=spots[k%spots.length],x=c[0]+jit*g(),y=c[1]+jit*g(),u=shake*g(),v=shake*g();for(let f=0;f<F;f++){const a=x+.02*g(),b=y+.02*g();D.push([rnd(a,100),rnd(b,100),...answer(x+u+.02*g(),y+v+.02*g()).map(q=>rnd(q,10))])}}return D};
+const scale=(D,raw)=>{if(raw)return [[0,0,0,0,0,0],[1,1,1,1,1,1]];const n=D.length,m=[24,0],s=[8,12];for(let j=2;j<6;j++){let t=0;for(const d of D)t+=d[j];t/=n;let q=0;for(const d of D)q+=(d[j]-t)*(d[j]-t);m.push(t);s.push(Math.sqrt(q/n))}return [m,s]};
+const start=seed=>{const r=NV.rng(900+seed),n=[2,H,H,4],P=[];for(let i=0;i<3;i++){const a=new Float64Array(n[i]*n[i+1]);for(let k=0;k<a.length;k++)a[k]=(2*r()-1)*Math.sqrt(3/n[i]);P.push(a)}for(let i=0;i<3;i++)P.push(new Float64Array(n[i+1]));return P};      // 旋钮一开始随便拧
+const LA=new Float64Array(H),LB=new Float64Array(H),LO=new Float64Array(4);
+const think=(P,x,y)=>{                                                       // 想：两个数进去，四个数出来。中间两层各亮多少，留在 LA、LB 里
+  const [W0,W1,W2,B0,B1,B2]=P;for(let j=0;j<H;j++){const z=x*W0[j]+y*W0[H+j]+B0[j];LA[j]=z*(1/Math.sqrt(1+z*z))}
+  for(let j=0;j<H;j++){let z=0;for(let q=0;q<H;q++)z+=LA[q]*W1[q*H+j];z+=B1[j];LB[j]=z*(1/Math.sqrt(1+z*z))}
+  for(let j=0;j<4;j++){let z=0;for(let q=0;q<H;q++)z+=LB[q]*W2[q*4+j];LO[j]=z+B2[j]}return LO;
+};
+const ask=(N,x,y)=>{const {P,m,s}=N,o=think(P,(x-m[0])/s[0],(y-m[1])/s[1]);return [o[0]*s[2]+m[2],o[1]*s[3]+m[3],o[2]*s[4]+m[4],o[3]*s[5]+m[5]]};
+const learner=(D,seed,rounds=ROUNDS,raw=false)=>{                            // 学：猜，看差多少，每个旋钮往回拧一点
+  const n=D.length,[m,s]=scale(D,raw),X=new Float64Array(n*2),Y=new Float64Array(n*4);D.forEach((d,i)=>{for(let j=0;j<2;j++)X[i*2+j]=(d[j]-m[j])/s[j];for(let j=0;j<4;j++)Y[i*4+j]=(d[j+2]-m[j+2])/s[j+2]});
+  const P=start(seed),M=P.map(p=>new Float64Array(p.length)),V=P.map(p=>new Float64Array(p.length)),G=P.map(p=>new Float64Array(p.length)),z0=k=>new Float64Array(n*k),a=z0(H),da=z0(H),b=z0(H),db=z0(H),d=z0(4),e=z0(H),f=z0(H),[W0,W1,W2,B0,B1,B2]=P,[g0,g1,g2,h0,h1,h2]=G;let c1=1,c2=1,t=0;
+  return {P,m,s,get t(){return t},step(k){for(;k>0&&t<rounds;k--){
+    t++;const u=2/(n*4);G.forEach(g=>g.fill(0));
+    for(let i=0;i<n;i++){const x0=X[i*2],x1=X[i*2+1],q0=i*H,r0=i*4;
+      for(let j=0;j<H;j++){const z=x0*W0[j]+x1*W0[H+j]+B0[j],r=1/Math.sqrt(1+z*z);a[q0+j]=z*r;da[q0+j]=r*r*r}
+      for(let j=0;j<H;j++){let z=0;for(let q=0;q<H;q++)z+=a[q0+q]*W1[q*H+j];z+=B1[j];const r=1/Math.sqrt(1+z*z);b[q0+j]=z*r;db[q0+j]=r*r*r}
+      for(let j=0;j<4;j++){let z=0;for(let q=0;q<H;q++)z+=b[q0+q]*W2[q*4+j];d[r0+j]=(z+B2[j]-Y[r0+j])*u}      // 差多少
+      for(let j=0;j<H;j++){let z=0;for(let q=0;q<4;q++)z+=d[r0+q]*W2[j*4+q];e[q0+j]=z*db[q0+j]}                 // 一层一层往回算：每个旋钮该往哪边拧
+      for(let j=0;j<H;j++){let z=0;for(let q=0;q<H;q++)z+=e[q0+q]*W1[j*H+q];f[q0+j]=z*da[q0+j]}
+      for(let q=0;q<H;q++){const v=b[q0+q];for(let j=0;j<4;j++)g2[q*4+j]+=v*d[r0+j]}for(let j=0;j<4;j++)h2[j]+=d[r0+j];
+      for(let q=0;q<H;q++){const v=a[q0+q];for(let j=0;j<H;j++)g1[q*H+j]+=v*e[q0+j]}for(let j=0;j<H;j++)h1[j]+=e[q0+j];
+      for(let j=0;j<H;j++){g0[j]+=x0*f[q0+j];g0[H+j]+=x1*f[q0+j];h0[j]+=f[q0+j]}}
+    c1*=.9;c2*=.999;const lr=RATE*(1-.9*t/rounds)/(1-c1),c=1-c2;
+    for(let i=0;i<6;i++){const p=P[i],w=M[i],v=V[i],g=G[i];for(let q=0;q<p.length;q++){w[q]=.9*w[q]+.1*g[q];v[q]=.999*v[q]+.001*g[q]*g[q];p[q]=p[q]-lr*w[q]/(Math.sqrt(v[q]/c)+1e-8)}}
+  }}};
+};
+const learn=(D,seed,rounds,raw)=>{const L=learner(D,seed,rounds,raw);L.step(1e9);return L},table=N=>GRID.map(([x,y])=>off(ask(N,x,y),x,y)),exam=(N,D)=>10*mean(D.map(d=>far3(hand(ask(N,d[0],d[1])),hand(d.slice(2)))));
+// 死背的：翻最像的那一帧，照抄
+const copyOf=(D,x,y)=>{let b=null,m=1e9;for(const d of D){const e=(d[0]-x)**2+(d[1]-y)**2;if(e<m){m=e;b=d}}return b.slice(2)},examCopy=(T,D)=>10*mean(D.map(d=>far3(hand(copyOf(T,d[0],d[1])),hand(d.slice(2))))),tableCopy=T=>GRID.map(([x,y])=>off(copyOf(T,x,y),x,y));
+// 三张考卷：按帧抽，按段抽，摆到没教过的地方
+const paper=(how,seed=18,F=5,n=50)=>{const D=many(SPOT[5],n,F,seed);if(how==='frame')return [D.filter((_,i)=>i%F!==2),D.filter((_,i)=>i%F===2)];if(how==='take')return [D.filter((_,i)=>Math.floor(i/F)<n*4/5),D.filter((_,i)=>Math.floor(i/F)>=n*4/5)];const r=NV.rng(600+seed);return [D,many([...Array(10)].map(()=>{const x=16+16*r();return [x,-12+24*r()]}),10,F,seed,50)]};
+// 轮流当考题：分五堆，拿四堆教，考剩下那一堆
+const turns=(D,seed,folds=5)=>{const e=[];for(let f=0;f<folds;f++){const N=learn(D.filter((_,i)=>i%folds!==f),seed);D.forEach((d,i)=>{if(i%folds===f)e[i]=far3(hand(ask(N,d[0],d[1])),hand(d.slice(2)))})}return e};
+// 教过的地方外头拉一圈绳子
+const rope=D=>{const P=[...new Map(D.map(d=>[d[0]+','+d[1],[d[0],d[1]]])).values()].sort((a,b)=>a[0]-b[0]||a[1]-b[1]),side=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),half=Q=>{const L=[];for(const p of Q){while(L.length>1&&side(L[L.length-2],L[L.length-1],p)<=0)L.pop();L.push(p)}return L.slice(0,-1)};return [...half(P),...half(P.slice().reverse())]};
+const within=(R,x,y)=>R.every((a,i)=>{const b=R[(i+1)%R.length];return (b[0]-a[0])*(y-a[1])-(b[1]-a[1])*(x-a[0])>=0}),inout=(D,E)=>{const R=rope(D),o=[0,0,0,0];GRID.forEach(([x,y],i)=>{const k=within(R,x,y)?0:2;o[k]++;if(E[i]<TOL)o[k+1]++});return o};
+const STOPS=[0,1,2,3,5,7,10,14,20,30,40,60,80,100,140,200,300,400,600,800,1000,1400,2000],LONG=[...STOPS,3000,4000,5000,7000,10000,14000,20000];
+// 参考实现换四十个起点各学一遍，取平均：摆 1、5、10、25、50 处，一共录 50 遍和 200 遍，桌上抓得着百分之几
+const AVG={50:[5,51,88,99,94],200:[7,61,95,100,97]},KIND=[1,5,10,25,50];
+// 三张考卷上的分数和真的差多少（毫米）：网络，死背的
+const QZ={frame:[1.9,.5,11.1,30.2],take:[3.4,5.6,14.6,31],new:[11.6,36.1,11.1,30.2]};
+
+/* ---------- 一份一份的活：录了什么，学到第几轮，路过的几站都存着 ---------- */
+const DEF={p:5,n:50,shake:.15,seed:18,raw:0,r:ROUNDS,j:2,x:24,y:5,truth:0,who:'net',how:'frame',cut:'keep',far:20000},cfg={...DEF},E={m:'',N:null,map:[],r:0,shown:999,ord:null,L:null,t:null,auto:true,q:[],qi:0,ui:0,tally:[0,0],spots:SPOT[10].map(v=>v.slice()),mix:1,pp:''},JOB=new Map();let X,S,A,GH,B,P={},L={};
+const once={},memo=(k,f)=>k in once?once[k]:once[k]=f(),slipD=()=>memo('slip',()=>demos(SPOT[50],50,7,.15,.4,SLIP)),flags=()=>memo('flag',()=>{const e=turns(slipD(),7);return {e,F:e.map((v,i)=>i).filter(i=>e[i]>2)}});
+const which=()=>X.is(8)?['paper',cfg.how]:X.is('own')?['own',...E.spots.flat().map(v=>v.toFixed(1))]:X.is('slip')?['slip',cfg.cut]:X.is('over')?['over']:X.is(7)?['raw',cfg.raw]:[cfg.p,cfg.n,cfg.shake,cfg.seed];
+const job=()=>{
+  const w=which(),k=w.join('/');let J=JOB.get(k);if(J)return J;
+  J={seed:18,rounds:ROUNDS,raw:false,...(w[0]==='paper'?(([D,Q])=>({D,Q}))(paper(w[1])):w[0]==='own'?{D:demos(E.spots,50,18)}:w[0]==='slip'?{D:cfg.cut==='keep'?slipD():slipD().filter((_,i)=>!(cfg.cut==='all'?flags().F:SLIP).includes(i)),seed:7}:w[0]==='over'?{D:demos(SPOT[10],50,18),rounds:20000}:w[0]==='raw'?{D:demos(SPOT[50],50,18),raw:!!cfg.raw}:{D:demos(SPOT[cfg.p],cfg.n,cfg.seed,cfg.shake),seed:cfg.seed})};
+  J.L=learner(J.D,J.seed,J.rounds,J.raw);J.S=new Map([[0,J.L.P.map(p=>p.slice())]]);J.stops=J.rounds>ROUNDS?LONG:STOPS;J.T=new Map();JOB.set(k,J);if(JOB.size>40)JOB.delete(JOB.keys().next().value);return J;
+};
+const run=(J,to,ms=1e9)=>{const L=J.L,t0=performance.now();to=Math.min(to,J.rounds);while(L.t<to){const nx=J.stops.find(s=>s>L.t);L.step(Math.min(to,nx,L.t+20)-L.t);if(L.t===nx)J.S.set(nx,L.P.map(p=>p.slice()));if(performance.now()-t0>ms)break}};
+const knobs=(J,r)=>{if(J.S.has(r))return J.S.get(r);if(r>=J.L.t)return J.L.P;const i=J.stops.findIndex(s=>s>=r),a=J.stops[i-1],b=J.stops[i];if(!J.S.has(b))return J.L.P;const k=(r-a)/(b-a),p=J.S.get(a),q=J.S.get(b);return p.map((v,i)=>v.map((w,j)=>w+(q[i][j]-w)*k))};
+const netAt=(J,r)=>({P:knobs(J,r),m:J.L.m,s:J.L.s}),stat=(J,r)=>{if(!J.T.has(r)){const N=netAt(J,r),e=table(N);J.T.set(r,{taught:exam(N,J.D),share:share(e),mean:10*mean(e)})}return J.T.get(r)};      // 某一站的成绩
+const brain=(x,y)=>X.is(8)&&cfg.who==='copy'?copyOf(E.J.D,x,y):ask(E.N,x,y);
+
+/* ---------- 画面：左边真桌子，右边同一块桌面放大了看 ---------- */
+const TALL=AV.tall(),cMan=0xF5B94A,cBot=0x00F2A9,cBad=0xF43F5E,cSee=0xA78BFA,BX=TALL?1.5:5.5,BZ=TALL?3.95:0,BK=TALL?.15:.152;
+const deskB=[AV.b3(-.55,3.55,-.12,.05,-1.55,1.55),TALL?AV.b3(-.2,2.7,0,2.1,-1,.5):AV.b3(-.2,2.7,0,1.8,-.5,.5)],flatB=AV.b3(BX-1.45,BX+1.45,-.1,.4,BZ-2.02,BZ+2.02),boardB=AV.b3(BX-1.45,BX+1.45,-.1,1.45,BZ-2.02,BZ+2.02),webB=TALL?AV.b3(-.6,3.6,.1,2.1,3.2,4.8):AV.b3(4,7.35,0,2.5,-1.1,1.25);
+const cam=(b,o={})=>()=>AV.fit(S,b(),o.dir||(TALL?AV.dir(.03,1.25,1):AV.dir(.04,1.3,1)),{l:.02,r:.02,t:X.sc().inset?(TALL?.28:S.W<780?.34:.25):.04,b:.035,...o,dir:undefined}),BOTH=()=>[...deskB,boardB],FLAT=()=>[...deskB,flatB],SOLO=()=>TALL?[boardB]:BOTH(),solo=a=>TALL?a.filter(g=>!['desk','map','dots','ghost'].includes(g)):a;
+const LOJ=[-42,-90,-22,38],HIJ=[56,34,80,79],ht=(v,j=cfg.j)=>.14+1.25*clamp((v-LOJ[j])/(HIJ[j]-LOJ[j]),-.09,1.12),CN=['底座','肩','肘','腕'];
+const T1=window.THREE&&new THREE.Color(),T2=window.THREE&&new THREE.Color(),tile=(e,odd)=>e<TOL?(odd?0x118A66:0x149A72):T1.set(odd?0x7A3147:0x84364D).lerp(T2.set(odd?0x33222F:0x3A2536),clamp((e-1)/6,0,1)).getHex();
+const put=(l,t,c)=>{if(l.t!==t){l.t=t;l.el.innerHTML=t}if(c&&l.c!==c){l.c=c;l.el.className='lb '+c}};
+function build(){
+  if(TALL)$('#stage').classList.add('nr');
+  MV.theme('dusk');S=NV.stage($('#stage'),{floor:-2.4,maxParticles:60});MV.view(S,'raised',{fov:30});
+  AV.desk(S,{group:'desk',x0:-5,x1:35,y0:-15,y1:15,marks:false});A=AV.arm(S,{group:'desk'});P.cup=AV.cup(S,{group:'desk'});GH=AV.arm(S,{group:'ghost',ghost:true,color:cBot});
+  P.map=AV.tiles(S,{group:'map',nu:17,nv:25,at:(i,j)=>AV.w(16+i,j-12,.12),w:.092,h:.024,d:.092,color:(i,j)=>(i+j)%2?0x55627D:0x5E6C89});
+  B=AV.board(S,{group:'board',x:BX,z:BZ,k:BK,u0:15.5,u1:32.5,v0:-12.5,v1:12.5});
+  P.net=AV.sheet(S,{group:'net',board:B,nu:8,nv:12,size:TALL?.02:.017});P.truth=AV.sheet(S,{group:'truth',board:B,nu:8,nv:12,size:TALL?.018:.014,opacity:.8});P.stem=AV.bars(S,{group:'pins',n:260,size:.012,color:0x8A6D34});P.head=AV.balls(S,{group:'pins',n:260,r:TALL?.05:.045,seg:12,glow:true});P.dot=AV.balls(S,{group:'dots',n:260,r:.026,seg:10,glow:true});P.stick=AV.bars(S,{group:'stick',n:260,size:.03,color:cBad});
+  P.ring=new THREE.Mesh(new THREE.RingGeometry(.17,.21,40).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xF0F9FF,transparent:true,opacity:.95,side:THREE.DoubleSide,depthWrite:false}));S.add('board',P.ring);
+  P.now=AV.bars(S,{group:'now',n:1,size:.03,color:0xF0F9FF});P.nowb=AV.balls(S,{group:'now',n:1,r:.075,glow:true});L.now=S.label('',[0,0,0],{group:'now',cls:'man'});
+  P.err=AV.bars(S,{group:'desk',n:1,size:.035,color:cBad});L.res=S.label('',[0,0,0],{group:'desk',cls:'yes'});
+  P.rope=AV.bars(S,{group:'rope',n:80,size:.026,color:0xFFD27A});
+  L.bd=S.label('',[BX,.02,BZ+2.12],{group:'board',cls:'sm'});
+  webs();cols();marks();S.onFrame(tick);drags();return S;
+}
+// 第 2 步：把网络拆开看，一根线就是一个旋钮
+function webs(){
+  const at=TALL?V3(1.5,1.05,4):V3(5.62,1.22,.1);P.web=AV.web(S,{group:'web',at,n:[2,H,H,4],w:TALL?2.9:2.5,h:TALL?2.35:2.9,r:.055});
+  L.in=['往前','往左'].map((t,i)=>S.label('',P.web.at(0,i).add(V3(TALL?-.12:-.1,.26,0)),{group:'web',cls:'see'}));L.out=CN.map((t,i)=>S.label('',P.web.at(3,i).add(V3(TALL?.42:.46,0,0)),{group:'web',cls:'yes'}));
+  L.wb=S.label('352 根线，加 36 个偏移，一共 388 个旋钮',[at.x,.02,at.z+(TALL?1.5:1.42)],{group:'web',cls:'sm'});
+}
+// 第 7 步：六列数，一列五十个点
+const COL=['往前','往左',...CN],CXX=i=>BX+(i-2.5)*(TALL?.56:.53)+(i>1?.08:-.08),CY=1.2;
+function cols(){
+  const z=BZ;MV.island(S,{group:'cols',x:BX,y:-.02,z,w:3.5,d:1.3});P.col=AV.balls(S,{group:'cols',n:300,r:.036,seg:10,glow:true});P.zero=AV.bars(S,{group:'cols',n:1,size:.014,color:0xF0F9FF});P.zero.set(0,V3(BX-1.66,CY,z),V3(BX+1.66,CY,z));P.zero.end(1);L.zero=S.label('0',[BX+1.8,CY,z],{group:'cols',cls:'num'});
+  L.col=COL.map((t,i)=>S.label(t,[CXX(i),.05,z+.4],{group:'cols',cls:(i<2?'see':'man')+' cl'}));L.cap=S.label('',[BX,-.05,z+1],{group:'cols',cls:'sm'});
+}
+function colDraw(){
+  const D=E.J.D,[m,s]=scale(D);let c=0;for(let j=0;j<6;j++)D.forEach((d,i)=>{const a=d[j]/92*1.2,b=(d[j]-m[j])/s[j]*.47,h=a+(b-a)*E.mix;P.col.set(c++,V3(CXX(j)+((i*37)%50/49-.5)*.26,CY+h,BZ+((i*17)%50/49-.5)*.12),j<2?cSee:cMan)});P.col.end(c);const on=E.mix>.5,f=v=>NV.fmt(v,0);COL.forEach((t,j)=>{const V=D.map(d=>on?(d[j]-m[j])/s[j]:d[j]);put(L.col[j],`${t}<br><span class="rg">${f(Math.min(...V))}~${f(Math.max(...V))}</span>`)});put(L.cap,on?'统一过：六列都绕着 0':'原样：各是各的大小');
+}
+// 第 8 步的考题，小实验的十个点和圈疑点的圈
+function marks(){
+  P.flat=AV.balls(S,{group:'flat',n:260,r:.036,seg:10,glow:true});P.qs=AV.bars(S,{group:'ask',n:60,size:.016,color:cSee});P.qh=AV.balls(S,{group:'ask',n:60,r:.062,seg:12,glow:true});P.qd=AV.balls(S,{group:'ask',n:60,r:.034,seg:10,glow:true});
+  const ring=(r0,r1,c,o)=>{const m=new THREE.Mesh(new THREE.RingGeometry(r0,r1,48).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,side:THREE.DoubleSide,depthWrite:false}));return m};
+  P.sp=[...Array(10)].map(()=>{const g=new THREE.Group(),d=new THREE.Mesh(new THREE.CylinderGeometry(.085,.085,.07,26),new THREE.MeshBasicMaterial({color:cMan})),r=ring(3*BK-.022,3*BK,cMan,.75);d.position.y=.05;r.position.y=.035;g.add(d,r);S.add('spots',g);return {g,d}});
+  P.fl=[...Array(24)].map(()=>{const a=ring(.13,.165,cSee,1);S.add('flag',a);return a});L.fl=[...Array(3)].map(()=>S.label('手滑',[0,0,0],{group:'flag',cls:'bad'}));
+}
+
+/* ---------- 画出现在这套旋钮 ---------- */
+function calc(){if(E.N)E.map=GRID.map(([x,y])=>off(brain(x,y),x,y))}
+function look(){
+  if(!S||!E.N)return;const j=cfg.j,un=E.blank;
+  P.map.paint((i,k)=>un?null:tile(E.map[i*25+k],(i+k)%2));B.paint((u,v)=>{const i=Math.round(u)-16,k=Math.round(v)+12;return un?null:tile(E.map[i*25+k],(i+k)%2)});
+  if(un)P.net.L.end(0);else if(X.vis('net'))P.net.set((u,v)=>{const a=ask(E.N,u,v);return [ht(a[j],j),un||off(a,u,v)<TOL?cBot:0xE0637C]});
+  if(X.vis('truth'))P.truth.set((u,v)=>[ht(answer(u,v)[j],j),cMan]);
+  if(X.vis('stick')){let c=0;E.J.D.slice(0,E.shown).forEach(d=>{const a=ht(d[2+j],j),b=ht(ask(E.N,d[0],d[1])[j],j);if(Math.abs(a-b)>.012)P.stick.set(c++,B.at(d[0],d[1],a),B.at(d[0],d[1],b))});P.stick.end(c)}
+}
+function pins(){                                                             // 黄点：桌上一颗，放大的桌面上一根钉子，钉子多高就是答案多大
+  if(!S)return;const D=E.J.D,n=Math.min(260,D.length,E.shown),j=cfg.j,flag=X.is('slip');put(L.bd,X.vis('pins')?`放大的桌面。网有多高，就是${CN[j]}转几度`:'同一块桌面，放大了看');for(let i=0;i<n;i++){const d=D[E.ord?E.ord[i]:i],b=B.at(d[0],d[1],ht(d[2+j],j));P.dot.set(i,AV.w(d[0],d[1],.42),cMan);P.stem.set(i,B.at(d[0],d[1],0),b);P.head.set(i,b,cMan)}P.dot.end(n);P.stem.end(n);P.head.end(n);
+  if(X.is(8)){D.forEach((d,i)=>P.flat.set(i,B.at(d[0],d[1],.03),cMan));P.flat.end(D.length);const Q=E.J.Q;Q.forEach((d,i)=>{P.qs.set(i,B.at(d[0],d[1],0),B.at(d[0],d[1],.42));P.qh.set(i,B.at(d[0],d[1],.42),cSee);P.qd.set(i,AV.w(d[0],d[1],.5),cSee)});P.qs.end(Q.length);P.qh.end(Q.length);P.qd.end(TALL?0:Q.length)}
+  if(X.vis('rope')){const R=rope(D);let c=0;R.forEach((a,i)=>{const b=R[(i+1)%R.length];P.rope.set(c++,B.at(a[0],a[1],.05),B.at(b[0],b[1],.05));P.rope.set(c++,AV.w(a[0],a[1],.5),AV.w(b[0],b[1],.5),undefined,.016)});P.rope.end(c)}
+  if(X.is('own'))E.spots.forEach((p,i)=>P.sp[i].g.position.copy(B.at(p[0],p[1],0)));
+  if(flag){const F=flags().F,D0=slipD(),top=d=>B.at(d[0],d[1],ht(d[2+j],j));P.fl.forEach((m,i)=>{const on=cfg.cut==='all'&&i<F.length;if(on){m.position.copy(B.at(D0[F[i]][0],D0[F[i]][1],.04));m.material.color.set(SLIP.includes(F[i])?cBad:cSee)}m.scale.setScalar(on?1:.001)});SLIP.forEach((k,i)=>{L.fl[i].p.copy(top(D0[k])).add(V3(0,.2,0));put(L.fl[i],cfg.cut==='three'?'删了':'手滑',cfg.cut==='three'?'sm':'bad')})}
+}
+function show(r){E.r=r;E.N=netAt(E.J,r);calc();look()}
+// 换了设置：重录，再学一遍。dur 秒里放完，前面慢、后面快
+function study(dur=1.8,o={}){
+  E.J=job();E.blank=false;if(NV.RM||!S){run(E.J,E.J.rounds);show(o.to===undefined?Math.min(cfg.r,E.J.rounds):o.to);E.L=null}else{E.L={t0:NV.clock()+(o.wait||0),dur,to:o.to===undefined?Math.min(cfg.r,E.J.rounds):o.to,then:o.then};show(0)}
+  pins();
+}
+function studying(now){
+  const Q=E.L,J=E.J,u=clamp((now-Q.t0)/Q.dur,0,1);if(now<Q.t0)return;const want=u>=1?Q.to:Math.min(Q.to,Math.floor(Math.exp(u*Math.log(Q.to+1))-1+1e-9));if(J.L.t<want)run(J,want,12);const r=Math.min(want,J.L.t);if(r!==E.r)show(r);
+  if(r>=Q.to){E.L=null;show(r);X.refresh(true);if(Q.then)Q.then()}
+}
+
+/* ---------- 手臂：人带着它做，或者它自己去试 ---------- */
+const HELD=38,above=(h,dz,g=70)=>AV.ik(h[0],h[1],Math.max(h[2],1.6)+dz,PITCH,{grip:true,g}),low=(q,h,g=70)=>h[2]>=1.6?[...q,90,g]:AV.ik(h[0],h[1],1.6,PITCH,{grip:true,g}),TRYS=(()=>{const r=NV.rng(4242);return [...Array(60)].map(()=>{const x=16+Math.floor(17*r());return [x,-12+Math.floor(25*r())]})})();
+const stand=(x,y)=>{A.drop();P.cup.g.quaternion.identity();P.cup.put(x,y,0);cfg.x=x;cfg.y=y;P.ring.position.copy(B.at(x,y,.035));P.ring.material.color.set(0xF0F9FF)};
+function begin(x,y,wait=0){if(!S)return;stand(x,y);const q=brain(x,y),h=hand(q),e=off(q,x,y),d=Math.hypot(h[0]-x,h[1]-y);E.t={t0:NV.clock()+wait,from:A.q.slice(),q,h,e,ok:e<TOL,near:d<5.4&&h[2]<9,dir:Math.atan2(-(y-h[1]),-(x-h[0])),n:0}}
+const next=()=>{const q=E.q[E.qi++%E.q.length];begin(q[0],q[1]);ui();if(X.is(8)||X.is(1))X.formulas()};
+function trying(now){
+  const T=E.t,t=NV.RM?1.8:now-T.t0;if(t<0)return;const {q,h,ok}=T,sh=ok?HELD:14;
+  if(t<.5)A.set(lerp(T.from,above(h,7),smooth(t/.5)));else if(t<.9)A.set(lerp(above(h,7),low(q,h),smooth((t-.5)/.4)));
+  else{const k=smooth((t-.9)/.28);if(t<1.2)A.set(low(q,h,70+(sh-70)*k));else{if(ok&&!A.held){A.set(low(q,h,sh));A.hold(P.cup)}A.set(lerp(low(q,h,sh),above(h,ok?8:6,sh),smooth((t-1.2)/.6)))}if(!ok&&T.near)P.cup.lay(74*smooth((t-1)/.42),T.dir)}
+  const end=t>1.15;if(end){L.res.p.copy(ok?A.mid():AV.w(T.h[0],T.h[1],Math.max(T.h[2],1.6)+3)).add(V3(0,ok?.72:.5,0));put(L.res,ok?'抓着了':`差 ${F1(T.e)} 厘米`,ok?'yes':'bad')}else put(L.res,'');
+  if(end&&!ok){P.err.set(0,AV.w(T.h[0],T.h[1],.5),AV.w(cfg.x,cfg.y,.5));P.err.end(1)}else P.err.end(0);
+  P.ring.material.color.set(!end?0xF0F9FF:ok?cBot:0xFB7185);if(end&&!T.n){T.n=1;E.tally[0]++;E.tally[1]+=ok?1:0;ui()}
+  if(E.auto&&!NV.RM&&t>(ok?2.25:2.5)&&!E.L)next();
+}
+const follow=(x,y)=>{A.drop();A.set([...answer(x,y),90,70])};                // 人带着手臂：杯子在哪，就把手摆到哪
+const gap=()=>{const h=hand(ask(E.N,cfg.x,cfg.y)),e=Math.hypot(h[0]-cfg.x,h[1]-cfg.y,h[2]-Z);P.err.set(0,AV.w(...h),AV.w(cfg.x,cfg.y,Z));P.err.end(e>.4?1:0);L.res.p.copy(AV.w(...h)).add(V3(0,.34,0));put(L.res,e<TOL?'和人的样子对上了':`差 ${F1(e)} 厘米`,e<TOL?'yes':'bad')};
+// 人录一遍：k 从 0 到 1，伸过去，放低，合爪，抬一点
+function record(c,from,k,lift=5){
+  const q=answer(...c),h=[c[0],c[1],Z];if(k<.3)A.set(lerp(from,above(h,7),smooth(k/.3)));else if(k<.5)A.set(lerp(above(h,7),[...q,90,70],smooth((k-.3)/.2)));else if(k<.66)A.set([...q,90,70+(HELD-70)*smooth((k-.5)/.14)]);else{if(!A.held){A.set([...q,90,HELD]);A.hold(P.cup)}A.set(lerp([...q,90,HELD],above(h,lift,HELD),smooth((k-.66)/.26)))}
+}
+
+/* ---------- 每一帧 ---------- */
+function tick(now){
+  if(!X||!E.J)return;const m=E.m;if(E.L)studying(now);
+  if(m==='over')overview(now);
+  else if(m==='rec'){const u=now-E.t0,k=Math.floor(u/1.5);if(u<0)A.set(AV.HOME);else if(k<5){const d=E.J.D[k];if(E.k!==k){E.k=k;E.from=A.q.slice();stand(d[0],d[1]);X.formulas();ui()}record([d[0],d[1]],E.from,(u-k*1.5)/1.5);const n=k+((u-k*1.5)>.95?1:0);if(n!==E.shown){E.shown=n;pins();ui()}}
+    else{const n=Math.min(50,5+Math.floor((u-7.5)*20));if(n!==E.shown){E.shown=n;pins();ui()}if(E.k!==9){E.k=9;E.from=A.q.slice();stand(24,5);X.formulas()}A.set(lerp(E.from,[...answer(24,5),90,70],smooth((u-7.5)/.6)));if(n>=50){E.m='hold';ui()}}}
+  else if(m==='hold')follow(cfg.x,cfg.y);
+  else if(m==='guess'||m==='learn'){if(m==='guess'&&E.auto&&!NV.RM){const u=now-E.t0;stand(24+6.4*Math.sin(.55*u),5+6*Math.sin(.41*u+.4)-5*smooth(u/3));}follow(cfg.x,cfg.y);const a=ask(E.N,cfg.x,cfg.y);GH.set([...a,90,70]);gap();if(X.vis('web')){const [mm,ss]=[E.N.m,E.N.s],x=(cfg.x-mm[0])/ss[0],y=(cfg.y-mm[1])/ss[1],o=think(E.N.P,x,y);P.web.set(E.N.P,[[x,y],LA,LB,o]);['往前','往左'].forEach((t,i)=>put(L.in[i],`${t} ${F1(i?cfg.y:cfg.x)}`));CN.forEach((t,i)=>put(L.out[i],`${t} ${F1(a[i])}°`))}}
+  else if(m==='try'){if(E.t)trying(now)}
+  if(X.vis('now')){const q=answer(cfg.x,cfg.y),h=ht(q[cfg.j]);P.now.set(0,B.at(cfg.x,cfg.y,0),B.at(cfg.x,cfg.y,h));P.now.end(1);P.nowb.set(0,B.at(cfg.x,cfg.y,h),0xF0F9FF);P.nowb.end(1);L.now.p.copy(B.at(cfg.x,cfg.y,h)).add(V3(0,.24,0));put(L.now,`${CN[cfg.j]} ${F1(q[cfg.j])}°`)}
+  if(X.vis('cols')){const to=cfg.raw?0:1;if(Math.abs(E.mix-to)>.002||E.cd!==E.J){E.cd=E.J;E.mix=NV.RM?to:E.mix+(to-E.mix)*.08;if(Math.abs(E.mix-to)<.002)E.mix=to;colDraw()}}
+  if((E.L||m==='guess'||m==='over')&&now-E.ui>.12){E.ui=now;ui();X.formulas();if(X.sc().inset)X.inset()}
+}
+// 总览：五处各录十遍，学一遍，再让它自己去试
+function overview(now){
+  const u=now-E.t0;if(u<0)return;
+  if(u<5.4){const i=Math.min(4,Math.floor(u/1.08)),k=u/1.08-i;if(E.k!==i){E.k=i;E.from=i?above([...SPOT[5][i-1],Z],7):AV.HOME.slice();A.by(cMan);stand(...SPOT[5][i])}record(SPOT[5][i],E.from,k,4);const n=i*10+Math.floor(10*smooth((k-.35)/.5));if(n!==E.shown){E.shown=n;pins()}}
+  else if(E.k!==9){E.k=9;E.shown=999;A.by(cBot);A.drop();stand(24,5);study(3,{then:()=>{E.m='try';E.t=null;E.qi=0;E.tally=[0,0];next()}});E.ph='learn'}
+  else A.set(lerp(A.q,above([24,0,Z],9),.08));
+}
+
+/* ---------- 拖杯子，拖十个点 ---------- */
+function drags(){
+  const cup=[];P.cup.g.traverse(m=>{if(m.isMesh)cup.push(m)});const where=(e,b)=>{const p=AV.hit(S,e,0);if(!p)return null;return b?B.un(p):[p.x*10,-p.z*10]},in_=q=>q&&q[0]>15.1&&q[0]<32.9&&Math.abs(q[1])<12.9,lim=q=>[clamp(q[0],16,32),clamp(q[1],-12,12)];
+  AV.drag(S,{pick:e=>{if(!X||!E.N)return null;if(X.vis('board')){const q=where(e,true);if(in_(q)){if(X.is('own')){let b=-1,m=2.4;E.spots.forEach((p,i)=>{const d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(d<m){m=d;b=i}});if(b>=0)return {spot:b}}return {b:true}}}if(S.pick(e,cup)||in_(where(e,false)))return {b:false};return null},
+    start:(h,e)=>{if(h.spot===undefined){E.auto=false;if(E.m==='over'){E.shown=999;E.m='try';A.by(cBot);study(.01)}if(E.m==='rec'){E.m='hold';E.shown=999;pins()}if(E.L&&!E.L.then){}else if(E.L)E.L.then=null;E.t=null;put(L.res,'');P.err.end(0);drop(h,e)}},
+    move:(h,e)=>drop(h,e),end:h=>{if(h.spot!==undefined){E.J=null;study(1.2,{then:()=>{E.auto=true;next()}});X.refresh(true);return}if(E.m==='try')begin(cfg.x,cfg.y);X.refresh(true)}});
+  const drop=(h,e)=>{const q=where(e,h.b||h.spot!==undefined);if(!q)return;const [x,y]=lim(q);if(h.spot!==undefined){E.spots[h.spot]=[Math.round(2*x)/2,Math.round(2*y)/2];P.sp[h.spot].g.position.copy(B.at(...E.spots[h.spot],0));return}place(x,y)};
+}
+// 杯子挪到哪，手臂跟到哪：人带着的时候照答案，它自己的时候照它猜的，悬在上头
+function place(x,y){[x,y]=[x,y].map(v=>Math.round(10*v)/10);cfg.x=x;cfg.y=y;if(S)stand(x,y);if(!S){ui();X.formulas();return}if(E.m==='try'){const h=hand(brain(x,y)),e=off(brain(x,y),x,y);A.set(above(h,7));L.res.p.copy(A.mid()).add(V3(0,.5,0));put(L.res,e<TOL?'够得准':`会差 ${F1(e)} 厘米`,e<TOL?'yes':'bad')}ui();X.formulas()}
+
+/* ---------- 跟着设置变的东西 ---------- */
+function draw(){if(!S||!E.J)return;S.show('truth',!!cfg.truth&&(X.is(4)||X.is(5)),-1);pins();look()}
+const inset=(k,svg,el)=>{
+  const J=E.J,lg=v=>Math.log10(Math.max(.1,v));
+  if(k==='loss'){el.innerHTML=TALL?'教过的，平均差几毫米':'教过的五十遍，夹爪平均差几毫米';const Q=J.stops.filter(s=>s<=Math.min(E.r,J.L.t));AV.chart(svg,{h:108,l:30,log:1,x:[1,J.rounds+1],y:[0,2.1],yt:[[0,'1'],[1,'10'],[2,'100']],xt:[[1,'0'],[11,'10'],[101,'100'],[J.rounds+1,'2,000 轮']],grid:1,lines:[{p:Q.map(s=>[s+1,lg(stat(J,s).taught)]),c:'#F5B94A',w:2}],dots:Q.length?[{x:Q[Q.length-1]+1,y:lg(stat(J,Q[Q.length-1]).taught),c:'#00F2A9',r:4.4}]:[]})}
+  if(k==='spread'){el.innerHTML=TALL?'摆几处，百分之几抓得着':'摆几处，桌上百分之几抓得着';const l=(n,c,d)=>({p:AVG[n].map((v,i)=>[i,v]),c,w:2,dash:d});AV.chart(svg,{h:112,l:30,x:[-.3,4.3],y:[0,105],yt:[0,50,100],xt:KIND.map((v,i)=>[i,v+(i<4?'':' 处')]),grid:1,lines:[l(200,'#A78BFA','4 3'),l(50,'#F0F9FF')],dots:[{x:KIND.indexOf(cfg.p),y:100*share(E.map),c:'#00F2A9',r:4.8}]});svg.innerHTML+=`<text x="${svg.viewBox.baseVal.width*.33}" y="26" fill="#C4B5FD">录 200 遍</text><text x="${svg.viewBox.baseVal.width*.5}" y="58" fill="#F0F9FF">录 50 遍</text>`}
+  if(k==='paper'){el.innerHTML=TALL?'柱：考卷上　红线：真的':'柱子是考卷上的，红线是真的（毫米）';const G=[['frame','按帧抽'],['take','按段抽'],['new','新地方']],bars=[],segs=[];G.forEach(([h],i)=>{const on=h===cfg.how;[0,1].forEach(w=>{const c=w?'#94A3B8':'#00F2A9',me=on&&(w?'copy':'net')===cfg.who;bars.push({x0:i+.14+w*.36,x1:i+.48+w*.36,y:QZ[h][w],c,o:on?me?1:.7:.3});segs.push({x0:i+.12+w*.36,x1:i+.5+w*.36,y:QZ[h][2+w],c:me?'#F43F5E':'#7F3148',w:me?2.4:1.6})})});AV.chart(svg,{h:122,l:26,x:[0,3],y:[0,40],yt:[0,20,40],xt:G.map(([h,t],i)=>[i+.5,t]),grid:1,bars,segs});const W=svg.viewBox.baseVal.width;svg.innerHTML+=`<rect x="32" y="12" width="8" height="8" fill="#00F2A9"/><text x="43" y="20" fill="#94A3B8">网络</text><rect x="72" y="12" width="8" height="8" fill="#94A3B8"/><text x="83" y="20" fill="#94A3B8">死背的</text>`}
+  if(k==='over'){el.innerHTML=TALL?'黄：教过的　红：全桌':'黄：教过的。红：整张桌子（毫米）';const Q=J.stops.filter(s=>s>=60&&s<=Math.min(E.r,J.L.t));AV.chart(svg,{h:112,l:30,log:1,x:[60,20000],y:[-.2,1.5],yt:[[0,'1'],[1,'10']],xt:[[100,'100'],[1000,'1,000'],[20000,'20,000 轮']],grid:1,lines:[{p:Q.map(s=>[s,lg(stat(J,s).taught)]),c:'#F5B94A',w:2},{p:Q.map(s=>[s,lg(stat(J,s).mean)]),c:'#FB7185',w:2}],vs:Q.length?[{x:Math.max(60,Q[Q.length-1]),c:'#00F2A9'}]:[]})}
+};
+const stopAt=r=>Math.max(0,STOPS.findIndex(s=>s>=r));
+function ui(){
+  if(!E.J)return;const J=E.J,set=(id,t)=>{const e=$(id);if(e.textContent!==t)e.textContent=t},nm=a=>a.forEach((t,j)=>set('#n'+(j+1),t)),rd=a=>a.forEach((t,j)=>set('#r'+(j+1),t)),none=X.is(1)||E.blank||E.m==='over',e=E.N?off(brain(cfg.x,cfg.y),cfg.x,cfg.y):0,sh=E.map.length?share(E.map):0;let bad=false;
+  if(X.is(1)){nm(['杯子往前','杯子往左','答案','录了']);rd([F1(cfg.x)+' 厘米',F1(cfg.y)+' 厘米','四个角度',Math.min(50,E.shown)+' 遍'])}
+  else if(X.is(8)){const cp=cfg.who==='copy',m=cp?examCopy(J.D,J.Q):exam(E.N,J.Q);nm(['考卷上差','真的差','桌上抓得着','考题']);rd([F1(m)+' 毫米',F1(10*mean(E.map))+' 毫米',pc(sh),J.Q.length+' 道'])}
+  else{nm(['桌上抓得着','教过的地方差','这只杯子差','学了']);rd([none?'—':pc(sh),none||!E.N?'—':F1(exam(E.N,J.D))+' 毫米',none?'—':F1(e)+' 厘米',E.m==='over'?'还没学':th(E.r)+' 轮']);bad=!none&&e>=TOL}
+  $('#r3').style.color=bad?'#FB7185':'';
+  const sl=(id,v,s,dis)=>{const q=$(id);if(document.activeElement!==q||q.disabled)q.value=v;q.disabled=!!dis;set(id.replace('#s','#v'),s)},ex=X.is(8)||!!X.exp;
+  sl('#s_x',cfg.x,F1(cfg.x)+' 厘米',false);sl('#s_y',cfg.y,F1(cfg.y)+' 厘米',false);sl('#s_r',stopAt(Math.min(E.r,2000)),th(Math.min(E.r,2000))+' 轮',X.is(0)||X.is(1)||X.is(2)||ex);sl('#s_k',cfg.shake*10,F1(cfg.shake*10)+' 毫米',X.is(0)||X.is(1)||X.is(2)||X.is(7)||ex);
+  $('#bGo').disabled=X.is(1)||X.is(2)||X.is(3)||E.m==='over'||!S;$('#status').innerHTML=X.is(1)||X.is(2)||X.is(3)?'这几步是人带着手臂。拖杯子，手臂跟着人的答案走。':E.tally[0]?`它自己试了 ${E.tally[0]} 回，抓着 <b>${E.tally[1]}</b> 回。`:'点桌面任何一处，杯子就放到那儿。';
+}
+
+/* ---------- 代码 ---------- */
+const n1=v=>String(+v.toFixed(1)),n2=v=>String(+v.toFixed(2)),arr=(a,f=n1)=>'['+a.map(f).join(', ')+']';
+const code=()=>{
+  const C=[],J=E.J;if(!J)return [['']];
+  if(X.is(0)||X.is(1)){const x=+cfg.x.toFixed(1),y=+cfg.y.toFixed(1),R=Math.hypot(x-3.88,y),b=-(Math.atan2(y,x-3.88)-Math.asin(2.1/R))*180/Math.PI;
+    C.push(['from math import atan2, asin, degrees, hypot'],[`前, 左 = ${x}, ${y}`,'# 题目：杯子在哪，几厘米',1,'q'],['远 = hypot(前 - 3.88, 左)','# 离底座的转轴多远',0,'base'],['底座 = -degrees(atan2(左, 前 - 3.88) - asin(2.1 / 远))','# 转向杯子；夹爪偏 2.1 厘米，补回来',0,'base'],['print(round(底座, 1))',`# → ${n1(b)}：四个答案里的头一个`,1,'base'],[''],['课本 = 50 * (2 + 4)','# 五十遍，一遍两个数的题、四个数的答案',0,'cnt'],['print(课本)','# → 300：要背的就这么些数',1,'cnt']);return C}
+  if(X.is(2)){C.push(['import numpy as np'],['层 = [2, 16, 16, 4]','# 进去 2 个数，中间两层各 16 格，出来 4 个',0,'web'],['旋钮 = sum(a * b + b for a, b in zip(层, 层[1:]))','# 每根线一个，每格再加一个偏移',0,'web'],['print(旋钮)','# → 388',1,'web'],[''],['def 想(o, 线, 偏):','# 进去一只杯子的位置，出来四个角度',0,'think'],['    for w, b in zip(线, 偏):',null,0,'think'],['        z = o @ w + b','# 乘一乘，加一加',0,'think'],['        o = z / np.sqrt(1 + z * z) if w is not 线[-1] else z','# 压一压，再大也不过 1',0,'think'],['    return o',null,0,'think']);return C}
+  if(X.is(3)){const D=[0,1,2,3,4].map(i=>J.D[i]),x=D.map(d=>+d[1].toFixed(1)),y=D.map(d=>d[2]);let w=0,b=0;for(let k=0;k<500;k++){let gw=0,gb=0;x.forEach((v,i)=>{const e=w*v+b-y[i];gw+=2*e*v/5;gb+=2*e/5});w-=.01*gw;b-=.01*gb}
+    C.push(['左 = '+arr(x),'# 头五遍示范，杯子往左几厘米',1,'data'],['底座 = '+arr(y),'# 人把底座转到几度',1,'data'],['w, b = 0.0, 0.0','# 只留两个旋钮，先瞎猜',0,'init'],['for 轮 in range(500):',null,0,'step'],['    差 = [w * x + b - y for x, y in zip(左, 底座)]','# 猜一遍，看差多少',0,'step'],['    w -= 0.01 * sum(2 * d * x for d, x in zip(差, 左)) / 5','# 往误差变小的那边拧一点',0,'step'],['    b -= 0.01 * sum(2 * d for d in 差) / 5',null,0,'step'],['print(round(w, 1), round(b, 1))',`# → ${n1(w)} ${n1(b)}：往左 1 厘米，底座转 ${n1(Math.abs(w))} 度`,1,'step']);return C}
+  if(X.is(7)){const [m,s]=scale(J.D),q=answer(cfg.x,cfg.y).map(v=>+v.toFixed(1)),M=m.slice(2).map(v=>+v.toFixed(1)),V=s.slice(2).map(v=>+v.toFixed(1));C.push(['角度 = '+arr(q),'# 杯子在这儿，人的四个答案',1,'q'],['平均 = '+arr(M),'# 五十遍示范数出来的',1,'tab'],['一般差 = '+arr(V),null,0,'tab'],['统一 = [(a - m) / s for a, m, s in zip(角度, 平均, 一般差)]','# 减平均，除以一般差多少',0,'do'],['print([round(v, 2) for v in 统一])','# → '+arr(q.map((v,i)=>(v-M[i])/V[i]),n2),1,'do'],[''],['print((60 - 50) / 20, (60 - 55) / 20)','# → 0.5 0.25：同一个 60 度，拿错一张表就小了一半',0,'wrong']);return C}
+  if(X.is(8)){const how=cfg.how;C.push(['段 = [i // 5 for i in range(250)]','# 五十段，一段挑 5 帧',0,'set'],...(how==='frame'?[['考 = [i for i in range(250) if i % 5 == 2]','# 每 5 帧抽 1 帧当考题',1,'pick']]:how==='take'?[['考 = [i for i in range(250) if 段[i] >= 40]','# 最后 10 段整段留着当考题',1,'pick']]:[['考 = list(range(250, 300))','# 另录 10 段，杯子随便摆',1,'pick'],['段 += [50 + i // 5 for i in range(50)]',null,0,'pick']]),['教 = [i for i in range(250) if i not in 考]',null,0,'pick'],['漏 = sum(any(段[i] == 段[j] for j in 教) for i in 考)','# 几道考题，同一段里有教过的',0,'leak'],['print(len(考), 漏)',`# → 50 ${how==='frame'?50:0}`,1,'leak']);return C}
+  if(X.is('slip')){const F=flags(),e=F.F.map(i=>+F.e[i].toFixed(1)),q=[10,11,9];C.push(['差 = {'+F.F.map((i,k)=>`${i}: ${n1(e[k])}`).join(', ')+'}','# 拿别人教、考它，差过 2 厘米的，几厘米',1,'turn'],['手滑 = [8, 23, 37]','# 其实只有这三遍',0,'turn'],['冤枉 = [k for k in 差 if k not in 手滑]',null,0,'turn'],['print(len(差), len(冤枉))',`# → ${e.length} ${e.length-3}`,1,'turn'],[''],['a, b, c = 10, 11, 9','# 一个关节，前后三帧各几度',0,'jump'],['print(a - 2 * b + c)','# → -3：跟前后两帧比，也能圈出跳的那一帧',0,'jump']);return C}
+  if(X.is('over')){const Q=J.stops.filter(s=>s>=1000&&s<=J.L.t&&[1000,2000,5000,10000,20000].includes(s)),T=Q.map(s=>+stat(J,s).mean.toFixed(1));if(Q.length){let b=0;T.forEach((v,i)=>{if(v<T[b])b=i});C.push(['轮 = '+arr(Q,String),'# 学了几轮',1,'cur'],['教过的 = '+arr(Q.map(s=>stat(J,s).taught)),'# 教过的地方，平均差几毫米',1,'cur'],['没教过的 = '+arr(T),'# 整张桌子，平均差几毫米',1,'cur'],['停 = 没教过的.index(min(没教过的))','# 看没教过的地方，什么时候停',0,'stop'],['print(轮[停])',`# → ${Q[b]}`,1,'stop'])}else C.push(['轮 = 0','# 还没学到 1,000 轮',1,'cur']);return C}
+  const rows=[...Array(17)].map((_,i)=>E.map.slice(i*25,i*25+25).filter(e=>e<TOL).length),t=rows.reduce((a,b)=>a+b,0);
+  C.push(['','# 从近到远 17 排，每排 25 块，各抓得着几块',0,'map'],['每排 = '+arr(rows,String),null,1,'map'],['print(sum(每排), round(100 * sum(每排) / 425))',`# → ${t} ${Math.round(100*t/425)}：抓得着几块，占百分之几`,1,'map']);
+  if(X.is(5)){const a=[-8,0,8],b=a.map(v=>+answer(24,v)[0].toFixed(1)),it=v=>v<=-8?b[0]:v>=8?b[2]:v<0?b[0]+(b[1]-b[0])*(v+8)/8:b[1]+(b[2]-b[1])*v/8,r=v=>+answer(24,v)[0].toFixed(1);C.push([''],['import numpy as np'],['左 = [-8, 0, 8]','# 只教过三个地方',0,'gap'],['底座 = '+arr(b),'# 人的答案',0,'gap'],['print(round(np.interp(4, 左, 底座), 1))',`# → ${n1(it(4))}：夹在中间，补得出来（人是 ${n1(r(4)).replace('-','−')}）`,0,'gap'],['print(round(np.interp(12, 左, 底座), 1))',`# → ${n1(it(12))}：伸到外头，只会照搬最边上的（人是 ${n1(r(12)).replace('-','−')}）`,0,'gap'])}
+  else if(X.is('own')||X.is(6)){const Q=X.is('own')?E.spots:SPOT[cfg.p].slice(0,cfg.p===50?10:25),far=Math.max(...GRID.map(([x,y])=>Math.min(...(X.is('own')?E.spots:SPOT[cfg.p]).map(p=>Math.hypot(p[0]-x,p[1]-y)))));if(X.is('own'))C.push([''],['点 = ['+Q.map(p=>`(${n1(p[0])}, ${n1(p[1])})`).join(', ')+']','# 十个点',1,'spot'],['空 = max(min(((x - a)**2 + (y - b)**2)**0.5 for a, b in 点)',null,0,'spot'],['        for x in range(16, 33) for y in range(-12, 13))',null,0,'spot'],['print(round(空, 1))',`# → ${n1(far)}：离得最远的那块，几厘米外才有一个点`,1,'spot']);else C.push([''],['手抖 = '+n1(cfg.shake*10),'# 毫米',1,'avg'],['print(round(手抖 / ('+Math.max(1,Math.round(cfg.n/cfg.p))+' ** 0.5), 1))',`# → ${n1(+n1(cfg.shake*10)/Math.sqrt(Math.max(1,Math.round(cfg.n/cfg.p))))}：同一处多录几遍，手抖互相抵掉，剩几毫米`,1,'avg'])}
+  return C;
+};
+const two=()=>X.is(1)?{on:[1,2],n1:'这一层先只看一样：杯子在哪',n2:'人当时把关节摆成几度，就是答案'}:X.is(2)?{on:[2],n2:'想，就是这 388 个旋钮乘一乘、加一加'}:X.is(8)?{on:[2],n2:'学没学会，看考卷怎么出'}:{on:[2],n2:'从五十遍示范里学出来的'};
+
+/* ---------- 讲解 ---------- */
+const lv=v=>`<b>${v}</b>`,btn=(d,t,p)=>`<button type="button"${p?' class="pri"':''} data-do="${d}">${t}</button>`,seg=(k,cur,a)=>`<div class="seg">${a.map(([v,t])=>`<button type="button" class="${String(v)===String(cur)?'on':''}" data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div>`,lbl=t=>`<div class="lbl">${t}</div>`;
+const four=both=>{const q=answer(cfg.x,cfg.y),g=both&&E.N?ask(E.N,cfg.x,cfg.y):null;return {eq:`<table><tr><th></th><th>人的答案</th>${g?'<th>它猜的</th><th>差</th>':''}</tr>${CN.map((n,i)=>`<tr${i===cfg.j&&!X.is(2)?' class="on"':''}><td>${n}</td><td>${F1(q[i])}°</td>${g?`<td>${F1(g[i])}°</td><td>${F1(g[i]-q[i])}</td>`:''}</tr>`).join('')}</table>`}};
+const own={
+  joint:()=>seg('truth',cfg.truth,[[0,'只看它猜的'],[1,'铺上人的答案']])+lbl('钉子和网，看哪个关节')+seg('j',cfg.j,CN.map((n,i)=>[i,n])),
+  rec:()=>lbl('钉子有多高，看哪个关节')+seg('j',cfg.j,CN.map((n,i)=>[i,n]))+`<div class="btns">${btn('rec','再录一回',1)}</div>`,
+  guess:()=>`<div class="btns">${btn('seed','换一套瞎猜',1)}</div>`,
+  learn:()=>`<div class="btns">${btn('again','从头学一遍',1)}</div>`+lbl('钉子和网，看哪个关节')+seg('j',cfg.j,CN.map((n,i)=>[i,n])),
+  seed:()=>seg('truth',cfg.truth,[[0,'只看它猜的'],[1,'铺上人的答案']])+`<div class="btns">${btn('seed','重录一回，再学',1)}</div>`,
+  spread:()=>lbl('摆几处')+seg('p',cfg.p,KIND.map(v=>[v,v]))+lbl('一共录几遍')+seg('n',cfg.n,[[50,'50 遍'],[200,'200 遍']]),
+  raw:()=>seg('raw',cfg.raw,[[0,'先统一大小'],[1,'原样喂进去']]),
+  paper:()=>lbl('考题怎么出')+seg('how',cfg.how,[['frame','按帧抽'],['take','按段抽'],['new','摆到新地方']])+lbl('谁来考')+seg('who',cfg.who,[['net','网络'],['copy','死背的']]),
+  spots:()=>`<div class="btns">${btn('mine','摆回我的')}${btn('mid','全挤中间')}${btn('toss','随手撒')}</div>`,
+  cut:()=>seg('cut',cfg.cut,[['keep','都留着'],['all','圈出来的全删'],['three','只删手滑的']]),
+  over:()=>`<div class="btns">${btn('long','从头学两万轮',1)}${btn('stop2','停在两千轮')}</div>`
+};
+const val=()=>share(E.map),BD=['desk','board','map','dots','pins','net'],STEPS=[
+ {t:'照着学',on:BD,cam:cam(BOTH),code:['q','base','cnt'],m:'over',cfg:{},
+  d:'LeRobot 的文档建议这么起步：杯子摆五个地方，一处录十遍，凑够五十遍。照着录完，学完，再把杯子放遍整张桌子考它：绿的抓得着，红的抓空。只有一半是绿的。',
+  f:()=>[{say:'一颗黄钉子，就是人录的一遍'},{say:'右边那张网，是它学出来的猜法'}],fw:'照着人做过的学，行话叫行为克隆。这一层考的都是“杯子摆在哪”；它自己走偏了怎么办，是第5层。'},
+ {t:'一道题，一个答案',on:['desk','board','dots','pins','now'],cam:cam(BOTH),code:['q','base','cnt'],own:'rec',m:'rec',cfg:{},
+  d:'一遍示范有 150 帧，先只挑一帧：夹爪正要合上的那一刻。题目是杯子在哪，两个数。答案是手臂弯成什么样，四个关节各几度，人摆好了，读出来就是。五十遍，就是五十道带答案的题。拖拖杯子，看答案怎么变。',
+  f:()=>[four(false)],fw:'第3层的“看见了什么”，这里先换成一句话：杯子在哪。真的模型得自己从画面里找。'},
+ {t:'先瞎猜',on:['desk','ghost','web'],cam:cam(()=>[...deskB,webB]),code:['web','think'],own:'guess',m:'guess',cfg:{r:0,y:0},
+  d:'一张小网络：左边进去两个数，右边出来四个角度，中间 388 个旋钮。一开始旋钮是随便拧的，所以绿网格的手臂净瞎指。实心那条是人的答案。它最后学到的东西，全在这些旋钮里：没有“杯子”两个字，也没有“往左”两个字。',
+  f:()=>[four(true)],fw:'真的 ACT 有八千万个左右，也是从瞎猜开始。网络里头怎么算，另有一门课。'},
+ {t:'差多少，往回改一点',on:solo(['desk','ghost',...BD.slice(1),'stick']),cam:cam(SOLO),code:['init','step'],own:'learn',inset:'loss',m:'learn',cfg:{x:29,y:-8,j:1},
+  d:'把五十道题挨个猜一遍，看差多少：右边的红棍子，就是网离黄钉子还有多远。每个旋钮往误差变小的那边拧一点，这算一轮。改两千轮，网就被钉子拽过去了。底下的桌面也跟着一块一块变绿。',
+  f:()=>[{say:`学了 ${lv(th(E.r))} 轮，教过的地方平均差 ${lv(E.N&&E.J?F1(exam(E.N,E.J.D))+' 毫米':'—')}`},{say:'误差：四个角度各差多少，平方，再平均'}],fw:'平方有个脾气：两种答案都对的时候，它偏要取当中那个。第7层吃它的亏。'},
+ {t:'五十遍全摆正中',on:BD,cam:cam(BOTH),code:['map'],own:'joint',m:'try',list:[[24,0],[24,5],[24,-5],[29,0],[24,1],[19,-3]],cfg:{p:1,y:0},
+  d:()=>`杯子每回都摆在正中，录五十遍。教过的地方只差 ${F1(E.N?exam(E.N,E.J.D):1.6)} 毫米，漂亮。整张桌子呢？${pc(val())}。杯子往旁边挪 5 厘米，它只跟过去 2 厘米：网只在当中那一小撮钉子上钉住了，别处爱怎么翘就怎么翘。`,
+  f:()=>[{say:`425 块里，抓得着 ${lv(E.map.filter(e=>e<TOL).length)} 块`}],fw:'教过的地方差得少，不说明别处抓得着。这两个数要分开看。'},
+ {t:'摆五个地方',on:[...BD,'rope'],cam:cam(BOTH),code:['map','gap'],own:'seed',m:'try',cfg:{p:5},
+  d:()=>{const a=E.J&&E.map.length?inout(E.J.D,E.map):[1,0,1,0];return `一样是五十遍，换成五个地方各十遍，从 6% 涨到 ${pc(val())}。黄绳子圈住的里头，钉子和钉子之间没人教过，它自己补上了：${a[0]} 块里抓得着 ${pc(a[1]/a[0])}。绳子外头，只剩 ${pc(a[3]/a[2])}。中间的它会补，外头的它瞎猜。`},
+  f:()=>[{say:`换四十回重录重学，平均：圈里 ${lv('70%')}，圈外 ${lv('36%')}`}],fw:'重录几回看看：没教过的地方怎么补，全看运气。教得越匀，越不看运气。行话管中间的叫插值，外头的叫外推。'},
+ {t:'多录，还是铺开',on:solo(BD),cam:cam(SOLO),code:['map','avg'],own:'spread',inset:'spread',m:'try',cfg:{p:25},
+  d:()=>cfg.shake>=.3?`手抖得厉害的时候，多录就值了：同一处录好几遍，东抖一下、西抖一下，互相抵掉。手抖 5 毫米，十处录 50 遍，抓得着不到一半；录 200 遍，八成多。`:'五个地方，从 50 遍录到 200 遍，四倍的活，51% 只变成 61%。还是 50 遍，铺到二十五处，99%。铺开管“没见过”，多录管“手抖”，两样病，两样药。',
+  f:()=>[{say:`${cfg.p} 处，一共 ${cfg.n} 遍：抓得着 ${lv(pc(val()))}`}],fw:'真机上别一上来就铺满：先五处各十遍，抓稳了再加地方。有人在真机上录过四万多遍来数，也是这个理：换地方、换东西，比原地多录要紧得多。'},
+ {t:'大小先统一',on:['desk','map','dots','cols'],cam:cam(()=>[...deskB,AV.b3(BX-1.7,BX+1.9,-.1,2.5,BZ-.2,BZ+.2),AV.b3(BX-1.7,BX+1.9,-.1,0,BZ-.6,BZ+1)]),code:['q','tab','do','wrong'],own:'raw',m:'try',cfg:{p:50},
+  d:()=>cfg.raw?'原样喂进去：杯子往前是二三十，肩是零下七八十，腕是四五十。数太大，网络里头一层一乘就顶到头，旋钮再怎么拧都没反应。学了两千轮，不管杯子摆在哪儿，它都去同一个地方：五十个答案的平均。':'喂进去之前，每一列先减掉平均，再除以一般差多少，六列数就都绕着 0，一样高矮。吐出来的时候再倒回去。就多这一步，桌子从一块不绿，变成几乎全绿。',
+  f:()=>[{say:`桌上抓得着 ${lv(pc(val()))}`},{say:'(60 − 50) ÷ 20 = 0.5；平均错写成 55，就成了 0.25'}],fw:'行话叫归一化。平均和一般差，跟着模型一起存。还原的时候拿错一张表，就是第2层那 30 度。'},
+ {t:'考卷怎么分',on:solo(['desk','board','map','dots','flat','ask']),cam:cam(()=>TALL?[flatB]:FLAT()),code:['set','pick','leak'],own:'paper',inset:'paper',m:'exam',cfg:{p:5,how:'frame',who:'copy'},
+  d:()=>({frame:'学得好不好，得留几道题考。按帧抽：每五帧抽一帧当考题。可前后两帧几乎一样，等于考题的隔壁就印在课本上。“死背的”什么也没学会，只会翻最像的那一帧照抄，也考出 0.5 毫米，比网络还好。',take:'按段抽：最后十遍整段留着考，课本里没有它的隔壁了。死背的露了馅。可紫旗子还是插在那五个地方，插在绿的那几块上，分数照样好看。',new:'另录十遍，杯子摆到没教过的地方。这回考卷上的分数，和拿整张桌子一块一块试出来的，对上了：网络差 1 厘米，死背的差 3 厘米多。'})[cfg.how],
+  f:()=>[{say:`${cfg.who==='copy'?'死背的':'网络'}：考卷上差 ${lv(F1(QZ[cfg.how][cfg.who==='copy'?1:0])+' 毫米')}，真的差 ${lv(F1(E.map.length?10*mean(E.map):0)+' 毫米')}`}],fw:()=>cfg.how==='take'?'LeRobot 默认不留考题。开了就按段留，留的是最后录的那几段。所以五个地方要轮着录：一处录完再换下一处，最后那处就整个没教。':cfg.how==='frame'?'考题混进了课本，行话叫数据泄漏。':'一回一回上手考，几回才算数，第9层讲。'}
+];
+const EXPS={
+ own:{no:1,step:6,t:'自己摆十个点',on:['desk','board','map','dots','spots'],cam:cam(FLAT),code:['map','spot'],own:'spots',m:'try',cfg:{p:10},
+  d:'五十遍，只许摆十个地方，每处五遍。拖右边的黄点，松手就重学一遍。圈是 3 厘米：夹在几个点中间的时候，这么远多半抓得着。我的摆法是 92%，看你能不能赢。',
+  f:()=>[{say:`你这么摆：${lv(pc(val()))}`},{say:`最空的那块，离最近的点有 ${lv(F1(Math.max(...GRID.map(([x,y])=>Math.min(...E.spots.map(p=>Math.hypot(p[0]-x,p[1]-y))))))+' 厘米')}`}],fw:'诀窍是别留大空，边上也得顾到。真机上，杯子只会摆在一小块地方，就别去铺整张桌子。'},
+ slip:{no:2,step:3,t:'手滑了三遍',on:[...BD,'flag'],cam:cam(BOTH),code:['turn','jump'],own:'cut',m:'try',cfg:{j:0,cut:'keep'},
+  d:()=>cfg.cut==='keep'?`五十遍里，有三遍手滑，往左偏了 5 厘米。它分不清哪遍是高手、哪遍是手滑，全照背：三颗歪钉子，把网拽出三个坑，桌上从 93% 掉到 ${pc(val())}。`:cfg.cut==='all'?`让每一遍轮流当考题，拿别人教、考它，差过 2 厘米的画个圈。圈出来 ${flags().F.length} 遍，三个红圈真是手滑，另外 ${flags().F.length-3} 个紫圈是冤枉的：多半挨着手滑的那遍，被它带歪了，也有在边上、没几个邻居的。全删了，那几块就没人教，${pc(val())}。`:`人看一眼录像，只删真手滑的三遍，回到 ${pc(val())}。所以程序只管圈疑点，删不删，人来定。`,
+  f:()=>[{say:`桌上抓得着 ${lv(pc(val()))}`}],fw:'画面冻住、动作慢半拍、突然跳一下，也这么办：圈出来，给人看。碰歪了又救回来的别删，第5层用得上。'},
+ over:{no:3,step:3,t:'学过了头',on:solo(BD),cam:cam(SOLO),code:['cur','stop'],own:'over',inset:'over',m:'over2',cfg:{p:10,j:1},
+  d:()=>{const r=E.r||0;return `十个地方各五遍，一直学下去。两千轮左右最好；再学，教过的地方还在变准，连人手抖的那一两毫米都背下来了，没教过的地方却越来越离谱：网在钉子之间拧成了麻花。学到两万轮，桌上丢了一半。`},
+  f:()=>[{say:`${lv(th(E.r))} 轮：教过的差 ${lv(E.N&&E.J?F1(exam(E.N,E.J.D))+' 毫米':'—')}，桌上抓得着 ${lv(pc(val()))}`}],fw:'行话叫过拟合。所以训练的时候要另备一张考卷盯着。LeRobot 默认不留考题，得自己开。'}
+};
+const SEEDS=[18,5,12,8,37,15,40,38];
+X=AV.lesson({n:4,steps:STEPS,exps:EXPS,base:['desk'],delay:g=>({board:.05,map:.15,dots:.3,pins:.35,net:.45,ghost:.35,web:.1,stick:.25,rope:.6,cols:.1,flat:.3,ask:.45,spots:.3,flag:.7,now:.4})[g]||0,groups:['desk','map','dots','board','pins','net','truth','stick','ghost','web','rope','now','cols','flat','ask','spots','flag'],build,draw,ui,code,two,own,inset,dwell:16,sky:0,
+  stop(){E.L=null},
+  enter(s,{anim}){
+    Object.assign(cfg,DEF,s.cfg);if(s.list)[cfg.x,cfg.y]=s.list[0];Object.assign(E,{t:null,auto:true,tally:[0,0],ord:null,shown:999,blank:false,k:-1,t0:NV.clock()+(anim?.7:.1),qi:0,cd:null,q:[...(s.list||[]),...TRYS],mix:cfg.raw?0:1,ph:''});if(X.is('own'))E.spots=SPOT[10].map(v=>v.slice());
+    if(S){A.drop();P.cup.g.quaternion.identity();P.err.end(0);put(L.res,'');A.by(['rec','guess','learn'].includes(s.m)?cMan:cBot);stand(cfg.x,cfg.y)}
+    const go=()=>{E.m='try';if(NV.RM||!S){if(S)begin(cfg.x,cfg.y)}else E.t=null},then=()=>next(),w=anim?.6:0;
+    if(s.m==='over'){E.m='over';E.J=job();E.ord=[0,1,2,3,4].flatMap(i=>[...Array(10)].map((_,k)=>i+5*k));if(NV.RM||!S){study();go()}else{E.shown=0;E.blank=true;show(0)}}
+    else if(s.m==='rec'){E.J=job();show(0);E.blank=true;E.m=NV.RM||!S?'hold':'rec';E.shown=E.m==='rec'?0:999}
+    else if(s.m==='guess'){E.J=job();show(0);E.m='guess'}
+    else if(s.m==='learn'){E.m='learn';study(4.4,{wait:anim?1.7:0})}
+    else if(s.m==='exam'){E.J=job();E.q=E.J.Q.filter((_,i)=>i%5===0).map(d=>[d[0],d[1]]);[cfg.x,cfg.y]=E.q[0];E.m='try';if(S)stand(cfg.x,cfg.y);study(1.4,{wait:w,then})}
+    else if(s.m==='over2'){E.m='try';cfg.r=20000;study(9,{wait:w,then});if(NV.RM)go()}
+    else{go();study(2.2,{wait:w,then})}
+    if(NV.RM&&S&&E.m==='try')begin(cfg.x,cfg.y);
+  }});
+const redo=(dur=1.6)=>{E.tally=[0,0];if(E.m==='over'||E.m==='')return;const g=E.m==='guess';if(g){E.J=job();show(0)}else study(dur,E.m==='try'?{then:()=>{if(E.auto)next();else begin(cfg.x,cfg.y)}}:{});if(NV.RM&&S&&E.m==='try')begin(cfg.x,cfg.y)};
+const DO={
+  rec(){const on=!NV.RM&&!!S;E.t0=NV.clock()+.1;E.k=-1;E.shown=on?0:999;E.m=on?'rec':'hold'},seed(){cfg.seed=SEEDS[(SEEDS.indexOf(cfg.seed)+1)%SEEDS.length];redo(2)},again(){study(4.4,{wait:.8})},
+  mine(){E.spots=SPOT[10].map(v=>v.slice());redo(1.2)},mid(){E.spots=[...Array(10)].map((_,i)=>[24+2*Math.cos(i*Math.PI/5),2*Math.sin(i*Math.PI/5)].map(v=>Math.round(2*v)/2));redo(1.2)},toss(){E.spots=[...Array(10)].map(()=>[16+16*Math.random(),-12+24*Math.random()].map(v=>Math.round(2*v)/2));redo(1.2)},
+  long(){cfg.r=20000;study(9,{then:next})},stop2(){cfg.r=2000;study(3,{to:2000,then:next})}
+};
+X.start();
+// 趁空闲先把圈疑点要的五回算好，点进去就不用等
+setTimeout(()=>{if(!('flag' in once)){const D=slipD(),e=[],go=f=>{if(f>4||'flag' in once){if(f>4&&!('flag' in once))once.flag={e,F:e.map((v,i)=>i).filter(i=>e[i]>2)};return}const L=learner(D.filter((_,i)=>i%5!==f),7),step=()=>{L.step(120);if(L.t<ROUNDS)setTimeout(step,30);else{D.forEach((d,i)=>{if(i%5===f)e[i]=far3(hand(ask(L,d[0],d[1])),hand(d.slice(2)))});go(f+1)}};step()};go(0)}},3000);
+
+/* ---------- 控件 ---------- */
+$('#own').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.do){DO[d.do]();X.refresh(true);return}
+  cfg[d.k]=['p','n','raw','j','truth'].includes(d.k)?+d.v:d.v;if(d.k==='j'||d.k==='truth'){draw()}else if(d.k==='who'){calc();E.tally=[0,0];if(S)begin(cfg.x,cfg.y)}else if(d.k==='how'){E.J=job();E.q=E.J.Q.filter((_,i)=>i%5===0).map(v=>[v[0],v[1]]);E.qi=0;[cfg.x,cfg.y]=E.q[0];redo(1.2)}else redo(d.k==='raw'?2:1.6);X.refresh(true)});
+const cupTo=(k,v)=>{E.auto=false;E.t=null;if(E.m==='over'){E.m='try';E.shown=999;if(S)A.by(cBot);study(.01)}if(E.m==='rec'){E.m='hold';E.shown=999;pins()}if(E.L)E.L.then=null;if(S){put(L.res,'');P.err.end(0)}cfg[k]=v;place(cfg.x,cfg.y)};
+$('#s_x').addEventListener('input',e=>cupTo('x',+e.target.value));$('#s_y').addEventListener('input',e=>cupTo('y',+e.target.value));['#s_x','#s_y'].forEach(q=>$(q).addEventListener('change',()=>{if(E.m==='try')begin(cfg.x,cfg.y);X.refresh(true)}));
+$('#s_r').addEventListener('input',e=>{const r=STOPS[+e.target.value];cfg.r=r;E.L=null;run(E.J,E.J.rounds);show(r);X.refresh();if(E.m==='try'&&!E.auto&&S)place(cfg.x,cfg.y)});$('#s_r').addEventListener('change',()=>{if(E.m==='try'&&S)begin(cfg.x,cfg.y);X.refresh(true)});
+$('#s_k').addEventListener('input',e=>{cfg.shake=+e.target.value/10;$('#v_k').textContent=F1(cfg.shake*10)+' 毫米'});$('#s_k').addEventListener('change',()=>{redo(1.4);X.refresh(true)});
+$('#bGo').addEventListener('click',()=>{E.auto=true;if(!E.L)next();X.refresh(true)});
+
+const dump=()=>{
+  const o=[],w=N=>N.P.forEach(p=>o.push(...p)),fl=a=>o.push(...a.flat());fl(SPOT[50]);fl(GRID.map(([x,y])=>answer(x,y)));
+  const go=(D,seed,rounds,raw,keep=[])=>{const L=learner(D,seed,rounds,raw),S=new Map(),ks=[...keep].sort((a,b)=>a-b);for(const k of ks){L.step(k-L.t);S.set(k,{P:L.P.map(p=>p.slice()),m:L.m,s:L.s})}L.step(1e9);L.S=S;return L};
+  for(const p of KIND){const D=demos(SPOT[p],50,18),N=go(D,18,ROUNDS,false,STOPS),e=table(N);fl(D);o.push(...N.m,...N.s);w(N);o.push(...e,exam(N,D),...ask(N,24,5),...ask(N,18.3,-7.7),...STOPS.map(k=>share(table(N.S.get(k)))),...inout(D,e))}
+  for(const [p,n,sh] of [[5,200,.15],[10,50,.5],[10,200,.5]]){const D=demos(SPOT[p],n,18,sh),N=learn(D,18);w(N);o.push(share(table(N)),exam(N,D))}
+  {const N=learn(demos(SPOT[50],50,18),18,ROUNDS,true);w(N);o.push(...table(N))}
+  for(const h of ['frame','take','new']){const [T,Q]=paper(h),N=learn(T,18),e=table(N),c=tableCopy(T);fl(Q);w(N);o.push(exam(N,Q),examCopy(T,Q),10*mean(e),share(e),10*mean(c),share(c))}
+  {const D=slipD(),e=turns(D,7);o.push(...e);for(const g of [[],e.map((v,i)=>i).filter(i=>e[i]>2),SLIP]){const N=learn(D.filter((_,i)=>!g.includes(i)),7);w(N);o.push(share(table(N)))}}
+  {const D=demos(SPOT[10],50,18),N=go(D,18,20000,false,[2000,5000,10000]);N.S.set(20000,N);w(N);for(const k of [2000,5000,10000,20000])o.push(share(table(N.S.get(k))),exam(N.S.get(k),D))}
+  return o;
+};
+window.L4={get B(){return B},demos,learn,table,share,exam,paper,flags,job,run,stat,show,dump,cfg,E,X,P,SPOT,get S(){return S},get A(){return A}};
+}
+</script>
+</body>
+</html>

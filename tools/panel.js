@@ -1,6 +1,6 @@
-// 把每一步、每个小实验的代码面板抄出来真的跑，和注释里写的数比。node tools/panel.js [0 1 2 3 5 7]
+// 把每一步、每个小实验的代码面板抄出来真的跑，和注释里写的数比。node tools/panel.js [0 1 2 3 4 5 7]
 const {open}=require('./lib.js'),{execFileSync}=require('child_process'),fs=require('fs'),path=require('path');
-const PAGE={0:'layer0-loop.html',1:'layer1-joints.html',2:'layer2-ticks.html',3:'layer3-frame.html',5:'layer5-drift.html',7:'layer7-kettle.html'};
+const PAGE={0:'layer0-loop.html',1:'layer1-joints.html',2:'layer2-ticks.html',3:'layer3-frame.html',4:'layer4-clone.html',5:'layer5-drift.html',7:'layer7-kettle.html'};
 (async()=>{
   const want=process.argv.slice(2).map(Number),list=want.length?want:Object.keys(PAGE).map(Number),all=[];
   for(const n of list){

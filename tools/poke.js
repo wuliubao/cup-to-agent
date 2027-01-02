@@ -1,6 +1,6 @@
-// 把每一页能点的都点一遍、能拉的都拉到头，看有没有报错、有没有冒出 NaN、有没有横向滚动条。node tools/poke.js [0 1 2 3 5 7] [m 手机尺寸]
+// 把每一页能点的都点一遍、能拉的都拉到头，看有没有报错、有没有冒出 NaN、有没有横向滚动条。node tools/poke.js [0 1 2 3 4 5 7] [m 手机尺寸]
 const {open}=require('./lib.js'),fs=require('fs'),path=require('path');
-const PAGE={0:'layer0-loop.html',1:'layer1-joints.html',2:'layer2-ticks.html',3:'layer3-frame.html',5:'layer5-drift.html',7:'layer7-kettle.html'};
+const PAGE={0:'layer0-loop.html',1:'layer1-joints.html',2:'layer2-ticks.html',3:'layer3-frame.html',4:'layer4-clone.html',5:'layer5-drift.html',7:'layer7-kettle.html'};
 (async()=>{
   const a=process.argv.slice(2),m=a.includes('m'),list=a.filter(v=>v!=='m').map(Number);let bad=0;
   for(const n of list.length?list:Object.keys(PAGE).map(Number)){

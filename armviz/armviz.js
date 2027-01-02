@@ -1,5 +1,5 @@
-/* armviz.js v0.3 — 「从一只杯子到具身 Agent」的主角和道具
- * 手臂（SO-101 的真尺寸：官方 URDF，Apache-2.0，TheRobotStudio/SO-ARM100）、杯子、水壶、盒子、相机、现拍画面的两台相机、石板桌面、桌上的刻度圈、一站接一站的石桥、正着算和倒着算的运动学。
+/* armviz.js v0.4 — 「从一只杯子到具身 Agent」的主角和道具
+ * 手臂（SO-101 的真尺寸：官方 URDF，Apache-2.0，TheRobotStudio/SO-ARM100）、杯子、水壶、盒子、相机、现拍画面的两台相机、石板桌面、罩在桌面上的一张网、看得见旋钮的小网络、桌上的刻度圈、一站接一站的石桥、正着算和倒着算的运动学。
  * 依赖：three.js r128、nnviz.js、mvworld.js、armviz/lesson.js；影子手臂用 wireframe.js，动画画法用 pleintoon.js，没加载也能用。
  *
  * 坐标：算的时候用厘米，手臂底座是原点，x 向前，y 向左，z 向上，和 LeRobot、URDF 一样。
@@ -64,7 +64,7 @@ const poly=(pts,t,z=0)=>{const s=new THREE.Shape(pts.map(p=>new THREE.Vector2(..
 
 /* ---------- 手臂 ---------- */
 // o：group、at（底座放哪，画面坐标）、ghost（影子手臂：只剩网格线，机器打算去的样子）、color（影子的颜色）、jaw（夹爪颜色，默认薄荷绿）、body、q、scale
-// A.set(q) 立刻摆好；A.q 现在的角度；A.tip() 指尖、A.mid() 两片夹爪中间（画面坐标）；A.joint(i) 第 i 个关节在哪；A.lit(i) 只亮第 i 个电机；A.hold(东西) 夹住，跟着走
+// A.set(q) 立刻摆好；A.q 现在的角度；A.tip() 指尖、A.mid() 两片夹爪中间（画面坐标）；A.joint(i) 第 i 个关节在哪；A.lit(i) 只亮第 i 个电机；A.by(颜色) 夹爪换颜色：谁在带着它；A.hold(东西) 夹住，跟着走
 AV.arm=(S,o)=>{
   const R=new THREE.Group(),ms=[],gc=o.color===undefined?AV.C.bot:o.color,body=o.body||0xDCE5F2,dark=0x33415E,jaw=o.jaw===undefined?AV.C.bot:o.jaw;
   R.position.copy(o.at||V3(0,0,0));if(o.scale)R.scale.setScalar(o.scale);S.add(o.group,R);
@@ -88,9 +88,9 @@ AV.arm=(S,o)=>{
   const wr=node(el,L[1],0);sv(wr,3,box(.38,.28,.32,.02,0,0),disc(.14,.54));mk(wr,box(.24,.3,.3,.3,0,0),body);
   const hand=node(wr,0,0);sv(hand,4,disc(.17,.14).rotateY(Math.PI/2).translate(.5,0,0));
   mk(hand,box(.2,.44,.42,.66,.02,0),body);sv(hand,5,box(.3,.24,.38,.84,.16,0),disc(.13,.44,.845,.202,0));
-  mk(hand,poly([[.72,-.2],[1.0,-.19],[1.3,-.19],[1.6,-.13],[1.6,-.09],[1.3,-.085],[1.02,-.06],[.76,.06]],.3),jaw);
+  const claw=[mk(hand,poly([[.72,-.2],[1.0,-.19],[1.3,-.19],[1.6,-.13],[1.6,-.09],[1.3,-.085],[1.02,-.06],[.76,.06]],.3),jaw)];
   const jw=node(hand,.845,.202);
-  mk(jw,poly([[-.1,.1],[.06,.13],[.4,-.02],[.76,-.22],[.75,-.28],[.42,-.19],[.1,-.12],[-.08,-.1]],.28),jaw);
+  claw.push(mk(jw,poly([[-.1,.1],[.06,.13],[.4,-.02],[.76,-.22],[.75,-.28],[.42,-.19],[.1,-.12],[-.08,-.1]],.28),jaw));
   const wrist=wr,A={g:R,ms,servo,q:[0,0,0,0,0,0],held:null,node:{pan,sh,el,wr,hand,jw}},tmp=V3();
   A.set=q=>{
     A.q=q.slice();pan.rotation.y=-q[0]*D2R;const a1=G.a[0]-q[1],a2=G.a[1]-q[1]-q[2],a3=-(q[1]+q[2]+q[3]);
@@ -101,6 +101,7 @@ AV.arm=(S,o)=>{
   A.tip=()=>A.at(hand,1.592,-.079);A.mid=()=>A.at(hand,1.54,.21);
   A.joint=i=>[()=>A.at(R,G.px*.1,.62),()=>A.at(sh,0,0),()=>A.at(el,0,0),()=>A.at(wr,0,0),()=>A.at(hand,.5,0),()=>A.at(hand,.845,.202)][i]();
   A.lit=i=>servo.forEach((a,k)=>a.forEach(m=>{const on=k===i,c=on?AV.C.man:m===a[0]?dark:0x8FA3C4;if(!o.ghost)AV.paint(m,c)}));
+  let cl=jaw;A.by=c=>{if(!o.ghost&&c!==cl){cl=c;claw.forEach(m=>AV.paint(m,c))}return A};
   A.tint=c=>{if(o.ghost)ms.forEach(m=>{m.userData.wireColor=c;m.material.color.set(c)})};
   A.hold=c=>{A.held=c;if(c)c.grab(A)};A.drop=()=>{const c=A.held;A.held=null;return c};
   return A.set(o.q||AV.HOME);
@@ -188,15 +189,39 @@ AV.desk=(S,o)=>{
 // 指到桌面上哪儿（厘米）
 AV.on=(S,e,z=0)=>{const p=AV.hit(S,e,z*.1);return p?[p.x*10,-p.z*10]:null};
 
+/* ---------- 一格一格的小石板，想涂哪块涂哪块 ---------- */
+// o：group、nu nv（横几块、竖几块）、at(i, j) 第几块的中心（画面坐标）、w h d（一块多大）、color(i, j) 本来什么颜色
+// T.paint((i, j) => 颜色)，不给颜色就变回本来的
+AV.tiles=(S,o)=>{
+  const {nu,nv}=o,q=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshLambertMaterial({color:0xffffff}),nu*nv),M=new THREE.Matrix4(),c=new THREE.Color();q.frustumCulled=false;
+  for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const p=o.at(i,j);M.makeScale(o.w,o.h,o.d).setPosition(p.x,p.y,p.z);q.setMatrixAt(i*nv+j,M);q.setColorAt(i*nv+j,c.set(o.color(i,j)))}
+  S.add(o.group,q);return {mesh:q,paint(f){for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const k=f(i,j);q.setColorAt(i*nv+j,c.set(k===undefined||k===null?o.color(i,j):k))}q.instanceColor.needsUpdate=true;return this}};
+};
 /* ---------- 放大的一块桌面：手臂跟前那一小块，画大了看。一格 1 厘米 ---------- */
 // o：group、x z（石板中心，画面坐标）、k（1 厘米画多长）、u0 u1 v0 v1（厘米：横着是往前，往里是往左）、cell（一格几厘米，默认 1）
-// B.at(u, v, h) 那一点在画面哪儿；B.un(p) 倒回来
+// B.at(u, v, h) 那一点在画面哪儿；B.un(p) 倒回来；B.paint((u, v) => 颜色) 给每一格涂颜色
 AV.board=(S,o)=>{
   const {u0,u1,v0,v1,k}=o,id=o.group,W=(u1-u0)*k,Dp=(v1-v0)*k,x=o.x,z=o.z,y=o.y||0,c=o.cell||1,nu=Math.round((u1-u0)/c),nv=Math.round((v1-v0)/c);
-  MV.island(S,{group:id,x,y:y-.06,z,w:W+.24,d:Dp+.24,top:'body'});const tl=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshLambertMaterial({color:0xffffff}),nu*nv),M=new THREE.Matrix4(),a=new THREE.Color(0x3C4760),b=new THREE.Color(0x465270);tl.frustumCulled=false;
-  const B={W,D:Dp,k,at:(u,v,h=0)=>V3(x-W/2+(u-u0)*k,y+h,z+Dp/2-(v-v0)*k),un:p=>[u0+(p.x-x+W/2)/k,v0+(z+Dp/2-p.z)/k],box:AV.b3(x-W/2-.12,x+W/2+.12,y-.2,y+.3,z-Dp/2-.12,z+Dp/2+.12),in:(u,v)=>u>=u0&&u<=u1&&v>=v0&&v<=v1};
-  for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const p=B.at(u0+(i+.5)*c,v0+(j+.5)*c,-.035);M.makeScale(c*k-.02,.07,c*k-.02).setPosition(p.x,p.y,p.z);tl.setMatrixAt(i*nv+j,M);tl.setColorAt(i*nv+j,(i+j)%2?a:b)}
-  S.add(id,tl);return B;
+  MV.island(S,{group:id,x,y:y-.06,z,w:W+.24,d:Dp+.24,top:'body'});
+  const B={W,D:Dp,k,u0,u1,v0,v1,at:(u,v,h=0)=>V3(x-W/2+(u-u0)*k,y+h,z+Dp/2-(v-v0)*k),un:p=>[u0+(p.x-x+W/2)/k,v0+(z+Dp/2-p.z)/k],box:AV.b3(x-W/2-.12,x+W/2+.12,y-.2,y+.3,z-Dp/2-.12,z+Dp/2+.12),in:(u,v)=>u>=u0&&u<=u1&&v>=v0&&v<=v1};
+  B.tl=AV.tiles(S,{group:id,nu,nv,at:(i,j)=>B.at(u0+(i+.5)*c,v0+(j+.5)*c,-.035),w:c*k-.02,h:.07,d:c*k-.02,color:(i,j)=>(i+j)%2?0x3C4760:0x465270});
+  B.paint=f=>{B.tl.paint((i,j)=>f(u0+(i+.5)*c,v0+(j+.5)*c));return B};return B;
+};
+/* ---------- 一张网，罩在放大的那块桌面上：底下每个位置，它猜的那个数有多大，网就有多高 ---------- */
+// o：group、board、nu nv（横几格、竖几格）、size（线多粗）、pad（四边往里收几厘米）。N.set((u, v) => [多高, 颜色])
+AV.sheet=(S,o)=>{
+  const b=o.board,nu=o.nu||8,nv=o.nv||12,p=o.pad===undefined?.5:o.pad,L=AV.bars(S,{group:o.group,n:nu*(nv+1)+nv*(nu+1),size:o.size||.018,opacity:o.opacity}),U=i=>b.u0+p+(b.u1-b.u0-2*p)*i/nu,V=j=>b.v0+p+(b.v1-b.v0-2*p)*j/nv,G=[],ca=new THREE.Color(),cb=new THREE.Color();
+  return {L,set(f){for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){const [h,c]=f(U(i),V(j));G[i*(nv+1)+j]=[b.at(U(i),V(j),h),c]}let k=0;const seg=(a,q)=>L.set(k++,a[0],q[0],ca.set(a[1]).lerp(cb.set(q[1]),.5).getHex());
+    for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){const a=G[i*(nv+1)+j];if(i<nu)seg(a,G[(i+1)*(nv+1)+j]);if(j<nv)seg(a,G[i*(nv+1)+j+1])}L.end(k);return this}};
+};
+/* ---------- 一张小网络，旋钮都看得见：几列圆点，点和点之间连着线，一根线就是一个旋钮 ---------- */
+// o：group、at（正中，画面坐标）、n:[2,16,16,4] 每列几个点、w h（多宽多高）、tilt（往后仰多少，默认迎着镜头）
+// W.set(旋钮 [第 1 层的线, 第 2 层, …], 每列各亮多少)：线粗是拧得大，冰蓝是正、琥珀橙是负；W.at(第几列, 第几个) 那个点在哪
+AV.web=(S,o)=>{
+  const n=o.n,m=n.length,w=o.w||3,h=o.h||2.4,t=o.tilt===undefined?-.72:o.tilt,q=new THREE.Quaternion().setFromAxisAngle(V3(1,0,0),t),at=(l,i)=>V3(-w/2+w*l/(m-1),h*(.5-(n[l]>1?i/(n[l]-1):.5))*(n[l]<8?(o.few||.62):1),0).applyQuaternion(q).add(o.at);
+  let c=0;for(let l=1;l<m;l++)c+=n[l-1]*n[l];const L=AV.bars(S,{group:o.group,n:c,size:.012}),K=AV.balls(S,{group:o.group,n:n.reduce((a,b)=>a+b,0),r:o.r||.06,seg:14,glow:true}),pos=new THREE.Color(AV.C.pos),neg=new THREE.Color(AV.C.neg),dim=new THREE.Color(0x1B2740),hi=new THREE.Color(0xF0F9FF),out=new THREE.Color(AV.C.bot),tc=new THREE.Color(),P=n.map((k,l)=>[...Array(k)].map((_,i)=>at(l,i)));
+  return {at:(l,i)=>P[l][i].clone(),set(W,A){let k=0,b=0;for(let l=1;l<m;l++){let mx=1e-9;for(const v of W[l-1])mx=Math.max(mx,Math.abs(v));for(let i=0;i<n[l-1];i++)for(let j=0;j<n[l];j++){const v=W[l-1][i*n[l]+j]/mx,g=Math.abs(v),a=clamp(Math.abs(A[l-1][i]),0,1);L.set(k++,P[l-1][i],P[l][j],tc.copy(dim).lerp(v>0?pos:neg,Math.min(1,g*(.25+.95*a))).getHex(),.006+.026*g)}}L.end(k);
+    for(let l=0;l<m;l++)for(let i=0;i<n[l];i++){const a=clamp(Math.abs(A[l][i]),0,1);K.set(b++,P[l][i],tc.set(0x475569).lerp(l===m-1?out:hi,.15+.85*a).getHex(),l===0||l===m-1?1.5:.7+.55*a)}K.end(b);return this}};
 };
 /* ---------- 一片箭头：站在这儿，它会往哪走 ---------- */
 // o：group、board、n 最多几个、size。F.set(i, u, v, du, dv, 颜色, 多大)、F.end(n)
